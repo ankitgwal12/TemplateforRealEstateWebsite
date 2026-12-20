@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Estates — About &amp; Contact</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7276ec863adcc58c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#012D1D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#86AF99',
+        'secondary': '#526259',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7DB',
+        'on-secondary-container': '#58685F',
+        'tertiary': '#352400',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#503800',
+        'on-tertiary-container': '#D39E2A',
+        'accent': '#B8860B',
+        'on-accent': '#1D1B17',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF8F1',
+        'on-background': '#1D1B17',
+        'surface': '#FFF8F1',
+        'surface-dim': '#DFD9D2',
+        'surface-bright': '#FFF8F1',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3EB',
+        'surface-container': '#F3EDE5',
+        'surface-container-high': '#EDE7E0',
+        'surface-container-highest': '#E8E2DA',
+        'on-surface': '#1D1B17',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#33302B',
+        'inverse-on-surface': '#F6F0E8',
+        'inverse-primary': '#A5D0B9',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCA',
+        'on-warning-container': '#331200',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --brand-company-name: "Aurelia Estates";
+      --brand-primary: #012D1D;
+      --brand-accent: #B8860B;
+      --brand-surface: #FFF8F1;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Desktop Navigation (Shell Parity) -->
+  <header id="site-header" class="sticky top-0 z-40 w-full bg-surface/95 border-b border-outline-variant transition-colors duration-state-change">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+      <a href="#" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+        <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apartment</span>
+        </span>
+        <span class="flex flex-col">
+          <span class="font-headline text-title-lg text-on-surface leading-none" data-design-text-token="title-lg">Aurelia Estates</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Navi Mumbai &amp; Mumbai</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Home</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Buy</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Rent</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">PG / Co-living</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Commercial</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Projects</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">List Property</a>
+        <a href="#about" aria-current="page" class="font-label text-label-lg text-primary font-semibold">About</a>
+        <a href="#contact" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search properties" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </button>
+
+        <a href="https://wa.me/919820011223" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+          <span data-design-text-token="label-lg">WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex-1 flex flex-col gap-16">
+
+    <!-- About Hero -->
+    <section id="about" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-center">
+      <div class="lg:col-span-7 flex flex-col gap-gutter-md">
+        <span class="font-label text-label-md text-primary uppercase tracking-wider">About Aurelia Estates</span>
+        <h1 class="font-headline text-display-lg text-on-surface leading-tight" data-design-text-token="display-lg">
+          Local Market Mastery. Institutional Trust.
+        </h1>
+        <p class="font-body text-body-lg text-on-surface-variant leading-relaxed">
+          Founded in Navi Mumbai, Aurelia Estates brings boutique advisory rigor to residential and commercial real estate across Vashi, Nerul, Seawoods, Kharghar, Powai, and Thane. Every listing is personally inspected and MahaRERA-verified before it reaches your shortlist.
+        </p>
+
+        <div class="grid grid-cols-3 gap-gutter-md pt-gutter-md border-t border-outline-variant">
+          <div>
+            <div class="font-headline text-headline-md text-primary tabular-nums">12+ Yrs</div>
+            <div class="font-body text-body-sm text-on-surface-variant">Navi Mumbai &amp; Mumbai</div>
+          </div>
+          <div>
+            <div class="font-headline text-headline-md text-primary tabular-nums">₹850+ Cr</div>
+            <div class="font-body text-body-sm text-on-surface-variant">Advised Transactions</div>
+          </div>
+          <div>
+            <div class="font-headline text-headline-md text-primary tabular-nums">100%</div>
+            <div class="font-body text-body-sm text-on-surface-variant">MahaRERA Verified</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 h-[360px] rounded-lg overflow-hidden border border-outline-variant bg-surface-container">
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDo_Oyh0k14Vyivs5GfA6Ip7UGVfOBmOFxOCASXFynC5Yqes4-oLxhOCBsBjc9Rs9z4vcNloOSEJh28Hy_J9XlHgUUsS1fvV8CCz_22hwBvOOwvvZ8UBle6wnOSGOt0XlmFM8xGd5zrV_axE5c7Eg07x0KkneAotHljVRSZg2ardceb4YOGTQfclfInuywLze_e4ZZPjgKpa7Tc0iV6Qhna3iSXACQBFzNzXPF_MZjYsxHEPieQONXy5EML-8D6f8sV" alt="Aurelia Estates residential advisory portfolio" class="w-full h-full object-cover" data-stitch-original-src="7e1b8b61063615a6===../../images/hero_apartment_exterior.jpg">
+      </div>
+    </section>
+
+    <!-- Advisory Principles -->
+    <section aria-label="Our advisory standards" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+      <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-3">
+        <span class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">verified_user</span>
+        </span>
+        <h2 class="font-headline text-title-lg text-on-surface">RERA &amp; Title Due Diligence</h2>
+        <p class="font-body text-body-md text-on-surface-variant">We verify Occupation Certificates, society NOCs, and MahaRERA disclosures upfront so you never face title surprises.</p>
+      </article>
+
+      <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-3">
+        <span class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">location_city</span>
+        </span>
+        <h2 class="font-headline text-title-lg text-on-surface">Hyperlocal Micro-Markets</h2>
+        <p class="font-body text-body-md text-on-surface-variant">Dedicated sector specialists track real transaction benchmarks across Palm Beach Road, Seawoods, Kharghar, and Powai.</p>
+      </article>
+
+      <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-3">
+        <span class="w-10 h-10 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">handshake</span>
+        </span>
+        <h2 class="font-headline text-title-lg text-on-surface">End-to-End Closure Desk</h2>
+        <p class="font-body text-body-md text-on-surface-variant">From home loan sanction and stamp duty registration to key handover, one senior advisor stays with you throughout.</p>
+      </article>
+    </section>
+
+    <!-- Leadership & Advisors -->
+    <section aria-label="Advisory team" class="flex flex-col gap-gutter-lg">
+      <div>
+        <h2 class="font-headline text-headline-md text-on-surface">Meet Our Senior Advisors</h2>
+        <p class="font-body text-body-md text-on-surface-variant">MahaRERA-registered consultants dedicated to your micro-market</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex items-center gap-4">
+          <span class="w-14 h-14 rounded-full bg-primary text-on-primary font-headline text-title-lg flex items-center justify-center shrink-0">RK</span>
+          <div>
+            <h3 class="font-headline text-title-md text-on-surface">Rohan Kulkarni</h3>
+            <div class="font-body text-body-sm text-on-surface-variant">Principal Broker · Vashi &amp; Powai</div>
+            <div class="font-label text-label-sm text-primary mt-1 tabular-nums">RERA: A51700001021</div>
+          </div>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex items-center gap-4">
+          <span class="w-14 h-14 rounded-full bg-secondary-container text-on-secondary-container font-headline text-title-lg flex items-center justify-center shrink-0">MN</span>
+          <div>
+            <h3 class="font-headline text-title-md text-on-surface">Meera Nair</h3>
+            <div class="font-body text-body-sm text-on-surface-variant">Senior Advisor · Seawoods &amp; Nerul</div>
+            <div class="font-label text-label-sm text-primary mt-1 tabular-nums">RERA: A51700002844</div>
+          </div>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex items-center gap-4">
+          <span class="w-14 h-14 rounded-full bg-secondary-container text-on-secondary-container font-headline text-title-lg flex items-center justify-center shrink-0">VJ</span>
+          <div>
+            <h3 class="font-headline text-title-md text-on-surface">Vikram Joshi</h3>
+            <div class="font-body text-body-sm text-on-surface-variant">Senior Advisor · Kharghar &amp; Commercial</div>
+            <div class="font-label text-label-sm text-primary mt-1 tabular-nums">RERA: A51700003190</div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Contact & Office Section -->
+    <section id="contact" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+      <!-- Left 5 Cols: Office Details -->
+      <div class="lg:col-span-5 bg-surface-container-low border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-lg">
+        <div>
+          <h2 class="font-headline text-headline-sm text-on-surface">Visit Our Flagship Office</h2>
+          <p class="font-body text-body-sm text-on-surface-variant mt-1">Walk in for a private portfolio review or schedule a callback</p>
+        </div>
+
+        <div class="flex flex-col gap-4 font-body text-body-md">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">location_on</span>
+            <div>
+              <div class="font-medium text-on-surface">Office Address</div>
+              <div class="text-on-surface-variant">Suite 402, Palm Beach Galleria, Sector 19D, Vashi, Navi Mumbai 400703</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">call</span>
+            <div>
+              <div class="font-medium text-on-surface">Phone &amp; WhatsApp</div>
+              <div class="text-on-surface-variant tabular-nums">+91 22 2789 4400 · +91 98200 11223</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">mail</span>
+            <div>
+              <div class="font-medium text-on-surface">Email</div>
+              <div class="text-on-surface-variant">concierge@aureliaestates.in</div>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">schedule</span>
+            <div>
+              <div class="font-medium text-on-surface">Advisory Hours</div>
+              <div class="text-on-surface-variant">Monday – Sunday · 10:00 AM to 7:30 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 7 Cols: Contact Form -->
+      <div class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+        <div>
+          <h2 class="font-headline text-headline-sm text-on-surface">Request a Consultation</h2>
+          <p class="font-body text-body-sm text-on-surface-variant">Our senior advisor will respond within 15 minutes during business hours</p>
+        </div>
+
+        <form onsubmit="submitContactForm(event)" class="flex flex-col gap-gutter-md">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="cnt-name" class="block font-label text-label-sm text-on-surface mb-1">Full Name</label>
+              <input id="cnt-name" type="text" required placeholder="e.g. Siddharth Mehta" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="cnt-phone" class="block font-label text-label-sm text-on-surface mb-1">Phone / WhatsApp</label>
+              <input id="cnt-phone" type="tel" required placeholder="+91 98200 00000" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="cnt-purpose" class="block font-label text-label-sm text-on-surface mb-1">I am looking to</label>
+              <select id="cnt-purpose" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface">
+                <option>Buy a Residential Property</option>
+                <option>Rent / Lease a Home</option>
+                <option>List My Property for Sale / Rent</option>
+                <option>Lease Commercial Office Space</option>
+              </select>
+            </div>
+            <div>
+              <label for="cnt-locality" class="block font-label text-label-sm text-on-surface mb-1">Preferred Locality</label>
+              <select id="cnt-locality" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface">
+                <option>Vashi</option>
+                <option>Nerul</option>
+                <option>Seawoods</option>
+                <option>Kharghar</option>
+                <option>Powai</option>
+                <option>Thane</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="cnt-msg" class="block font-label text-label-sm text-on-surface mb-1">Message / Requirements</label>
+            <textarea id="cnt-msg" rows="3" placeholder="Share your preferred configuration, budget, or timeline..." class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 pt-1">
+            <span class="font-body text-body-sm text-on-surface-variant">100% confidential · No spam calls</span>
+            <button type="submit" class="px-6 py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              Send Message
+            </button>
+          </div>
+        </form>
+
+        <div id="cnt-success" hidden class="p-3.5 rounded bg-success-container text-on-success-container font-body text-body-sm flex items-center gap-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+          <span>Thank you! Your message has been routed to our Vashi advisory desk.</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer (Shell Parity) -->
+  <footer class="bg-surface-container border-t border-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-on-surface-variant">
+      <span>© 2026 Aurelia Estates · MahaRERA Reg: A5170000XXXX</span>
+      <div class="flex items-center gap-gutter-md">
+        <a href="#" class="hover:text-on-surface">Privacy Policy</a>
+        <a href="#" class="hover:text-on-surface">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function submitContactForm(e) {
+      e.preventDefault();
+      document.getElementById('cnt-success').hidden = false;
+    }
+  </script>
+
+
+</body></html>

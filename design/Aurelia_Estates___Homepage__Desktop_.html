@@ -1,0 +1,887 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Estates — Curated Homes Across Navi Mumbai &amp; Mumbai</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7276ec863adcc58c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#012D1D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#86AF99',
+        'secondary': '#526259',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7DB',
+        'on-secondary-container': '#58685F',
+        'tertiary': '#352400',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#503800',
+        'on-tertiary-container': '#D39E2A',
+        'accent': '#B8860B',
+        'on-accent': '#1D1B17',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF8F1',
+        'on-background': '#1D1B17',
+        'surface': '#FFF8F1',
+        'surface-dim': '#DFD9D2',
+        'surface-bright': '#FFF8F1',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3EB',
+        'surface-container': '#F3EDE5',
+        'surface-container-high': '#EDE7E0',
+        'surface-container-highest': '#E8E2DA',
+        'on-surface': '#1D1B17',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#33302B',
+        'inverse-on-surface': '#F6F0E8',
+        'inverse-primary': '#A5D0B9',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCA',
+        'on-warning-container': '#331200',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    /* Centralized Dynamic Brand Configuration Tokens */
+    :root {
+      --brand-company-name: "Aurelia Estates";
+      --brand-primary: #012D1D;
+      --brand-accent: #B8860B;
+      --brand-surface: #FFF8F1;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+
+    @keyframes heroReveal {
+      from { opacity: 0; transform: scale(1.04); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .animate-hero-img { animation: heroReveal 700ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .animate-fade-up { animation: fadeUp 500ms cubic-bezier(0.2, 0, 0, 1) forwards; }
+    .animate-float-slow { animation: gentleFloat 5s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .animate-hero-img, .animate-fade-up, .animate-float-slow {
+        animation: none !important;
+        transform: none !important;
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Desktop Navigation -->
+  <header id="site-header" class="sticky top-0 z-40 w-full bg-surface/95 border-b border-outline-variant transition-colors duration-state-change">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+        <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apartment</span>
+        </span>
+        <span class="flex flex-col">
+          <span class="font-headline text-title-lg text-on-surface leading-none" data-design-text-token="title-lg">Aurelia Estates</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Navi Mumbai &amp; Mumbai</span>
+        </span>
+      </a>
+
+      <!-- Primary Nav Links -->
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="#top" class="font-label text-label-lg text-primary font-semibold">Home</a>
+        <a href="#featured" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Buy</a>
+        <a href="#featured" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Rent</a>
+        <a href="#categories" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">PG / Co-living</a>
+        <a href="#categories" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Commercial</a>
+        <a href="#locations" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Projects</a>
+        <a href="#list-property" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">List Property</a>
+        <a href="#why-us" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">About</a>
+        <a href="#contact" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">Contact</a>
+      </nav>
+
+      <!-- Header Actions -->
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <!-- COMPONENT: button-icon -->
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search properties" onclick="document.getElementById(&#39;hero-location&#39;).focus()" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant transition-colors duration-state-change hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </button>
+
+        <!-- COMPONENT: button-with-icon -->
+        <a href="https://wa.me/919820011223" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+          <span data-design-text-token="label-lg">WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+
+    <!-- SECTION 1 & 2: HERO EXPERIENCE & MOTION -->
+    <section class="max-w-7xl mx-auto px-page-margin pt-gutter-lg pb-section">
+      <div class="relative rounded-xl overflow-hidden bg-primary min-h-[540px] flex flex-col justify-between p-gutter-xl">
+        <!-- Hero Architectural Image with Scrim -->
+        <img src="https://lh3.googleusercontent.com/aida/ALJJyrDo_Oyh0k14Vyivs5GfA6Ip7UGVfOBmOFxOCASXFynC5Yqes4-oLxhOCBsBjc9Rs9z4vcNloOSEJh28Hy_J9XlHgUUsS1fvV8CCz_22hwBvOOwvvZ8UBle6wnOSGOt0XlmFM8xGd5zrV_axE5c7Eg07x0KkneAotHljVRSZg2ardceb4YOGTQfclfInuywLze_e4ZZPjgKpa7Tc0iV6Qhna3iSXACQBFzNzXPF_MZjYsxHEPieQONXy5EML-8D6f8sV" alt="Contemporary residential tower overlooking Palm Beach Road in Navi Mumbai at golden hour" class="animate-hero-img absolute inset-0 w-full h-full object-cover" data-stitch-original-src="7e1b8b61063615a6===../../images/hero_apartment_exterior.jpg">
+        <div class="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/70 to-primary/35"></div>
+
+        <!-- Top Floating Data Pills -->
+        <div class="relative z-10 flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <span class="animate-float-slow inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest/95 text-on-surface font-label text-label-md">
+              <span class="material-symbols-outlined text-[16px] text-success" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">verified</span>
+              <span data-design-text-token="label-md">100% RERA &amp; Field Verified</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-lowest/95 text-on-surface font-label text-label-md tabular-nums">
+              <span class="material-symbols-outlined text-[16px] text-accent" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-md">18 New Listings This Week</span>
+            </span>
+          </div>
+
+          <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-lowest/95 text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-md">Vashi · Nerul · Seawoods · Powai · Thane</span>
+          </div>
+        </div>
+
+        <!-- Hero Headline & CTAs -->
+        <div class="relative z-10 max-w-2xl my-gutter-xl animate-fade-up">
+          <h1 class="font-headline text-display-lg text-on-primary text-balance mb-gutter-md" data-design-text-token="display-lg">
+            Discover a Place That Feels Like Home.
+          </h1>
+          <p class="font-body text-body-lg text-on-primary/90 text-pretty max-w-prose mb-gutter-lg" data-design-text-token="body-lg">
+            Explore exceptional homes, investment opportunities and rental spaces with trusted local property experts across Navi Mumbai, Mumbai &amp; Thane.
+          </p>
+          <div class="flex flex-wrap items-center gap-gutter-md">
+            <a href="#featured" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded bg-surface-container-lowest text-primary font-label text-label-lg transition-colors duration-state-change hover:bg-surface-container-low">
+              <span data-design-text-token="label-lg">Explore Properties</span>
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+            </a>
+            <a href="#list-property" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded border border-on-primary/50 text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-on-primary/10">
+              <span data-design-text-token="label-lg">List Your Property</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Floating Search Panel -->
+        <div class="relative z-10 bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-md shadow-sm">
+          <!-- Purpose Tabs -->
+          <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" class="mb-gutter-md">
+            <div role="tablist" aria-label="Property purpose" class="inline-flex p-1 rounded bg-surface-container border border-outline-variant gap-gutter-xs">
+              <button role="tab" type="button" data-purpose="Buy" aria-selected="true" class="purpose-tab px-gutter-md py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Buy</span>
+              </button>
+              <button role="tab" type="button" data-purpose="Rent" aria-selected="false" class="purpose-tab px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Rent</span>
+              </button>
+              <button role="tab" type="button" data-purpose="PG" aria-selected="false" class="purpose-tab px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">PG</span>
+              </button>
+              <button role="tab" type="button" data-purpose="Commercial" aria-selected="false" class="purpose-tab px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-lg transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Commercial</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Search Inputs Grid -->
+          <form onsubmit="event.preventDefault(); document.getElementById(&#39;featured&#39;).scrollIntoView({behavior:&#39;smooth&#39;});" class="grid grid-cols-1 md:grid-cols-12 gap-gutter-md items-end">
+            <div class="md:col-span-4">
+              <label for="hero-location" class="block font-label text-label-md text-on-surface mb-gutter-xs" data-design-text-token="label-md">Location</label>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[20px] pointer-events-none" aria-hidden="true">location_on</span>
+                <input id="hero-location" type="text" placeholder="Vashi, Nerul, Seawoods, Powai..." class="w-full rounded bg-surface-container-low border border-outline-variant pl-10 pr-gutter-md py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              </div>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="hero-config" class="block font-label text-label-md text-on-surface mb-gutter-xs" data-design-text-token="label-md">Configuration</label>
+              <select id="hero-config" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <option>Any BHK</option>
+                <option>1 BHK / Studio</option>
+                <option>2 BHK</option>
+                <option>3 BHK</option>
+                <option>4+ BHK / Villa</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="hero-budget" class="block font-label text-label-md text-on-surface mb-gutter-xs" data-design-text-token="label-md">Budget</label>
+              <select id="hero-budget" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <option>Any Budget</option>
+                <option>Under ₹1 Cr</option>
+                <option>₹1 Cr – ₹2.5 Cr</option>
+                <option>₹2.5 Cr – ₹5 Cr</option>
+                <option>₹5 Cr+</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <label for="hero-type" class="block font-label text-label-md text-on-surface mb-gutter-xs" data-design-text-token="label-md">Property Type</label>
+              <select id="hero-type" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <option>All Types</option>
+                <option>Apartment</option>
+                <option>Penthouse</option>
+                <option>Villa / Row House</option>
+                <option>Office / Retail</option>
+              </select>
+            </div>
+
+            <div class="md:col-span-2">
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2.5 rounded bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span>
+                <span data-design-text-token="label-lg">Search</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PROPERTY CATEGORIES -->
+    <section id="categories" class="max-w-7xl mx-auto px-page-margin py-section border-t border-outline-variant/60">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div>
+          <h2 class="font-headline text-headline-lg text-on-surface mb-gutter-xs" data-design-text-token="headline-lg">Browse by Property Category</h2>
+          <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Curated residences, verified rentals, and grade-A commercial spaces.</p>
+        </div>
+        <a href="#featured" class="font-label text-label-lg text-primary hover:underline inline-flex items-center gap-1">
+          <span data-design-text-token="label-lg">View all categories</span>
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+        <!-- Category 1 -->
+        <a href="#featured" class="group bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col transition-colors duration-state-change hover:border-outline">
+          <div class="h-44 overflow-hidden bg-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrB5FHvOT1Mw-QM_rahJ30ZzvNzqL-ffv0kZUsZwRS7v1w4_kHSZT84P8awiJ9HwrKn0RT44x5dXqsrZRQTIZ32U9Cbx81JDqXig86Nn6o28QQfW0eRlgDFdKnebUymhVzxh1U-tQXZUxWyg3XV1moGW-eDwTC51JO-f-XVgAV_dGvZI0S1G5Cfmvp4yKC7FSGnaA7sW2K0N8rBcqSDscv9Hl2JF3IV2W4vEuoxVSYPcwP3oh8PZ9q_FM1TuGRA" alt="Sunlit 3 BHK living room for sale" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="aef440b558912d2b===../../images/cat_residential_sale.jpg">
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Residential for Sale</h3>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">84 listings</p>
+            </div>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">arrow_forward</span>
+          </div>
+        </a>
+
+        <!-- Category 2 -->
+        <a href="#featured" class="group bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col transition-colors duration-state-change hover:border-outline">
+          <div class="h-44 overflow-hidden bg-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBp-MR1WowyM2LxgUK-XDVvUArvEkdf66Y1SxLqgnXiqQ2W-YyTXEB2AxEwiW-0uGsND9kx8DhEk3-023uvTUatV1bGam9tnyAWuBHYtitF4rtmgKVXJHz-w-dYua5xKd1qGmremqnc9D4kPutSmbRRK5B2KFUbT4FeQ8XKJh5Ufp0O8SxkvjapCtaIlBl_-7U7LRT8wTwtO5aJF5cF2-_Oy5e-Ie6DdPzYKWC9swmohD_glXLoY6gQqWl17Ms" alt="Furnished 2 BHK apartment for rent" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="4583439ae3368353===../../images/cat_residential_rent.jpg">
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Residential for Rent</h3>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">62 listings</p>
+            </div>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">arrow_forward</span>
+          </div>
+        </a>
+
+        <!-- Category 3 -->
+        <a href="#featured" class="group bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col transition-colors duration-state-change hover:border-outline">
+          <div class="h-44 overflow-hidden bg-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrANM7vx8vZrEMXL9AfQx0Ur9lpwvsNP1vDThgQeNLUVk2DipvuAu_XF7L9XllR-BIwAuJ81SZu4hfWY6zFzE8qRC_02EwRCiCbQbWvqQV-CUkO8Mk761HBIKY3NshHzv36dDpwvCCO_4d_O0ovWz0tZ2An44dCMJMlEUZXG5ulx3ChvFIq_tII_7p8ttytbY_ejHqgJ5Dbl3ewIq_uNoloQpw9pGqd4cbP1wpaSVF42vUydpdbHfytdPg" alt="Modern boutique PG co-living studio" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="6ed38c479fe05ee4===../../images/cat_pg_coliving.jpg">
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">PG &amp; Co-living</h3>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">29 spaces</p>
+            </div>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">arrow_forward</span>
+          </div>
+        </a>
+
+        <!-- Category 4 -->
+        <a href="#featured" class="group bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col transition-colors duration-state-change hover:border-outline">
+          <div class="h-44 overflow-hidden bg-surface-container">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrA9CSVL3x9VJgF_Qw5gCl7pKR__neVyMY85OSntCwmZVonUUNCv5lhUn3Y17vrMDloUSmKpqrPVc9_7zTGMGB-kIBAO_2Gx1tJKYT3ZMYGhSW6mv49R6syFwgsZ1pbE4wZKZV4SUxdy4nO6ofWYw7gV_0lGrPE0ol4JZ4nhVmMgbaOUBJjEwLaFUAYAUKYdQvoZh5QOEJ005jxRoLNkEZDGFlDR0Ha1eJDifnXJWKFCZJJUEEieh1te" alt="Glass-walled commercial office space" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="92b7c04683f1fe45===../../images/cat_commercial.jpg">
+          </div>
+          <div class="p-gutter-md flex items-center justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Commercial &amp; Projects</h3>
+              <p class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">31 spaces</p>
+            </div>
+            <span class="material-symbols-outlined text-primary" aria-hidden="true">arrow_forward</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECTION 4: FEATURED PROPERTIES -->
+    <section id="featured" class="max-w-7xl mx-auto px-page-margin py-section border-t border-outline-variant/60">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+        <div>
+          <h2 class="font-headline text-headline-lg text-on-surface mb-gutter-xs" data-design-text-token="headline-lg">Featured Properties</h2>
+          <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Handpicked listings verified on site with transparent pricing and RERA details.</p>
+        </div>
+
+        <!-- View Mode Switcher (Grid / List) -->
+        <div data-component-id="tabs-with-icon" data-component-type="tabs" data-component-variant="with-icon">
+          <div role="tablist" aria-label="Listing view mode" class="inline-flex p-1 rounded bg-surface-container border border-outline-variant gap-gutter-xs">
+            <button role="tab" type="button" id="view-grid-btn" aria-selected="true" onclick="setPropertyView(&#39;grid&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-sm bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">grid_view</span>
+              <span data-design-text-token="label-md">Grid</span>
+            </button>
+            <button role="tab" type="button" id="view-list-btn" aria-selected="false" onclick="setPropertyView(&#39;list&#39;)" class="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_list</span>
+              <span data-design-text-token="label-md">List</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Property Grid -->
+      <div id="property-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+
+        <!-- Property Card 1 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="property-card bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-outline">
+          <div>
+            <div class="relative h-56 overflow-hidden bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6z99y-jqUpBQFVKIE63aOfPlKkbPPaU77BrlfwrfXjBen1dunE2AWUY87LoToCfJw2mz4q370BC7B2Qo8F0Igc50e6-TEJ6wsoMu9I2AQ2qQHljlANK7yKSIfGLcKNULHNm-IbBBg5QcU-YlKliX-hMSfh5B5nn-_WOl28zcfXScrA3jfH3U92-ANeSEZJO5qNJSW4EW4ztK72MOPfwJZucq0DCXuHvMFLURpmM7OIeXIFHsTpjgu" alt="Sea-facing 3 BHK residence in Vashi" class="w-full h-full object-cover" data-stitch-original-src="93d741c0ecd2b72c===../../images/prop_vashi_3bhk.jpg">
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Verified</span>
+                </span>
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">
+                  <span data-design-text-token="label-sm">For Sale</span>
+                </span>
+              </div>
+              <button type="button" onclick="toggleSave(this)" aria-label="Save property" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 text-on-surface flex items-center justify-center border border-outline-variant hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-baseline justify-between gap-gutter-sm">
+                <span class="font-headline text-headline-sm text-primary tabular-nums" data-design-text-token="headline-sm">₹3.45 Cr</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">ID: AE-VSH-104</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-title-lg text-on-surface mb-0.5" data-design-text-token="title-lg">Palm Beach Sea-View 3 BHK</h3>
+                <p class="font-body text-body-sm text-on-surface-variant flex items-center gap-1" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+                  Sector 14, Palm Beach Road, Vashi
+                </p>
+              </div>
+              <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-surface-container font-body text-body-sm text-on-surface-variant tabular-nums">
+                <span>3 BHK</span>
+                <span>1,420 sq. ft.</span>
+                <span>Semi-Furnished</span>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <a href="#contact" class="font-label text-label-lg text-primary hover:underline">
+              <span data-design-text-token="label-lg">View Details</span>
+            </a>
+            <a href="https://wa.me/919820011223" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-md">WhatsApp</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Property Card 2 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="property-card bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-outline">
+          <div>
+            <div class="relative h-56 overflow-hidden bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzmtLgstT_lxtSuD4bSBNdAyQw5wR0UQ16bMnXM_ar-yLtr72kG58m9aL7j1utXpYr0pWI50GmdbJz_JSvvPJciiJSFmAR6hFfpHukHxhh-4AEx6YpUN_QAnhMS82wpIAxL9H5DIrdF_ZGK1EuFt9OJwMTUoBD4oxthszMUGKXX_PuQE53vMqmZEX3c6-5xFTW_sWCz5G4Rde_B4V7Kf1yr70rIYVzNz9CKP2rfsnilMBEU00dSHasew" alt="Contemporary 2 BHK apartment in Nerul" class="w-full h-full object-cover" data-stitch-original-src="7673c28a40ce9530===../../images/prop_nerul_2bhk.jpg">
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Verified</span>
+                </span>
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">
+                  <span data-design-text-token="label-sm">For Rent</span>
+                </span>
+              </div>
+              <button type="button" onclick="toggleSave(this)" aria-label="Save property" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 text-on-surface flex items-center justify-center border border-outline-variant hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-baseline justify-between gap-gutter-sm">
+                <span class="font-headline text-headline-sm text-primary tabular-nums" data-design-text-token="headline-sm">₹52,000/mo</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">ID: AE-NRL-208</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-title-lg text-on-surface mb-0.5" data-design-text-token="title-lg">Courtyard Garden 2 BHK</h3>
+                <p class="font-body text-body-sm text-on-surface-variant flex items-center gap-1" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+                  Sector 19A, Nerul East
+                </p>
+              </div>
+              <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-surface-container font-body text-body-sm text-on-surface-variant tabular-nums">
+                <span>2 BHK</span>
+                <span>980 sq. ft.</span>
+                <span>Fully Furnished</span>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <a href="#contact" class="font-label text-label-lg text-primary hover:underline">
+              <span data-design-text-token="label-lg">View Details</span>
+            </a>
+            <a href="https://wa.me/919820011223" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-md">WhatsApp</span>
+            </a>
+          </footer>
+        </article>
+
+        <!-- Property Card 3 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="property-card bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between transition-colors duration-state-change hover:border-outline">
+          <div>
+            <div class="relative h-56 overflow-hidden bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtMSxAJ-8iB7YxrY3NfYfyBIDjjcX8acapxgE0v83IkvqXwtx4hEoOAe7SRg-BNk_c5jhYB03kCoCFLRPg7iEYlTD8JYV0NVbCqdf_5ZXFXe3BHNGZDzN7t6w_fpRhEoKpnHz4ay29mNLS0kR30gfE00KMh8IktobarSxGACYCNWVMp7dF_pjGkgmvStSIXtzp7NS1y9nO6cjv9VSDL4ZYvGUGT-ncxoqaGuY9sKubvCml0QBZyiQxVBuIEQnV" alt="Lake-view 4 BHK penthouse in Powai" class="w-full h-full object-cover" data-stitch-original-src="29171eb64416b641===../../images/prop_powai_penthouse.jpg">
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Verified</span>
+                </span>
+                <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" class="inline-flex items-center px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">
+                  <span data-design-text-token="label-sm">For Sale</span>
+                </span>
+              </div>
+              <button type="button" onclick="toggleSave(this)" aria-label="Save property" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 text-on-surface flex items-center justify-center border border-outline-variant hover:bg-surface-container-low">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+              <div class="flex items-baseline justify-between gap-gutter-sm">
+                <span class="font-headline text-headline-sm text-primary tabular-nums" data-design-text-token="headline-sm">₹6.80 Cr</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">ID: AE-POW-312</span>
+              </div>
+              <div>
+                <h3 class="font-headline text-title-lg text-on-surface mb-0.5" data-design-text-token="title-lg">Lakefront Sky Penthouse 4 BHK</h3>
+                <p class="font-body text-body-sm text-on-surface-variant flex items-center gap-1" data-design-text-token="body-sm">
+                  <span class="material-symbols-outlined text-[15px]" aria-hidden="true">location_on</span>
+                  Hiranandani Gardens, Powai
+                </p>
+              </div>
+              <div class="grid grid-cols-3 gap-gutter-sm pt-gutter-sm border-t border-surface-container font-body text-body-sm text-on-surface-variant tabular-nums">
+                <span>4 BHK</span>
+                <span>2,350 sq. ft.</span>
+                <span>Ready to Move</span>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg pt-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <a href="#contact" class="font-label text-label-lg text-primary hover:underline">
+              <span data-design-text-token="label-lg">View Details</span>
+            </a>
+            <a href="https://wa.me/919820011223" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-container">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chat</span>
+              <span data-design-text-token="label-md">WhatsApp</span>
+            </a>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 5: POPULAR LOCATIONS -->
+    <section id="locations" class="max-w-7xl mx-auto px-page-margin py-section border-t border-outline-variant/60">
+      <div class="mb-gutter-xl">
+        <h2 class="font-headline text-headline-lg text-on-surface mb-gutter-xs" data-design-text-token="headline-lg">Popular Localities We Serve</h2>
+        <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Explore neighbourhood insights, price trends, and verified inventory across key micro-markets.</p>
+      </div>
+
+      <!-- Featured 3 Image Locality Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg mb-gutter-lg">
+        <a href="#featured" class="group relative rounded-lg overflow-hidden h-56 border border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjrgprVmm6SNKsSwAHNOFEAroHvgyCoO6oSwaxC972k4LfPjyfTAJtWVR-Zz3zu4rWxrqjO7_aa6YExAxZwgg7pFa4U8hVBlKizslHmv6zQzLPOMD_9Ku182x_x_rzZG8IjjB_CH2qugPVIcpm-htMJYB56DJqrMZNWuZn-n6WfmRftx8UI2zra0GaOwXBHrdtI2WRhbhnjObPElXVHYJnh8SBFDVy4aZFdBjf8yEzyHY" alt="Vashi Navi Mumbai palm-lined avenue" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="d6aea28e80515d0b===../../images/loc_vashi.jpg">
+          <div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between text-on-primary">
+            <div>
+              <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">Vashi</h3>
+              <p class="font-body text-body-sm text-on-primary/85 tabular-nums" data-design-text-token="body-sm">48 verified listings</p>
+            </div>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </div>
+        </a>
+
+        <a href="#featured" class="group relative rounded-lg overflow-hidden h-56 border border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgecNLRgwYOyFa-0_3MSi_8vJNtLg4eXtqtc2zHR5vPUNLysifqqVbhCdGpu4hEycvZL1KkRQhds6Y3nAOHqVrgrJkCSmeIx3cqcrONshWdr8Dn4kXeDmxJC1LRMGxMwZwNKH84d9OcFGCfGok9WhOXFdpj6hM6TrGQr8GOYQHP8ypvW4NHBQRopd1Zgrc60FKMVRx8MC5Vp3sfIxNhNtVoRQtdS9Xc1SWNCEbhd-CAG3Ic_Mh" alt="Seawoods waterfront promenade" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="f5d1e3105ad53dd1===../../images/loc_seawoods.jpg">
+          <div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between text-on-primary">
+            <div>
+              <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">Seawoods</h3>
+              <p class="font-body text-body-sm text-on-primary/85 tabular-nums" data-design-text-token="body-sm">36 verified listings</p>
+            </div>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </div>
+        </a>
+
+        <a href="#featured" class="group relative rounded-lg overflow-hidden h-56 border border-outline-variant">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCeWaY6FPbZ79TuNG7ZBGBh9Diyl78KkUrhNHL2fbkSEXVzDoebrFLljdOoNTopApvUk4jRxORqd0xTPaqhBRP5X_ho851UOIHsPu2BQFm2HhbBfdhHcF-Nfnjvf_DSvnlNfk_q8ITU7lzkO-ot_e7mV8N7sj7whCeTcdh_RtYtkZ9lDakoZHgYPfZXczXRs8QHPUKZnHU_qGoazYXbNrJty23nUNryKRXC3CEzxivKlSOs" alt="Powai lakefront residential skyline" class="w-full h-full object-cover transition-transform duration-surface-enter group-hover:scale-105" data-stitch-original-src="b7aed9509d5fdf77===../../images/loc_powai.jpg">
+          <div class="absolute inset-0 bg-gradient-to-t from-primary/85 via-primary/25 to-transparent"></div>
+          <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between text-on-primary">
+            <div>
+              <h3 class="font-headline text-title-lg" data-design-text-token="title-lg">Powai</h3>
+              <p class="font-body text-body-sm text-on-primary/85 tabular-nums" data-design-text-token="body-sm">41 verified listings</p>
+            </div>
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Remaining Localities Compact Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-gutter-md">
+        <a href="#featured" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-md hover:bg-surface-container-low transition-colors">
+          <div class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Nerul</div>
+          <div class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">34 homes</div>
+        </a>
+        <a href="#featured" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-md hover:bg-surface-container-low transition-colors">
+          <div class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Kharghar</div>
+          <div class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">52 homes</div>
+        </a>
+        <a href="#featured" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-md hover:bg-surface-container-low transition-colors">
+          <div class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Belapur</div>
+          <div class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">22 homes</div>
+        </a>
+        <a href="#featured" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-md hover:bg-surface-container-low transition-colors">
+          <div class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Panvel</div>
+          <div class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">29 homes</div>
+        </a>
+        <a href="#featured" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-md hover:bg-surface-container-low transition-colors">
+          <div class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Thane</div>
+          <div class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">45 homes</div>
+        </a>
+        <a href="#featured" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-md hover:bg-surface-container-low transition-colors">
+          <div class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Andheri</div>
+          <div class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">38 homes</div>
+        </a>
+        <a href="#featured" class="bg-surface-container-lowest border border-outline-variant rounded p-gutter-md hover:bg-surface-container-low transition-colors">
+          <div class="font-headline text-title-md text-on-surface" data-design-text-token="title-md">Ghansoli</div>
+          <div class="font-body text-body-sm text-on-surface-variant tabular-nums" data-design-text-token="body-sm">27 homes</div>
+        </a>
+      </div>
+    </section>
+
+    <!-- SECTION 6: WHY CHOOSE US & SECTION 7: PROPERTY OWNER CTA -->
+    <section id="why-us" class="bg-surface-container-low border-y border-outline-variant/60 py-section">
+      <div class="max-w-7xl mx-auto px-page-margin grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+        <!-- Why Choose Us -->
+        <div class="lg:col-span-7 flex flex-col gap-gutter-lg">
+          <div>
+            <h2 class="font-headline text-headline-lg text-on-surface mb-gutter-xs" data-design-text-token="headline-lg">Why Families &amp; Investors Work With Us</h2>
+            <p class="font-body text-body-lg text-on-surface-variant max-w-prose" data-design-text-token="body-lg">Every listing is backed by physical verification, clear paperwork, and direct local guidance.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg">
+              <span class="material-symbols-outlined text-primary text-[24px] mb-gutter-sm" aria-hidden="true">fact_check</span>
+              <h3 class="font-headline text-title-md text-on-surface mb-1" data-design-text-token="title-md">Verified Listing Information</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Carpet area, society NOCs, and RERA registration checked before publishing.</p>
+            </div>
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg">
+              <span class="material-symbols-outlined text-primary text-[24px] mb-gutter-sm" aria-hidden="true">map</span>
+              <h3 class="font-headline text-title-md text-on-surface mb-1" data-design-text-token="title-md">Local Market Expertise</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Sector-level pricing benchmarks across Navi Mumbai, Thane, and Central Suburbs.</p>
+            </div>
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg">
+              <span class="material-symbols-outlined text-primary text-[24px] mb-gutter-sm" aria-hidden="true">handshake</span>
+              <h3 class="font-headline text-title-md text-on-surface mb-1" data-design-text-token="title-md">Transparent Communication</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Clear brokerage, deposit, and stamp-duty estimates upfront with zero surprises.</p>
+            </div>
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg">
+              <span class="material-symbols-outlined text-primary text-[24px] mb-gutter-sm" aria-hidden="true">directions_walk</span>
+              <h3 class="font-headline text-title-md text-on-surface mb-1" data-design-text-token="title-md">Assisted Site Visits</h3>
+              <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Coordinated back-to-back viewings and end-to-end buyer or tenant support.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Property Owner Submission Form -->
+        <div id="list-property" class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-xl">
+          <h3 class="font-headline text-headline-md text-on-surface mb-gutter-xs" data-design-text-token="headline-md">Have a Property to Sell or Rent?</h3>
+          <p class="font-body text-body-md text-on-surface-variant mb-gutter-lg" data-design-text-token="body-md">Share your property details and our local advisor will arrange a free valuation and photography visit.</p>
+
+          <form onsubmit="event.preventDefault(); document.getElementById(&#39;owner-toast&#39;).hidden = false;" class="flex flex-col gap-gutter-md">
+            <div>
+              <label for="owner-name" class="block font-label text-label-md text-on-surface mb-gutter-xs" data-design-text-token="label-md">Your Name</label>
+              <input id="owner-name" type="text" required placeholder="e.g. Rajesh Kulkarni" class="w-full rounded bg-surface-container-low border border-outline-variant px-gutter-md py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+              <div>
+                <label for="owner-phone" class="block font-label text-label-md text-on-surface mb-gutter-xs" data-design-text-token="label-md">Mobile / WhatsApp</label>
+                <input id="owner-phone" type="tel" required placeholder="+91 98200 XXXXX" class="w-full rounded bg-surface-container-low border border-outline-variant px-gutter-md py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+              </div>
+              <div>
+                <label for="owner-purpose" class="block font-label text-label-md text-on-surface mb-gutter-xs" data-design-text-token="label-md">Listing Purpose</label>
+                <select id="owner-purpose" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                  <option>Sell Property</option>
+                  <option>Rent Out</option>
+                  <option>Commercial Lease</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="owner-locality" class="block font-label text-label-md text-on-surface mb-gutter-xs" data-design-text-token="label-md">Locality &amp; Configuration</label>
+              <input id="owner-locality" type="text" required placeholder="e.g. 3 BHK in Seawoods, Sector 40" class="w-full rounded bg-surface-container-low border border-outline-variant px-gutter-md py-2.5 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <button type="submit" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors">
+              <span data-design-text-token="label-lg">List Your Property</span>
+            </button>
+            <div id="owner-toast" hidden role="status" class="p-3 rounded bg-success-container text-on-success-container font-body text-body-sm">
+              Thank you. Our advisor will reach out within 2 business hours.
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: TESTIMONIALS -->
+    <section class="max-w-7xl mx-auto px-page-margin py-section">
+      <div class="mb-gutter-xl">
+        <h2 class="font-headline text-headline-lg text-on-surface mb-gutter-xs" data-design-text-token="headline-lg">Client Stories</h2>
+        <p class="font-body text-body-lg text-on-surface-variant" data-design-text-token="body-lg">Feedback from buyers, tenants, and property owners we have assisted.</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">&#34;They shortlisted four 3 BHK flats in Vashi that matched our exact carpet area requirement and handled the society NOC smoothly.&#34;</p>
+          <div class="flex items-center gap-gutter-sm pt-gutter-sm border-t border-surface-container">
+            <span class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center">AN</span>
+            <div>
+              <div class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Anjali Nair</div>
+              <div class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Homebuyer · Vashi</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">&#34;Transparent about maintenance charges and deposit terms from day one. We moved into our Seawoods apartment in ten days.&#34;</p>
+          <div class="flex items-center gap-gutter-sm pt-gutter-sm border-t border-surface-container">
+            <span class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center">SM</span>
+            <div>
+              <div class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Siddharth Mehta</div>
+              <div class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Tenant · Seawoods</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col justify-between gap-gutter-md">
+          <p class="font-body text-body-md text-on-surface text-pretty" data-design-text-token="body-md">&#34;Leased out our commercial office unit in Kharghar to a verified IT firm without endless unscheduled visits.&#34;</p>
+          <div class="flex items-center gap-gutter-sm pt-gutter-sm border-t border-surface-container">
+            <span class="w-9 h-9 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center">VP</span>
+            <div>
+              <div class="font-label text-label-lg text-on-surface" data-design-text-token="label-lg">Vikram Patwardhan</div>
+              <div class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Property Owner · Kharghar</div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 9: FINAL CTA -->
+    <section id="contact" class="max-w-7xl mx-auto px-page-margin pb-section">
+      <div class="rounded-xl bg-primary text-on-primary p-gutter-xl md:p-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-gutter-lg">
+        <div class="max-w-xl">
+          <h2 class="font-headline text-headline-lg text-on-primary mb-gutter-xs" data-design-text-token="headline-lg">Your Next Property Is Just One Conversation Away.</h2>
+          <p class="font-body text-body-lg text-on-primary/85" data-design-text-token="body-lg">Speak directly with a local property advisor for curated shortlists or a private site visit.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-md shrink-0">
+          <a href="tel:+919820011223" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded bg-surface-container-lowest text-primary font-label text-label-lg hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+            <span data-design-text-token="label-lg">Call +91 98200 11223</span>
+          </a>
+          <a href="https://wa.me/919820011223" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-3 rounded border border-on-primary/40 text-on-primary font-label text-label-lg hover:bg-on-primary/10">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span data-design-text-token="label-lg">WhatsApp Us</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SECTION 10: FOOTER -->
+  <footer class="bg-surface-container border-t border-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin py-gutter-xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-xl">
+      <div class="flex flex-col gap-gutter-sm">
+        <div class="font-headline text-title-lg text-on-surface" data-design-text-token="title-lg">Aurelia Estates</div>
+        <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Independent real estate advisory serving Mumbai, Navi Mumbai, and Thane with verified residential and commercial listings.</p>
+        <p class="font-label text-label-sm text-on-surface-variant tabular-nums" data-design-text-token="label-sm">MahaRERA Reg: A5170000XXXX</p>
+      </div>
+
+      <div>
+        <h3 class="font-label text-label-lg text-on-surface mb-gutter-sm" data-design-text-token="label-lg">Property Categories</h3>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-on-surface-variant">
+          <li><a href="#featured" class="hover:text-on-surface">Residential for Sale</a></li>
+          <li><a href="#featured" class="hover:text-on-surface">Flats for Rent</a></li>
+          <li><a href="#categories" class="hover:text-on-surface">PG &amp; Co-living</a></li>
+          <li><a href="#categories" class="hover:text-on-surface">Commercial Spaces</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="font-label text-label-lg text-on-surface mb-gutter-sm" data-design-text-token="label-lg">Popular Localities</h3>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-on-surface-variant">
+          <li><a href="#locations" class="hover:text-on-surface">Vashi &amp; Palm Beach Road</a></li>
+          <li><a href="#locations" class="hover:text-on-surface">Nerul &amp; Seawoods</a></li>
+          <li><a href="#locations" class="hover:text-on-surface">Kharghar &amp; Belapur</a></li>
+          <li><a href="#locations" class="hover:text-on-surface">Powai &amp; Thane West</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="font-label text-label-lg text-on-surface mb-gutter-sm" data-design-text-token="label-lg">Office &amp; Contact</h3>
+        <ul class="flex flex-col gap-gutter-xs font-body text-body-sm text-on-surface-variant">
+          <li>Suite 402, Arenja Corner, Sector 17, Vashi, Navi Mumbai 400703</li>
+          <li class="tabular-nums">+91 98200 11223</li>
+          <li>advisory@aureliaestates.in</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-outline-variant/70">
+      <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-on-surface-variant">
+        <span>© 2026 Aurelia Estates. All rights reserved.</span>
+        <div class="flex items-center gap-gutter-md">
+          <a href="#" class="hover:text-on-surface">Privacy Policy</a>
+          <a href="#" class="hover:text-on-surface">Terms &amp; Conditions</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Purpose Tab Switching
+    document.querySelectorAll('.purpose-tab').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.purpose-tab').forEach(function (t) {
+          t.setAttribute('aria-selected', 'false');
+          t.classList.remove('bg-primary', 'text-on-primary');
+          t.classList.add('text-on-surface-variant');
+        });
+        btn.setAttribute('aria-selected', 'true');
+        btn.classList.add('bg-primary', 'text-on-primary');
+        btn.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    // Save Property Heart Toggle
+    function toggleSave(btn) {
+      var icon = btn.querySelector('.material-symbols-outlined');
+      var isSaved = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!isSaved));
+      icon.style.fontVariationSettings = isSaved ? "'FILL' 0" : "'FILL' 1";
+      btn.classList.toggle('text-error', !isSaved);
+    }
+
+    // Grid / List View Switcher
+    function setPropertyView(mode) {
+      var grid = document.getElementById('property-grid');
+      var gridBtn = document.getElementById('view-grid-btn');
+      var listBtn = document.getElementById('view-list-btn');
+      if (mode === 'list') {
+        grid.classList.remove('md:grid-cols-2', 'lg:grid-cols-3');
+        grid.classList.add('grid-cols-1');
+        listBtn.setAttribute('aria-selected', 'true');
+        listBtn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'border', 'border-outline-variant');
+        gridBtn.setAttribute('aria-selected', 'false');
+        gridBtn.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'border', 'border-outline-variant');
+      } else {
+        grid.classList.add('md:grid-cols-2', 'lg:grid-cols-3');
+        gridBtn.setAttribute('aria-selected', 'true');
+        gridBtn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'border', 'border-outline-variant');
+        listBtn.setAttribute('aria-selected', 'false');
+        listBtn.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'border', 'border-outline-variant');
+      }
+    }
+  </script>
+
+
+</body></html>

@@ -1,0 +1,646 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Estates — Leads CRM Pipeline</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7276ec863adcc58c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#012D1D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#86AF99',
+        'secondary': '#526259',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7DB',
+        'on-secondary-container': '#58685F',
+        'tertiary': '#352400',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#503800',
+        'on-tertiary-container': '#D39E2A',
+        'accent': '#B8860B',
+        'on-accent': '#1D1B17',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF8F1',
+        'on-background': '#1D1B17',
+        'surface': '#FFF8F1',
+        'surface-dim': '#DFD9D2',
+        'surface-bright': '#FFF8F1',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3EB',
+        'surface-container': '#F3EDE5',
+        'surface-container-high': '#EDE7E0',
+        'surface-container-highest': '#E8E2DA',
+        'on-surface': '#1D1B17',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#33302B',
+        'inverse-on-surface': '#F6F0E8',
+        'inverse-primary': '#A5D0B9',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCA',
+        'on-warning-container': '#331200',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --brand-company-name: "Aurelia Estates";
+      --brand-primary: #012D1D;
+      --brand-accent: #B8860B;
+      --brand-surface: #FFF8F1;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Collapsible Admin Sidebar (Shell Parity) -->
+  <aside id="admin-sidebar" class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant min-h-screen flex flex-col justify-between transition-all duration-surface-enter">
+    <div>
+      <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-2">
+        <a href="#" class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">apartment</span>
+          </span>
+          <span class="sidebar-label flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">Aurelia Estates</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Agency CRM</span>
+          </span>
+        </a>
+        <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="w-8 h-8 rounded hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation" class="p-3 flex flex-col gap-5">
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Overview</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+                <span class="sidebar-label">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">monitoring</span>
+                <span class="sidebar-label">Analytics</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Inventory</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">real_estate_agent</span>
+                  <span class="sidebar-label">Properties</span>
+                </span>
+                <span class="sidebar-label font-label text-label-sm text-on-surface-variant tabular-nums">142</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">photo_library</span>
+                <span class="sidebar-label">Media Library</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">CRM &amp; Sales</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">inbox</span>
+                  <span class="sidebar-label">Enquiries</span>
+                </span>
+                <span class="sidebar-label px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm tabular-nums">12</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-current="page" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded bg-primary text-on-primary font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">view_kanban</span>
+                  <span class="sidebar-label">Leads CRM</span>
+                </span>
+                <span class="sidebar-label font-label text-label-sm text-on-primary/90 tabular-nums">28</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">groups</span>
+                <span class="sidebar-label">Customers</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">event</span>
+                <span class="sidebar-label">Site Visits</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">settings</span>
+                <span class="sidebar-label">Settings</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-3 border-t border-outline-variant flex items-center gap-2.5">
+      <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center shrink-0">RK</span>
+      <div class="sidebar-label min-w-0">
+        <div class="font-label text-label-md text-on-surface truncate">Rohan Kulkarni</div>
+        <div class="font-body text-body-sm text-on-surface-variant truncate">Principal Broker</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 h-16 bg-surface/95 border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="relative w-full max-w-md flex items-center">
+        <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px] pointer-events-none" aria-hidden="true">search</span>
+        <input id="lead-search" type="search" oninput="filterLeads()" placeholder="Search leads by name, locality, phone, or property..." class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-9 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <!-- View Switcher -->
+        <div role="tablist" aria-label="CRM view mode" class="inline-flex p-1 rounded bg-surface-container border border-outline-variant gap-1">
+          <button role="tab" type="button" id="tab-kanban" aria-selected="true" onclick="switchCrmView(&#39;kanban&#39;)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm bg-surface-container-lowest text-on-surface border border-outline-variant font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">view_kanban</span>
+            <span>Kanban</span>
+          </button>
+          <button role="tab" type="button" id="tab-table" aria-selected="false" onclick="switchCrmView(&#39;table&#39;)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">table_rows</span>
+            <span>Table</span>
+          </button>
+        </div>
+
+        <button type="button" onclick="showToast(&#39;Exported 28 leads to CSV&#39;)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          <span>Export Leads</span>
+        </button>
+
+        <button type="button" onclick="openLeadDrawer(&#39;New Lead&#39;, &#39;&#39;, &#39;Buy&#39;, &#39;₹2.0 Cr&#39;, &#39;Vashi&#39;, &#39;Website&#39;, &#39;Rohan Kulkarni&#39;, &#39;New&#39;)" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person_add</span>
+          <span data-design-text-token="label-lg">Add Lead</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="p-gutter-lg flex flex-col gap-gutter-md flex-1 min-w-0">
+
+      <!-- Page Heading & Filters -->
+      <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Leads CRM Pipeline</h1>
+          <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Track buyer, tenant, and commercial enquiries from first contact to deal closure.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-purpose" onchange="filterLeads()" aria-label="Filter by purpose" class="rounded bg-surface-container-lowest border border-outline-variant px-3 py-1.5 font-label text-label-md text-on-surface">
+            <option value="All">All Purposes</option>
+            <option value="Buy">Buy</option>
+            <option value="Rent">Rent</option>
+            <option value="PG">PG</option>
+          </select>
+          <select id="filter-source" onchange="filterLeads()" aria-label="Filter by source" class="rounded bg-surface-container-lowest border border-outline-variant px-3 py-1.5 font-label text-label-md text-on-surface">
+            <option value="All">All Sources</option>
+            <option value="WhatsApp">WhatsApp</option>
+            <option value="Website">Website</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Referral">Direct Referral</option>
+            <option value="QR Code">Property QR Code</option>
+          </select>
+          <select id="filter-agent" onchange="filterLeads()" aria-label="Filter by agent" class="rounded bg-surface-container-lowest border border-outline-variant px-3 py-1.5 font-label text-label-md text-on-surface">
+            <option value="All">All Agents</option>
+            <option value="Rohan">Rohan Kulkarni</option>
+            <option value="Meera">Meera Nair</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- KANBAN VIEW -->
+      <div id="kanban-view" class="overflow-x-auto pb-4">
+        <div class="inline-flex gap-gutter-md items-start min-w-full">
+
+          <!-- Stage 1: New -->
+          <section class="w-72 shrink-0 bg-surface-container-low border border-outline-variant rounded-md p-3 flex flex-col gap-3">
+            <header class="flex items-center justify-between px-1">
+              <span class="font-headline text-title-md text-on-surface">New</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm tabular-nums">2</span>
+            </header>
+            <div class="flex flex-col gap-2.5">
+              <article onclick="openLeadDrawer(&#39;Arjun Malhotra&#39;, &#39;+91 98192 44210&#39;, &#39;Rent&#39;, &#39;₹55,000/mo&#39;, &#39;Nerul Sector 19A&#39;, &#39;Website&#39;, &#39;Meera Nair&#39;, &#39;New&#39;)" data-purpose="Rent" data-source="Website" data-agent="Meera" class="lead-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded p-3 flex flex-col gap-2 hover:border-outline transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-lg text-on-surface">Arjun Malhotra</span>
+                  <span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Rent</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">2 BHK · Nerul · <span class="tabular-nums font-medium text-on-surface">₹55,000/mo</span></p>
+                <div class="flex items-center justify-between pt-2 border-t border-surface-container font-label text-label-sm text-on-surface-variant">
+                  <span>Website</span>
+                  <span>Meera</span>
+                </div>
+              </article>
+
+              <article onclick="openLeadDrawer(&#39;Kavita Iyer&#39;, &#39;+91 98207 71022&#39;, &#39;Buy&#39;, &#39;₹2.40 Cr&#39;, &#39;Seawoods&#39;, &#39;QR Code&#39;, &#39;Rohan Kulkarni&#39;, &#39;New&#39;)" data-purpose="Buy" data-source="QR Code" data-agent="Rohan" class="lead-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded p-3 flex flex-col gap-2 hover:border-outline transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-lg text-on-surface">Kavita Iyer</span>
+                  <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label text-label-sm">Buy</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">3 BHK · Seawoods · <span class="tabular-nums font-medium text-on-surface">₹2.40 Cr</span></p>
+                <div class="flex items-center justify-between pt-2 border-t border-surface-container font-label text-label-sm text-on-surface-variant">
+                  <span>QR Code</span>
+                  <span>Rohan</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Stage 2: Contacted -->
+          <section class="w-72 shrink-0 bg-surface-container-low border border-outline-variant rounded-md p-3 flex flex-col gap-3">
+            <header class="flex items-center justify-between px-1">
+              <span class="font-headline text-title-md text-on-surface">Contacted</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm tabular-nums">1</span>
+            </header>
+            <div class="flex flex-col gap-2.5">
+              <article onclick="openLeadDrawer(&#39;Siddharth Rao&#39;, &#39;+91 98331 90455&#39;, &#39;PG&#39;, &#39;₹18,000/mo&#39;, &#39;Ghansoli&#39;, &#39;Instagram&#39;, &#39;Meera Nair&#39;, &#39;Contacted&#39;)" data-purpose="PG" data-source="Instagram" data-agent="Meera" class="lead-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded p-3 flex flex-col gap-2 hover:border-outline transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-lg text-on-surface">Siddharth Rao</span>
+                  <span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label text-label-sm">PG</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">Single AC · Ghansoli · <span class="tabular-nums font-medium text-on-surface">₹18,000/mo</span></p>
+                <div class="flex items-center justify-between pt-2 border-t border-surface-container font-label text-label-sm text-on-surface-variant">
+                  <span>Instagram</span>
+                  <span>Meera</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Stage 3: Qualified -->
+          <section class="w-72 shrink-0 bg-surface-container-low border border-outline-variant rounded-md p-3 flex flex-col gap-3">
+            <header class="flex items-center justify-between px-1">
+              <span class="font-headline text-title-md text-on-surface">Qualified</span>
+              <span class="px-2 py-0.5 rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm tabular-nums">1</span>
+            </header>
+            <div class="flex flex-col gap-2.5">
+              <article onclick="openLeadDrawer(&#39;Rakesh Sharma&#39;, &#39;+91 98211 55301&#39;, &#39;Buy&#39;, &#39;₹1.85 Cr&#39;, &#39;Kharghar&#39;, &#39;WhatsApp&#39;, &#39;Rohan Kulkarni&#39;, &#39;Qualified&#39;)" data-purpose="Buy" data-source="WhatsApp" data-agent="Rohan" class="lead-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded p-3 flex flex-col gap-2 hover:border-outline transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-lg text-on-surface">Rakesh Sharma</span>
+                  <span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label text-label-sm">Buy</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">2 BHK · Kharghar · <span class="tabular-nums font-medium text-on-surface">₹1.85 Cr</span></p>
+                <div class="flex items-center justify-between pt-2 border-t border-surface-container font-label text-label-sm text-on-surface-variant">
+                  <span>WhatsApp</span>
+                  <span>Rohan</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Stage 4: Site Visit Scheduled -->
+          <section class="w-72 shrink-0 bg-surface-container-low border border-outline-variant rounded-md p-3 flex flex-col gap-3">
+            <header class="flex items-center justify-between px-1">
+              <span class="font-headline text-title-md text-on-surface">Site Visit</span>
+              <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">1</span>
+            </header>
+            <div class="flex flex-col gap-2.5">
+              <article onclick="openLeadDrawer(&#39;Neha Deshpande&#39;, &#39;+91 98204 11890&#39;, &#39;Buy&#39;, &#39;₹3.45 Cr&#39;, &#39;Vashi Sector 14&#39;, &#39;WhatsApp&#39;, &#39;Rohan Kulkarni&#39;, &#39;Site Visit Scheduled&#39;)" data-purpose="Buy" data-source="WhatsApp" data-agent="Rohan" class="lead-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded p-3 flex flex-col gap-2 hover:border-outline transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-lg text-on-surface">Neha Deshpande</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Today 4:30 PM</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">3 BHK · Vashi · <span class="tabular-nums font-medium text-on-surface">₹3.45 Cr</span></p>
+                <div class="flex items-center justify-between pt-2 border-t border-surface-container font-label text-label-sm text-on-surface-variant">
+                  <span>WhatsApp</span>
+                  <span>Rohan</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Stage 5: Negotiation -->
+          <section class="w-72 shrink-0 bg-surface-container-low border border-outline-variant rounded-md p-3 flex flex-col gap-3">
+            <header class="flex items-center justify-between px-1">
+              <span class="font-headline text-title-md text-on-surface">Negotiation</span>
+              <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm tabular-nums">1</span>
+            </header>
+            <div class="flex flex-col gap-2.5">
+              <article onclick="openLeadDrawer(&#39;Priya &amp; Kabir Joshi&#39;, &#39;+91 97690 33120&#39;, &#39;Buy&#39;, &#39;₹6.80 Cr&#39;, &#39;Powai&#39;, &#39;Referral&#39;, &#39;Rohan Kulkarni&#39;, &#39;Negotiation&#39;)" data-purpose="Buy" data-source="Referral" data-agent="Rohan" class="lead-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded p-3 flex flex-col gap-2 hover:border-outline transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-lg text-on-surface">Priya &amp; Kabir Joshi</span>
+                  <span class="px-2 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Offer Sent</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">4 BHK · Powai · <span class="tabular-nums font-medium text-on-surface">₹6.80 Cr</span></p>
+                <div class="flex items-center justify-between pt-2 border-t border-surface-container font-label text-label-sm text-on-surface-variant">
+                  <span>Referral</span>
+                  <span>Rohan</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- Stage 6: Converted -->
+          <section class="w-72 shrink-0 bg-surface-container-low border border-outline-variant rounded-md p-3 flex flex-col gap-3">
+            <header class="flex items-center justify-between px-1">
+              <span class="font-headline text-title-md text-on-surface">Converted</span>
+              <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm tabular-nums">1</span>
+            </header>
+            <div class="flex flex-col gap-2.5">
+              <article onclick="openLeadDrawer(&#39;Anjali Nair&#39;, &#39;+91 98201 88412&#39;, &#39;Buy&#39;, &#39;₹2.15 Cr&#39;, &#39;Seawoods&#39;, &#39;Website&#39;, &#39;Meera Nair&#39;, &#39;Converted&#39;)" data-purpose="Buy" data-source="Website" data-agent="Meera" class="lead-card cursor-pointer bg-surface-container-lowest border border-outline-variant rounded p-3 flex flex-col gap-2 hover:border-outline transition-colors">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-lg text-on-surface">Anjali Nair</span>
+                  <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Closed</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-variant">2 BHK · Seawoods · <span class="tabular-nums font-medium text-on-surface">₹2.15 Cr</span></p>
+                <div class="flex items-center justify-between pt-2 border-t border-surface-container font-label text-label-sm text-on-surface-variant">
+                  <span>Website</span>
+                  <span>Meera</span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+        </div>
+      </div>
+
+      <!-- TABLE VIEW (Toggled) -->
+      <div id="table-view" hidden class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low font-label text-label-sm text-on-surface-variant">
+                <th class="py-3 px-4">Customer</th>
+                <th class="py-3 px-4">Purpose</th>
+                <th class="py-3 px-4">Locality</th>
+                <th class="py-3 px-4">Budget</th>
+                <th class="py-3 px-4">Source</th>
+                <th class="py-3 px-4">Agent</th>
+                <th class="py-3 px-4">Stage</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-outline-variant/60 font-body text-body-md">
+              <tr onclick="openLeadDrawer(&#39;Neha Deshpande&#39;, &#39;+91 98204 11890&#39;, &#39;Buy&#39;, &#39;₹3.45 Cr&#39;, &#39;Vashi Sector 14&#39;, &#39;WhatsApp&#39;, &#39;Rohan Kulkarni&#39;, &#39;Site Visit Scheduled&#39;)" class="cursor-pointer hover:bg-surface-container-low/60">
+                <td class="py-3 px-4 font-medium">Neha Deshpande</td>
+                <td class="py-3 px-4">Buy</td>
+                <td class="py-3 px-4">Vashi Sector 14</td>
+                <td class="py-3 px-4 tabular-nums">₹3.45 Cr</td>
+                <td class="py-3 px-4">WhatsApp</td>
+                <td class="py-3 px-4">Rohan Kulkarni</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Site Visit</span></td>
+              </tr>
+              <tr onclick="openLeadDrawer(&#39;Arjun Malhotra&#39;, &#39;+91 98192 44210&#39;, &#39;Rent&#39;, &#39;₹55,000/mo&#39;, &#39;Nerul Sector 19A&#39;, &#39;Website&#39;, &#39;Meera Nair&#39;, &#39;New&#39;)" class="cursor-pointer hover:bg-surface-container-low/60">
+                <td class="py-3 px-4 font-medium">Arjun Malhotra</td>
+                <td class="py-3 px-4">Rent</td>
+                <td class="py-3 px-4">Nerul Sector 19A</td>
+                <td class="py-3 px-4 tabular-nums">₹55,000/mo</td>
+                <td class="py-3 px-4">Website</td>
+                <td class="py-3 px-4">Meera Nair</td>
+                <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">New</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Lead Detail Slide-Over Drawer -->
+  <div id="lead-drawer" hidden role="dialog" aria-modal="true" aria-label="Lead details" class="fixed inset-0 z-50 bg-on-surface/40 flex justify-end">
+    <div class="w-full max-w-md bg-surface-container-lowest border-l border-outline-variant min-h-screen p-gutter-lg flex flex-col justify-between overflow-y-auto">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between pb-gutter-md border-b border-outline-variant">
+          <div>
+            <h2 id="drawer-name" class="font-headline text-title-lg text-on-surface">Neha Deshpande</h2>
+            <p id="drawer-phone" class="font-body text-body-sm text-on-surface-variant tabular-nums">+91 98204 11890</p>
+          </div>
+          <button type="button" onclick="closeLeadDrawer()" aria-label="Close drawer" class="w-9 h-9 rounded-full border border-outline-variant flex items-center justify-center hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+
+        <!-- Quick Call & WhatsApp -->
+        <div class="grid grid-cols-2 gap-2">
+          <a href="tel:+919820411890" class="py-2.5 rounded border border-outline-variant flex items-center justify-center gap-1.5 font-label text-label-md text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">call</span>
+            <span>Call Lead</span>
+          </a>
+          <a href="https://wa.me/919820411890" class="py-2.5 rounded bg-primary text-on-primary flex items-center justify-center gap-1.5 font-label text-label-md hover:bg-primary-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+            <span>WhatsApp</span>
+          </a>
+        </div>
+
+        <!-- Lead Details Form -->
+        <div class="grid grid-cols-2 gap-3 text-body-sm">
+          <div class="p-3 rounded bg-surface-container-low">
+            <div class="font-label text-label-sm text-on-surface-variant">Purpose &amp; Budget</div>
+            <div id="drawer-budget" class="font-label text-label-lg text-on-surface tabular-nums mt-0.5">Buy · ₹3.45 Cr</div>
+          </div>
+          <div class="p-3 rounded bg-surface-container-low">
+            <div class="font-label text-label-sm text-on-surface-variant">Preferred Locality</div>
+            <div id="drawer-locality" class="font-label text-label-lg text-on-surface mt-0.5">Vashi Sector 14</div>
+          </div>
+        </div>
+
+        <div>
+          <label for="drawer-status" class="block font-label text-label-md text-on-surface mb-1">Pipeline Stage</label>
+          <select id="drawer-status" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md">
+            <option>New</option>
+            <option>Contacted</option>
+            <option>Qualified</option>
+            <option>Site Visit Scheduled</option>
+            <option>Negotiation</option>
+            <option>Converted</option>
+            <option>Lost</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="drawer-agent" class="block font-label text-label-md text-on-surface mb-1">Assigned Agent</label>
+          <select id="drawer-agent" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md">
+            <option>Rohan Kulkarni</option>
+            <option>Meera Nair</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="drawer-followup" class="block font-label text-label-md text-on-surface mb-1">Next Follow-up</label>
+          <input id="drawer-followup" type="datetime-local" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md">
+        </div>
+
+        <div>
+          <label for="drawer-notes" class="block font-label text-label-md text-on-surface mb-1">Advisor Notes</label>
+          <textarea id="drawer-notes" rows="3" placeholder="Add call summary or client preferences..." class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md"></textarea>
+        </div>
+      </div>
+
+      <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-end gap-2">
+        <button type="button" onclick="closeLeadDrawer()" class="px-4 py-2 rounded border border-outline-variant font-label text-label-md">Cancel</button>
+        <button type="button" onclick="closeLeadDrawer(); showToast(&#39;Lead updated&#39;);" class="px-5 py-2 rounded bg-primary text-on-primary font-label text-label-md">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" hidden role="status" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-md bg-inverse-surface text-inverse-on-surface font-label text-label-md shadow-lg">
+    Action completed.
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      var sidebar = document.getElementById('admin-sidebar');
+      var labels = sidebar.querySelectorAll('.sidebar-label');
+      var isCollapsed = sidebar.classList.contains('w-20');
+      sidebar.classList.toggle('w-64', isCollapsed);
+      sidebar.classList.toggle('w-20', !isCollapsed);
+      labels.forEach(function (el) { el.hidden = !isCollapsed; });
+    }
+
+    function switchCrmView(mode) {
+      document.getElementById('kanban-view').hidden = mode !== 'kanban';
+      document.getElementById('table-view').hidden = mode !== 'table';
+      document.getElementById('tab-kanban').setAttribute('aria-selected', String(mode === 'kanban'));
+      document.getElementById('tab-table').setAttribute('aria-selected', String(mode === 'table'));
+    }
+
+    function openLeadDrawer(name, phone, purpose, budget, locality, source, agent, status) {
+      document.getElementById('drawer-name').textContent = name;
+      document.getElementById('drawer-phone').textContent = phone || '+91 98200 XXXXX';
+      document.getElementById('drawer-budget').textContent = purpose + ' · ' + budget;
+      document.getElementById('drawer-locality').textContent = locality;
+      document.getElementById('drawer-agent').value = agent;
+      document.getElementById('drawer-status').value = status;
+      document.getElementById('lead-drawer').hidden = false;
+    }
+
+    function closeLeadDrawer() {
+      document.getElementById('lead-drawer').hidden = true;
+    }
+
+    function filterLeads() {
+      var q = document.getElementById('lead-search').value.toLowerCase();
+      var p = document.getElementById('filter-purpose').value;
+      var s = document.getElementById('filter-source').value;
+      var a = document.getElementById('filter-agent').value;
+      document.querySelectorAll('.lead-card').forEach(function (card) {
+        var matchQ = !q || card.textContent.toLowerCase().includes(q);
+        var matchP = p === 'All' || card.getAttribute('data-purpose') === p;
+        var matchS = s === 'All' || card.getAttribute('data-source') === s;
+        var matchA = a === 'All' || card.getAttribute('data-agent') === a;
+        card.hidden = !(matchQ && matchP && matchS && matchA);
+      });
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.hidden = false;
+      setTimeout(function () { t.hidden = true; }, 2800);
+    }
+  </script>
+
+
+</body></html>

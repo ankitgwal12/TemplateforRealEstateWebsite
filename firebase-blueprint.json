@@ -1,0 +1,242 @@
+{
+  "entities": {
+    "Property": {
+      "title": "Property",
+      "description": "A verified residential, rental, co-living, or commercial real estate listing.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 140, "pattern": "^[a-z0-9\\-]+$" },
+        "purpose": { "type": "string", "enum": ["buy", "rent", "pg", "commercial"] },
+        "category": { "type": "string", "maxLength": 80 },
+        "listingType": { "type": "string", "enum": ["Resale", "New Project"] },
+        "locality": { "type": "string", "maxLength": 80 },
+        "sector": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 80 },
+        "society": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 240 },
+        "configuration": { "type": "string", "maxLength": 40 },
+        "bedrooms": { "type": "number" },
+        "bathrooms": { "type": "number" },
+        "carpetArea": { "type": "number" },
+        "superBuiltUpArea": { "type": "number" },
+        "priceDisplay": { "type": "string", "maxLength": 40 },
+        "priceNumeric": { "type": "number" },
+        "maintenanceMonthly": { "type": "string", "maxLength": 40 },
+        "pricePerSqFt": { "type": "string", "maxLength": 40 },
+        "floorInfo": { "type": "string", "maxLength": 60 },
+        "facing": { "type": "string", "maxLength": 60 },
+        "furnishing": { "type": "string", "enum": ["Semi-Furnished", "Fully Furnished", "Unfurnished"] },
+        "ownership": { "type": "string", "maxLength": 60 },
+        "propertyAge": { "type": "string", "maxLength": 60 },
+        "possession": { "type": "string", "maxLength": 60 },
+        "parking": { "type": "string", "maxLength": 60 },
+        "reraId": { "type": "string", "maxLength": 60 },
+        "ocStatus": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Published", "Draft", "Under Negotiation", "Sold", "Rented", "Archived"] },
+        "isFeatured": { "type": "boolean" },
+        "isVerified": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 600 },
+        "galleryUrls": { "type": "array" },
+        "description": { "type": "string", "maxLength": 2000 },
+        "amenities": { "type": "array" },
+        "views": { "type": "number" },
+        "enquiriesCount": { "type": "number" },
+        "visitsCount": { "type": "number" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "purpose", "locality", "priceDisplay", "priceNumeric", "status", "imageUrl", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "Public website enquiry, property viewing request, or owner listing submission.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "propertyId": { "type": "string", "maxLength": 128 },
+        "propertyTitle": { "type": "string", "maxLength": 140 },
+        "propertyCode": { "type": "string", "maxLength": 40 },
+        "locality": { "type": "string", "maxLength": 100 },
+        "budget": { "type": "string", "maxLength": 60 },
+        "purpose": { "type": "string", "maxLength": 80 },
+        "source": { "type": "string", "enum": ["Website", "WhatsApp", "Owner", "Phone", "Referral", "Instagram"] },
+        "message": { "type": "string", "maxLength": 1200 },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Visit Scheduled", "Converted", "Closed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "purpose", "source", "status", "createdAt", "updatedAt"]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "Admin CRM pipeline record tracking a buyer, tenant, or commercial prospect.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "purpose": { "type": "string", "enum": ["Buy", "Rent", "PG", "Commercial"] },
+        "configuration": { "type": "string", "maxLength": 60 },
+        "locality": { "type": "string", "maxLength": 120 },
+        "budget": { "type": "string", "maxLength": 60 },
+        "source": { "type": "string", "maxLength": 60 },
+        "agentName": { "type": "string", "maxLength": 80 },
+        "stage": { "type": "string", "enum": ["New", "Contacted", "Qualified", "Site Visit", "Negotiation", "Converted", "Lost"] },
+        "highlightTag": { "type": "string", "maxLength": 60 },
+        "nextFollowUp": { "type": "string", "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "purpose", "locality", "budget", "source", "agentName", "stage", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SiteVisit": {
+      "title": "SiteVisit",
+      "description": "Scheduled in-person or video property walkthrough.",
+      "type": "object",
+      "properties": {
+        "prospectName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "prospectPhone": { "type": "string", "maxLength": 40 },
+        "propertyId": { "type": "string", "maxLength": 128 },
+        "propertyTitle": { "type": "string", "maxLength": 140 },
+        "propertyCode": { "type": "string", "maxLength": 40 },
+        "locality": { "type": "string", "maxLength": 120 },
+        "dateLabel": { "type": "string", "maxLength": 60 },
+        "timeSlot": { "type": "string", "maxLength": 40 },
+        "tourType": { "type": "string", "enum": ["In-Person Tour", "Video Walkthrough"] },
+        "agentName": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Confirmed", "Pending", "Completed", "Cancelled"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["prospectName", "propertyTitle", "locality", "dateLabel", "timeSlot", "tourType", "agentName", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Agent": {
+      "title": "Agent",
+      "description": "Agency advisor record including territory assignment and RERA details.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "initials": { "type": "string", "maxLength": 4 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["Principal Broker", "Senior Advisor", "Leasing Specialist"] },
+        "reraId": { "type": "string", "maxLength": 60 },
+        "territories": { "type": "string", "maxLength": 160 },
+        "activeLeads": { "type": "number" },
+        "dealsCount": { "type": "number" },
+        "volumeLabel": { "type": "string", "maxLength": 40 },
+        "avgSlaMinutes": { "type": "number" },
+        "routingActive": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "initials", "role", "reraId", "territories", "routingActive", "createdBy", "createdAt", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Client review shown on the public homepage when published.",
+      "type": "object",
+      "properties": {
+        "quote": { "type": "string", "minLength": 10, "maxLength": 600 },
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "authorInitials": { "type": "string", "maxLength": 4 },
+        "role": { "type": "string", "maxLength": 80 },
+        "localityTag": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Published", "Draft", "Hidden"] },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quote", "authorName", "authorInitials", "role", "localityTag", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Global white-label brand configuration, homepage copy, SEO metadata, and routing settings.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "tagline": { "type": "string", "maxLength": 120 },
+        "primaryColor": { "type": "string", "maxLength": 16 },
+        "secondaryColor": { "type": "string", "maxLength": 16 },
+        "accentColor": { "type": "string", "maxLength": 16 },
+        "surfaceColor": { "type": "string", "maxLength": 16 },
+        "textColor": { "type": "string", "maxLength": 16 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "whatsapp": { "type": "string", "maxLength": 40 },
+        "email": { "type": "string", "maxLength": 160 },
+        "officeAddress": { "type": "string", "maxLength": 260 },
+        "serviceLocalities": { "type": "string", "maxLength": 260 },
+        "mahareraId": { "type": "string", "maxLength": 60 },
+        "domain": { "type": "string", "maxLength": 120 },
+        "instagramUrl": { "type": "string", "maxLength": 200 },
+        "linkedinUrl": { "type": "string", "maxLength": 200 },
+        "heroHeadline": { "type": "string", "maxLength": 140 },
+        "heroSubtitle": { "type": "string", "maxLength": 400 },
+        "heroCtaText": { "type": "string", "maxLength": 60 },
+        "heroBackgroundUrl": { "type": "string", "maxLength": 600 },
+        "metaTitle": { "type": "string", "maxLength": 120 },
+        "metaDescription": { "type": "string", "maxLength": 260 },
+        "sectionsEnabled": { "type": "object" },
+        "routingRules": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["companyName", "primaryColor", "accentColor", "surfaceColor", "updatedBy", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Allowlist entry granting agency CRM admin access.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "maxLength": 160 },
+        "role": { "type": "string", "enum": ["Principal Broker", "Admin"] },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/Property" },
+      "description": "Real estate listings; published documents are publicly readable, all CRUD restricted to admins."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Incoming buyer/owner enquiries; publicly creatable with strict validation, read/update/delete restricted to admins."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Admin CRM leads pipeline; admin-only access."
+    },
+    "/siteVisits/{visitId}": {
+      "schema": { "$ref": "#/entities/SiteVisit" },
+      "description": "Scheduled property walkthroughs; admin-only access."
+    },
+    "/agents/{agentId}": {
+      "schema": { "$ref": "#/entities/Agent" },
+      "description": "Agency advisor roster containing PII; admin-only access."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Client stories; published testimonials are publicly readable, management restricted to admins."
+    },
+    "/siteSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Global brand and website configuration; publicly readable, admin-only write."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin RBAC registry; read/write restricted to existing admins or bootstrapped principal broker."
+    }
+  }
+}

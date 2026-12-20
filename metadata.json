@@ -1,0 +1,6 @@
+{
+  "name": "Aurelia Estates",
+  "description": "Curated luxury real estate storefront and agency CRM platform across Navi Mumbai, Mumbai, and Thane.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

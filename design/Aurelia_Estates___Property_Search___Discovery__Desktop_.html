@@ -1,0 +1,597 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Estates — Property Search &amp; Discovery</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7276ec863adcc58c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#012D1D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#86AF99',
+        'secondary': '#526259',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7DB',
+        'on-secondary-container': '#58685F',
+        'tertiary': '#352400',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#503800',
+        'on-tertiary-container': '#D39E2A',
+        'accent': '#B8860B',
+        'on-accent': '#1D1B17',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF8F1',
+        'on-background': '#1D1B17',
+        'surface': '#FFF8F1',
+        'surface-dim': '#DFD9D2',
+        'surface-bright': '#FFF8F1',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3EB',
+        'surface-container': '#F3EDE5',
+        'surface-container-high': '#EDE7E0',
+        'surface-container-highest': '#E8E2DA',
+        'on-surface': '#1D1B17',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#33302B',
+        'inverse-on-surface': '#F6F0E8',
+        'inverse-primary': '#A5D0B9',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCA',
+        'on-warning-container': '#331200',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --brand-company-name: "Aurelia Estates";
+      --brand-primary: #012D1D;
+      --brand-accent: #B8860B;
+      --brand-surface: #FFF8F1;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Desktop Navigation (Shell Parity with HomepageDesktop) -->
+  <header id="site-header" class="sticky top-0 z-40 w-full bg-surface/95 border-b border-outline-variant transition-colors duration-state-change">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+      <a href="#" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+        <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apartment</span>
+        </span>
+        <span class="flex flex-col">
+          <span class="font-headline text-title-lg text-on-surface leading-none" data-design-text-token="title-lg">Aurelia Estates</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Navi Mumbai &amp; Mumbai</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Home</a>
+        <a href="#" aria-current="page" class="font-label text-label-lg text-primary font-semibold">Buy</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Rent</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">PG / Co-living</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Commercial</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Projects</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">List Property</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">About</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search properties" onclick="document.getElementById(&#39;search-keyword&#39;).focus()" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </button>
+
+        <a href="https://wa.me/919820011223" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+          <span data-design-text-token="label-lg">WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Search & Purpose Bar -->
+  <section aria-label="Search bar" class="bg-surface-container-low border-b border-outline-variant py-4">
+    <div class="max-w-7xl mx-auto px-page-margin flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-md">
+      <!-- Purpose Tabs -->
+      <div role="tablist" aria-label="Listing purpose" class="inline-flex p-1 rounded bg-surface-container border border-outline-variant gap-1 self-start">
+        <button role="tab" type="button" onclick="setCategory(&#39;All&#39;, this)" aria-selected="true" class="cat-tab px-4 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md">All</button>
+        <button role="tab" type="button" onclick="setCategory(&#39;Buy&#39;, this)" aria-selected="false" class="cat-tab px-4 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">Buy</button>
+        <button role="tab" type="button" onclick="setCategory(&#39;Rent&#39;, this)" aria-selected="false" class="cat-tab px-4 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">Rent</button>
+        <button role="tab" type="button" onclick="setCategory(&#39;PG&#39;, this)" aria-selected="false" class="cat-tab px-4 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">PG</button>
+        <button role="tab" type="button" onclick="setCategory(&#39;Commercial&#39;, this)" aria-selected="false" class="cat-tab px-4 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">Commercial</button>
+      </div>
+
+      <!-- Keyword / Locality Search -->
+      <div class="flex flex-1 max-w-xl items-center gap-2">
+        <div class="relative flex-1 flex items-center">
+          <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px] pointer-events-none" aria-hidden="true">location_on</span>
+          <input id="search-keyword" type="search" oninput="applyFilters()" placeholder="Search locality, sector, building, or Property ID..." class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-9 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Discovery Layout: Filter Sidebar + Results -->
+  <main class="max-w-7xl w-full mx-auto px-page-margin py-gutter-xl flex-1 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+    <!-- Left Sticky Filter Sidebar -->
+    <aside aria-label="Property filters" class="lg:col-span-3 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg lg:sticky lg:top-24">
+      <div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+        <div class="flex items-center gap-2">
+          <h2 class="font-headline text-title-md text-on-surface">Filters</h2>
+          <span id="active-filter-count" class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm tabular-nums">1</span>
+        </div>
+        <button type="button" onclick="clearAllFilters()" class="font-label text-label-md text-primary hover:underline">Clear all</button>
+      </div>
+
+      <!-- Locality -->
+      <div>
+        <label for="filter-locality" class="block font-label text-label-md text-on-surface mb-1.5">Locality</label>
+        <select id="filter-locality" onchange="applyFilters()" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">
+          <option value="All">All Localities</option>
+          <option value="Vashi">Vashi</option>
+          <option value="Nerul">Nerul</option>
+          <option value="Seawoods">Seawoods</option>
+          <option value="Powai">Powai</option>
+          <option value="Kharghar">Kharghar</option>
+          <option value="Ghansoli">Ghansoli</option>
+        </select>
+      </div>
+
+      <!-- Configuration Chips -->
+      <div>
+        <div class="font-label text-label-md text-on-surface mb-2">Configuration</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" onclick="toggleConfig(&#39;All&#39;, this)" class="cfg-chip px-3 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-sm">Any</button>
+          <button type="button" onclick="toggleConfig(&#39;1 BHK&#39;, this)" class="cfg-chip px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm">1 BHK</button>
+          <button type="button" onclick="toggleConfig(&#39;2 BHK&#39;, this)" class="cfg-chip px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm">2 BHK</button>
+          <button type="button" onclick="toggleConfig(&#39;3 BHK&#39;, this)" class="cfg-chip px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm">3 BHK</button>
+          <button type="button" onclick="toggleConfig(&#39;4 BHK&#39;, this)" class="cfg-chip px-3 py-1.5 rounded-full bg-surface-container-low border border-outline-variant text-on-surface-variant font-label text-label-sm">4 BHK</button>
+        </div>
+      </div>
+
+      <!-- Budget Range -->
+      <div>
+        <label for="filter-budget" class="block font-label text-label-md text-on-surface mb-1.5">Budget</label>
+        <select id="filter-budget" onchange="applyFilters()" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">
+          <option value="All">Any Budget</option>
+          <option value="Under 1Cr">Under ₹1 Cr / Rent</option>
+          <option value="1Cr-3Cr">₹1 Cr – ₹3 Cr</option>
+          <option value="3Cr+">₹3 Cr+</option>
+        </select>
+      </div>
+
+      <!-- Furnishing -->
+      <div>
+        <label for="filter-furnishing" class="block font-label text-label-md text-on-surface mb-1.5">Furnishing</label>
+        <select id="filter-furnishing" onchange="applyFilters()" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">
+          <option value="All">Any Furnishing</option>
+          <option value="Fully Furnished">Fully Furnished</option>
+          <option value="Semi-Furnished">Semi-Furnished</option>
+          <option value="Unfurnished">Unfurnished</option>
+        </select>
+      </div>
+
+      <!-- Sale / Rent Specific Checkboxes -->
+      <div class="pt-3 border-t border-outline-variant flex flex-col gap-2 font-body text-body-sm text-on-surface">
+        <label class="flex items-center gap-2"><input type="checkbox" checked class="rounded text-primary"> RERA Verified Only</label>
+        <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-primary"> Ready to Move</label>
+        <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-primary"> Covered Parking</label>
+      </div>
+    </aside>
+
+    <!-- Right Results Area -->
+    <section class="lg:col-span-9 flex flex-col gap-gutter-md">
+
+      <!-- Results Header, Chips & Sort -->
+      <div class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Properties in Navi Mumbai &amp; Mumbai</h1>
+            <p class="font-body text-body-md text-on-surface-variant tabular-nums">Showing <span id="result-count">6</span> verified listings</p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <label for="sort-select" class="font-label text-label-md text-on-surface-variant">Sort:</label>
+            <select id="sort-select" class="rounded bg-surface-container-lowest border border-outline-variant px-3 py-1.5 font-label text-label-md text-on-surface">
+              <option>Relevance</option>
+              <option>Recently Added</option>
+              <option>Price: Low to High</option>
+              <option>Price: High to Low</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Removable Active Filter Chips -->
+        <div id="filter-chips" class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+            <span>RERA Verified</span>
+            <button type="button" onclick="this.parentElement.remove()" aria-label="Remove RERA Verified filter" class="hover:text-on-surface">×</button>
+          </span>
+        </div>
+      </div>
+
+      <!-- Property Results Grid -->
+      <div id="results-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+
+        <!-- Listing 1 -->
+        <article data-purpose="Buy" data-locality="Vashi" data-config="3 BHK" data-furnishing="Semi-Furnished" class="result-card bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between hover:border-outline transition-colors">
+          <div>
+            <div class="relative h-52 bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6z99y-jqUpBQFVKIE63aOfPlKkbPPaU77BrlfwrfXjBen1dunE2AWUY87LoToCfJw2mz4q370BC7B2Qo8F0Igc50e6-TEJ6wsoMu9I2AQ2qQHljlANK7yKSIfGLcKNULHNm-IbBBg5QcU-YlKliX-hMSfh5B5nn-_WOl28zcfXScrA3jfH3U92-ANeSEZJO5qNJSW4EW4ztK72MOPfwJZucq0DCXuHvMFLURpmM7OIeXIFHsTpjgu" alt="Palm Beach Sea-View 3 BHK" class="w-full h-full object-cover" data-stitch-original-src="93d741c0ecd2b72c===../../images/prop_vashi_3bhk.jpg">
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">For Sale</span>
+              </div>
+              <button type="button" onclick="toggleSave(this)" aria-label="Save property" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 border border-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-baseline justify-between">
+                <span class="font-headline text-headline-sm text-primary tabular-nums">₹3.45 Cr</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">AE-VSH-104</span>
+              </div>
+              <h2 class="font-headline text-title-lg text-on-surface">Palm Beach Sea-View 3 BHK</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Sector 14, Palm Beach Road, Vashi</p>
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-surface-container font-body text-body-sm text-on-surface-variant tabular-nums">
+                <span>3 BHK</span>
+                <span>1,420 sq. ft.</span>
+                <span>Semi-Furnished</span>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg pt-2 flex items-center justify-between">
+            <a href="#" class="font-label text-label-lg text-primary hover:underline">View Details</a>
+            <a href="https://wa.me/919820011223" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md">WhatsApp</a>
+          </footer>
+        </article>
+
+        <!-- Listing 2 -->
+        <article data-purpose="Rent" data-locality="Nerul" data-config="2 BHK" data-furnishing="Fully Furnished" class="result-card bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between hover:border-outline transition-colors">
+          <div>
+            <div class="relative h-52 bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzmtLgstT_lxtSuD4bSBNdAyQw5wR0UQ16bMnXM_ar-yLtr72kG58m9aL7j1utXpYr0pWI50GmdbJz_JSvvPJciiJSFmAR6hFfpHukHxhh-4AEx6YpUN_QAnhMS82wpIAxL9H5DIrdF_ZGK1EuFt9OJwMTUoBD4oxthszMUGKXX_PuQE53vMqmZEX3c6-5xFTW_sWCz5G4Rde_B4V7Kf1yr70rIYVzNz9CKP2rfsnilMBEU00dSHasew" alt="Courtyard Garden 2 BHK" class="w-full h-full object-cover" data-stitch-original-src="7673c28a40ce9530===../../images/prop_nerul_2bhk.jpg">
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">For Rent</span>
+              </div>
+              <button type="button" onclick="toggleSave(this)" aria-label="Save property" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 border border-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-baseline justify-between">
+                <span class="font-headline text-headline-sm text-primary tabular-nums">₹52,000/mo</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">AE-NRL-208</span>
+              </div>
+              <h2 class="font-headline text-title-lg text-on-surface">Courtyard Garden 2 BHK</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Sector 19A, Nerul East</p>
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-surface-container font-body text-body-sm text-on-surface-variant tabular-nums">
+                <span>2 BHK</span>
+                <span>980 sq. ft.</span>
+                <span>Fully Furnished</span>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg pt-2 flex items-center justify-between">
+            <a href="#" class="font-label text-label-lg text-primary hover:underline">View Details</a>
+            <a href="https://wa.me/919820011223" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md">WhatsApp</a>
+          </footer>
+        </article>
+
+        <!-- Listing 3 -->
+        <article data-purpose="Buy" data-locality="Powai" data-config="4 BHK" data-furnishing="Fully Furnished" class="result-card bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between hover:border-outline transition-colors">
+          <div>
+            <div class="relative h-52 bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtMSxAJ-8iB7YxrY3NfYfyBIDjjcX8acapxgE0v83IkvqXwtx4hEoOAe7SRg-BNk_c5jhYB03kCoCFLRPg7iEYlTD8JYV0NVbCqdf_5ZXFXe3BHNGZDzN7t6w_fpRhEoKpnHz4ay29mNLS0kR30gfE00KMh8IktobarSxGACYCNWVMp7dF_pjGkgmvStSIXtzp7NS1y9nO6cjv9VSDL4ZYvGUGT-ncxoqaGuY9sKubvCml0QBZyiQxVBuIEQnV" alt="Lakefront Sky Penthouse 4 BHK" class="w-full h-full object-cover" data-stitch-original-src="29171eb64416b641===../../images/prop_powai_penthouse.jpg">
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">For Sale</span>
+              </div>
+              <button type="button" onclick="toggleSave(this)" aria-label="Save property" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 border border-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-baseline justify-between">
+                <span class="font-headline text-headline-sm text-primary tabular-nums">₹6.80 Cr</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">AE-POW-312</span>
+              </div>
+              <h2 class="font-headline text-title-lg text-on-surface">Lakefront Sky Penthouse 4 BHK</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Hiranandani Gardens, Powai</p>
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-surface-container font-body text-body-sm text-on-surface-variant tabular-nums">
+                <span>4 BHK</span>
+                <span>2,350 sq. ft.</span>
+                <span>Fully Furnished</span>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg pt-2 flex items-center justify-between">
+            <a href="#" class="font-label text-label-lg text-primary hover:underline">View Details</a>
+            <a href="https://wa.me/919820011223" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md">WhatsApp</a>
+          </footer>
+        </article>
+
+        <!-- Listing 4 -->
+        <article data-purpose="Commercial" data-locality="Kharghar" data-config="Office" data-furnishing="Semi-Furnished" class="result-card bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between hover:border-outline transition-colors">
+          <div>
+            <div class="relative h-52 bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrBUfQ0EPf2Yz46GkVBBVlfTSyX-Xi73G7mDkENIS8zroaJEoo99T3Ivgw2kEGTocu0-BmbpurzpxZ8lh3McYLg6_BDJxFyAYFrI8ROYMAK_Q1RaEcNcsN5m3t68iJjlKdFtnQUHeKSjpGdQtR2da-kp5Gmj4QwYvJI4Ve-X6cK24BLLdSqWkMFMMPTATt3QBuTYzd9UZ6wzVVzJx3jIaejtlyF63PwVP6ssjDi7bH6lbNCV4ZuXLjXXPeshWIpv" alt="Kharghar Business Plaza Suite" class="w-full h-full object-cover" data-stitch-original-src="fdc23f00022af7c7===../../images/prop_kharghar_office.jpg">
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">Commercial</span>
+              </div>
+              <button type="button" onclick="toggleSave(this)" aria-label="Save property" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 border border-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-baseline justify-between">
+                <span class="font-headline text-headline-sm text-primary tabular-nums">₹1.25 L/mo</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">AE-KHG-401</span>
+              </div>
+              <h2 class="font-headline text-title-lg text-on-surface">Kharghar Business Plaza Suite</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Sector 7, Kharghar</p>
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-surface-container font-body text-body-sm text-on-surface-variant tabular-nums">
+                <span>Office</span>
+                <span>1,850 sq. ft.</span>
+                <span>Semi-Furnished</span>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg pt-2 flex items-center justify-between">
+            <a href="#" class="font-label text-label-lg text-primary hover:underline">View Details</a>
+            <a href="https://wa.me/919820011223" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md">WhatsApp</a>
+          </footer>
+        </article>
+
+        <!-- Listing 5 -->
+        <article data-purpose="PG" data-locality="Ghansoli" data-config="1 BHK" data-furnishing="Fully Furnished" class="result-card bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between hover:border-outline transition-colors">
+          <div>
+            <div class="relative h-52 bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrANM7vx8vZrEMXL9AfQx0Ur9lpwvsNP1vDThgQeNLUVk2DipvuAu_XF7L9XllR-BIwAuJ81SZu4hfWY6zFzE8qRC_02EwRCiCbQbWvqQV-CUkO8Mk761HBIKY3NshHzv36dDpwvCCO_4d_O0ovWz0tZ2An44dCMJMlEUZXG5ulx3ChvFIq_tII_7p8ttytbY_ejHqgJ5Dbl3ewIq_uNoloQpw9pGqd4cbP1wpaSVF42vUydpdbHfytdPg" alt="Ghansoli Executive Co-living Studio" class="w-full h-full object-cover" data-stitch-original-src="6ed38c479fe05ee4===../../images/cat_pg_coliving.jpg">
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">PG / Co-living</span>
+              </div>
+              <button type="button" onclick="toggleSave(this)" aria-label="Save property" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 border border-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-baseline justify-between">
+                <span class="font-headline text-headline-sm text-primary tabular-nums">₹18,500/mo</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">AE-GHN-502</span>
+              </div>
+              <h2 class="font-headline text-title-lg text-on-surface">Ghansoli Executive Co-living</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Near MBP IT Park, Ghansoli</p>
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-surface-container font-body text-body-sm text-on-surface-variant tabular-nums">
+                <span>Single AC</span>
+                <span>Wi-Fi + Meals</span>
+                <span>Fully Furnished</span>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg pt-2 flex items-center justify-between">
+            <a href="#" class="font-label text-label-lg text-primary hover:underline">View Details</a>
+            <a href="https://wa.me/919820011223" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md">WhatsApp</a>
+          </footer>
+        </article>
+
+        <!-- Listing 6 -->
+        <article data-purpose="Buy" data-locality="Seawoods" data-config="2 BHK" data-furnishing="Semi-Furnished" class="result-card bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col justify-between hover:border-outline transition-colors">
+          <div>
+            <div class="relative h-52 bg-surface-container">
+              <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgecNLRgwYOyFa-0_3MSi_8vJNtLg4eXtqtc2zHR5vPUNLysifqqVbhCdGpu4hEycvZL1KkRQhds6Y3nAOHqVrgrJkCSmeIx3cqcrONshWdr8Dn4kXeDmxJC1LRMGxMwZwNKH84d9OcFGCfGok9WhOXFdpj6hM6TrGQr8GOYQHP8ypvW4NHBQRopd1Zgrc60FKMVRx8MC5Vp3sfIxNhNtVoRQtdS9Xc1SWNCEbhd-CAG3Ic_Mh" alt="Seawoods Promenade 2 BHK" class="w-full h-full object-cover" data-stitch-original-src="f5d1e3105ad53dd1===../../images/loc_seawoods.jpg">
+              <div class="absolute top-3 left-3 flex gap-1.5">
+                <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Verified</span>
+                <span class="px-2.5 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">For Sale</span>
+              </div>
+              <button type="button" onclick="toggleSave(this)" aria-label="Save property" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 border border-outline-variant flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+              </button>
+            </div>
+            <div class="p-gutter-lg flex flex-col gap-2">
+              <div class="flex items-baseline justify-between">
+                <span class="font-headline text-headline-sm text-primary tabular-nums">₹2.15 Cr</span>
+                <span class="font-label text-label-sm text-on-surface-variant tabular-nums">AE-SWD-119</span>
+              </div>
+              <h2 class="font-headline text-title-lg text-on-surface">Seawoods Promenade 2 BHK</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Sector 40, Seawoods West</p>
+              <div class="grid grid-cols-3 gap-2 pt-2 border-t border-surface-container font-body text-body-sm text-on-surface-variant tabular-nums">
+                <span>2 BHK</span>
+                <span>1,040 sq. ft.</span>
+                <span>Semi-Furnished</span>
+              </div>
+            </div>
+          </div>
+          <footer class="px-gutter-lg pb-gutter-lg pt-2 flex items-center justify-between">
+            <a href="#" class="font-label text-label-lg text-primary hover:underline">View Details</a>
+            <a href="https://wa.me/919820011223" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-primary text-on-primary font-label text-label-md">WhatsApp</a>
+          </footer>
+        </article>
+      </div>
+
+      <!-- Empty State (Shown when 0 matches) -->
+      <div id="empty-state" hidden class="bg-surface-container-lowest border border-outline-variant rounded-lg p-12 text-center flex flex-col items-center gap-3">
+        <span class="material-symbols-outlined text-[36px] text-on-surface-variant" aria-hidden="true">search_off</span>
+        <h2 class="font-headline text-title-lg text-on-surface">No exact matches for these filters</h2>
+        <p class="font-body text-body-md text-on-surface-variant max-w-md">Try clearing one or two filters, or explore nearby localities like Vashi, Nerul, and Seawoods.</p>
+        <button type="button" onclick="clearAllFilters()" class="mt-2 px-5 py-2.5 rounded bg-primary text-on-primary font-label text-label-lg">Clear All Filters</button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Footer (Shell Parity) -->
+  <footer class="bg-surface-container border-t border-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-on-surface-variant">
+      <span>© 2026 Aurelia Estates · MahaRERA Reg: A5170000XXXX</span>
+      <div class="flex items-center gap-gutter-md">
+        <a href="#" class="hover:text-on-surface">Privacy Policy</a>
+        <a href="#" class="hover:text-on-surface">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    var activeCategory = 'All';
+    var activeConfig = 'All';
+
+    function setCategory(cat, btn) {
+      activeCategory = cat;
+      document.querySelectorAll('.cat-tab').forEach(function (t) {
+        t.setAttribute('aria-selected', 'false');
+        t.classList.remove('bg-primary', 'text-on-primary');
+        t.classList.add('text-on-surface-variant');
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.classList.add('bg-primary', 'text-on-primary');
+      btn.classList.remove('text-on-surface-variant');
+      applyFilters();
+    }
+
+    function toggleConfig(cfg, btn) {
+      activeConfig = cfg;
+      document.querySelectorAll('.cfg-chip').forEach(function (c) {
+        c.classList.remove('bg-primary', 'text-on-primary');
+        c.classList.add('bg-surface-container-low', 'border', 'border-outline-variant', 'text-on-surface-variant');
+      });
+      btn.classList.add('bg-primary', 'text-on-primary');
+      btn.classList.remove('bg-surface-container-low', 'border', 'border-outline-variant', 'text-on-surface-variant');
+      applyFilters();
+    }
+
+    function applyFilters() {
+      var q = document.getElementById('search-keyword').value.toLowerCase();
+      var loc = document.getElementById('filter-locality').value;
+      var furn = document.getElementById('filter-furnishing').value;
+      var visible = 0;
+
+      document.querySelectorAll('.result-card').forEach(function (card) {
+        var matchCat = activeCategory === 'All' || card.getAttribute('data-purpose') === activeCategory;
+        var matchLoc = loc === 'All' || card.getAttribute('data-locality') === loc;
+        var matchCfg = activeConfig === 'All' || card.getAttribute('data-config') === activeConfig;
+        var matchFurn = furn === 'All' || card.getAttribute('data-furnishing') === furn;
+        var matchQ = !q || card.textContent.toLowerCase().includes(q);
+        var show = matchCat && matchLoc && matchCfg && matchFurn && matchQ;
+        card.hidden = !show;
+        if (show) visible++;
+      });
+
+      document.getElementById('result-count').textContent = visible;
+      document.getElementById('empty-state').hidden = visible > 0;
+    }
+
+    function clearAllFilters() {
+      document.getElementById('search-keyword').value = '';
+      document.getElementById('filter-locality').value = 'All';
+      document.getElementById('filter-budget').value = 'All';
+      document.getElementById('filter-furnishing').value = 'All';
+      activeCategory = 'All';
+      activeConfig = 'All';
+      applyFilters();
+    }
+
+    function toggleSave(btn) {
+      var icon = btn.querySelector('.material-symbols-outlined');
+      var isSaved = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!isSaved));
+      icon.style.fontVariationSettings = isSaved ? "'FILL' 0" : "'FILL' 1";
+      btn.classList.toggle('text-error', !isSaved);
+    }
+  </script>
+
+
+</body></html>

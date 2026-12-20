@@ -1,0 +1,499 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Estates — Add Property Flow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7276ec863adcc58c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#012D1D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#86AF99',
+        'secondary': '#526259',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7DB',
+        'on-secondary-container': '#58685F',
+        'tertiary': '#352400',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#503800',
+        'on-tertiary-container': '#D39E2A',
+        'accent': '#B8860B',
+        'on-accent': '#1D1B17',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF8F1',
+        'on-background': '#1D1B17',
+        'surface': '#FFF8F1',
+        'surface-dim': '#DFD9D2',
+        'surface-bright': '#FFF8F1',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3EB',
+        'surface-container': '#F3EDE5',
+        'surface-container-high': '#EDE7E0',
+        'surface-container-highest': '#E8E2DA',
+        'on-surface': '#1D1B17',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#33302B',
+        'inverse-on-surface': '#F6F0E8',
+        'inverse-primary': '#A5D0B9',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCA',
+        'on-warning-container': '#331200',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --brand-company-name: "Aurelia Estates";
+      --brand-primary: #012D1D;
+      --brand-accent: #B8860B;
+      --brand-surface: #FFF8F1;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Collapsible Admin Sidebar (Shell Parity) -->
+  <aside id="admin-sidebar" class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant min-h-screen flex flex-col justify-between transition-all duration-surface-enter">
+    <div>
+      <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-2">
+        <a href="#" class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">apartment</span>
+          </span>
+          <span class="sidebar-label flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">Aurelia Estates</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Agency CRM</span>
+          </span>
+        </a>
+        <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="w-8 h-8 rounded hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation" class="p-3 flex flex-col gap-5">
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Overview</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+                <span class="sidebar-label">Dashboard</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Inventory</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" aria-current="page" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded bg-primary text-on-primary font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">real_estate_agent</span>
+                  <span class="sidebar-label">Properties</span>
+                </span>
+                <span class="sidebar-label font-label text-label-sm text-on-primary/90 tabular-nums">142</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">photo_library</span>
+                <span class="sidebar-label">Media Library</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-3 border-t border-outline-variant flex items-center gap-2.5">
+      <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center shrink-0">RK</span>
+      <div class="sidebar-label min-w-0">
+        <div class="font-label text-label-md text-on-surface truncate">Rohan Kulkarni</div>
+        <div class="font-body text-body-sm text-on-surface-variant truncate">Principal Broker</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Contextual Top Header -->
+    <header class="sticky top-0 z-30 h-16 bg-surface/95 border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-3">
+        <a href="#" class="inline-flex items-center gap-1.5 font-label text-label-md text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span>Back to Properties</span>
+        </a>
+        <span class="text-outline-variant">/</span>
+        <span class="font-headline text-title-md text-on-surface">Add New Property</span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="showDraftSaved()" class="px-4 py-2 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low">
+          Save Draft
+        </button>
+        <button type="button" onclick="goToStep(7)" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-container">
+          Publish Listing
+        </button>
+      </div>
+    </header>
+
+    <!-- 7-Step Wizard Layout -->
+    <main class="p-gutter-lg max-w-6xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left Stepper Rail -->
+      <nav aria-label="Property creation steps" class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1">
+        <button type="button" onclick="goToStep(1)" data-step-btn="1" class="step-btn flex items-center gap-3 p-3 rounded bg-primary text-on-primary text-left">
+          <span class="w-6 h-6 rounded-full bg-on-primary/20 font-label text-label-sm flex items-center justify-center tabular-nums">1</span>
+          <span class="font-label text-label-md">Basic Information</span>
+        </button>
+        <button type="button" onclick="goToStep(2)" data-step-btn="2" class="step-btn flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-surface-container-low text-left">
+          <span class="w-6 h-6 rounded-full bg-surface-container font-label text-label-sm flex items-center justify-center tabular-nums">2</span>
+          <span class="font-label text-label-md">Location &amp; Coordinates</span>
+        </button>
+        <button type="button" onclick="goToStep(3)" data-step-btn="3" class="step-btn flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-surface-container-low text-left">
+          <span class="w-6 h-6 rounded-full bg-surface-container font-label text-label-sm flex items-center justify-center tabular-nums">3</span>
+          <span class="font-label text-label-md">Property Details</span>
+        </button>
+        <button type="button" onclick="goToStep(4)" data-step-btn="4" class="step-btn flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-surface-container-low text-left">
+          <span class="w-6 h-6 rounded-full bg-surface-container font-label text-label-sm flex items-center justify-center tabular-nums">4</span>
+          <span class="font-label text-label-md">Pricing &amp; Commercials</span>
+        </button>
+        <button type="button" onclick="goToStep(5)" data-step-btn="5" class="step-btn flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-surface-container-low text-left">
+          <span class="w-6 h-6 rounded-full bg-surface-container font-label text-label-sm flex items-center justify-center tabular-nums">5</span>
+          <span class="font-label text-label-md">Media &amp; Floor Plan</span>
+        </button>
+        <button type="button" onclick="goToStep(6)" data-step-btn="6" class="step-btn flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-surface-container-low text-left">
+          <span class="w-6 h-6 rounded-full bg-surface-container font-label text-label-sm flex items-center justify-center tabular-nums">6</span>
+          <span class="font-label text-label-md">Amenities</span>
+        </button>
+        <button type="button" onclick="goToStep(7)" data-step-btn="7" class="step-btn flex items-center gap-3 p-3 rounded text-on-surface-variant hover:bg-surface-container-low text-left">
+          <span class="w-6 h-6 rounded-full bg-surface-container font-label text-label-sm flex items-center justify-center tabular-nums">7</span>
+          <span class="font-label text-label-md">SEO &amp; Publishing</span>
+        </button>
+      </nav>
+
+      <!-- Right Form Card -->
+      <section class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Step 1: Basic Info -->
+        <div data-step-panel="1" class="step-panel flex flex-col gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-headline-sm text-on-surface">Step 1: Basic Information</h1>
+            <p class="font-body text-body-sm text-on-surface-variant">Set the listing purpose, title, category, and configuration.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="f-purpose" class="block font-label text-label-md text-on-surface mb-1">Listing Purpose</label>
+              <select id="f-purpose" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface">
+                <option>Buy (Sale)</option>
+                <option>Rent</option>
+                <option>PG / Co-living</option>
+                <option>Commercial Lease</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-category" class="block font-label text-label-md text-on-surface mb-1">Property Category</label>
+              <select id="f-category" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface">
+                <option>Residential Apartment</option>
+                <option>Luxury Penthouse</option>
+                <option>Villa / Row House</option>
+                <option>Commercial Office</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="f-title" class="block font-label text-label-md text-on-surface mb-1">Property Title</label>
+            <input id="f-title" type="text" value="Palm Beach Sea-View 3 BHK Residence" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="f-config" class="block font-label text-label-md text-on-surface mb-1">Configuration</label>
+              <select id="f-config" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface">
+                <option>3 BHK</option>
+                <option>1 RK / Studio</option>
+                <option>1 BHK</option>
+                <option>2 BHK</option>
+                <option>4 BHK</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-type" class="block font-label text-label-md text-on-surface mb-1">Listing Type</label>
+              <select id="f-type" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md text-on-surface">
+                <option>Resale</option>
+                <option>New Project</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Location -->
+        <div data-step-panel="2" hidden class="step-panel flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface">Step 2: Location Details</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Specify city, locality, sector, and society name.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="f-city" class="block font-label text-label-md text-on-surface mb-1">City</label>
+              <input id="f-city" type="text" value="Navi Mumbai" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md">
+            </div>
+            <div>
+              <label for="f-locality" class="block font-label text-label-md text-on-surface mb-1">Locality</label>
+              <input id="f-locality" type="text" value="Vashi" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md">
+            </div>
+            <div>
+              <label for="f-sector" class="block font-label text-label-md text-on-surface mb-1">Sector</label>
+              <input id="f-sector" type="text" value="Sector 14, Palm Beach Road" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md">
+            </div>
+            <div>
+              <label for="f-building" class="block font-label text-label-md text-on-surface mb-1">Building / Society</label>
+              <input id="f-building" type="text" value="Oceanic Heights CHS" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Property Details -->
+        <div data-step-panel="3" hidden class="step-panel flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface">Step 3: Property Specifications</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Carpet area, floor details, furnishing, and parking.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-md">
+            <div>
+              <label for="f-carpet" class="block font-label text-label-md text-on-surface mb-1">Carpet Area (sq. ft.)</label>
+              <input id="f-carpet" type="number" value="1420" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md tabular-nums">
+            </div>
+            <div>
+              <label for="f-builtup" class="block font-label text-label-md text-on-surface mb-1">Built-up Area (sq. ft.)</label>
+              <input id="f-builtup" type="number" value="1780" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md tabular-nums">
+            </div>
+            <div>
+              <label for="f-furnish" class="block font-label text-label-md text-on-surface mb-1">Furnishing</label>
+              <select id="f-furnish" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md">
+                <option>Semi-Furnished</option>
+                <option>Fully Furnished</option>
+                <option>Unfurnished</option>
+              </select>
+            </div>
+            <div>
+              <label for="f-floor" class="block font-label text-label-md text-on-surface mb-1">Floor / Total</label>
+              <input id="f-floor" type="text" value="11 of 18" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md tabular-nums">
+            </div>
+            <div>
+              <label for="f-facing" class="block font-label text-label-md text-on-surface mb-1">Facing</label>
+              <input id="f-facing" type="text" value="West (Sea View)" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md">
+            </div>
+            <div>
+              <label for="f-parking" class="block font-label text-label-md text-on-surface mb-1">Parking</label>
+              <input id="f-parking" type="text" value="2 Covered" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Price -->
+        <div data-step-panel="4" hidden class="step-panel flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface">Step 4: Pricing &amp; Commercials</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Set asking price, maintenance, and negotiation status.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="f-price" class="block font-label text-label-md text-on-surface mb-1">Asking Price (₹)</label>
+              <input id="f-price" type="text" value="3,45,00,000" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md tabular-nums">
+            </div>
+            <div>
+              <label for="f-maint" class="block font-label text-label-md text-on-surface mb-1">Monthly Maintenance (₹)</label>
+              <input id="f-maint" type="text" value="6,500" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md tabular-nums">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Media -->
+        <div data-step-panel="5" hidden class="step-panel flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface">Step 5: Media &amp; Floor Plan</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Upload property photographs, floor plans, and walkthrough video.</p>
+          </div>
+          <div class="border-2 border-dashed border-outline-variant rounded-md p-gutter-xl text-center bg-surface-container-low">
+            <span class="material-symbols-outlined text-[32px] text-primary mb-2" aria-hidden="true">cloud_upload</span>
+            <p class="font-label text-label-lg text-on-surface">Drag &amp; drop property images or floor plans here</p>
+            <p class="font-body text-body-sm text-on-surface-variant mt-1">Auto-optimized to WebP/JPG · Max 15 MB per file</p>
+          </div>
+        </div>
+
+        <!-- Step 6: Amenities -->
+        <div data-step-panel="6" hidden class="step-panel flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface">Step 6: Building Amenities</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Select verified society and apartment amenities.</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 font-body text-body-md">
+            <label class="flex items-center gap-2 p-2.5 rounded border border-outline-variant"><input type="checkbox" checked class="rounded text-primary"> Lift</label>
+            <label class="flex items-center gap-2 p-2.5 rounded border border-outline-variant"><input type="checkbox" checked class="rounded text-primary"> 24x7 Security</label>
+            <label class="flex items-center gap-2 p-2.5 rounded border border-outline-variant"><input type="checkbox" checked class="rounded text-primary"> CCTV</label>
+            <label class="flex items-center gap-2 p-2.5 rounded border border-outline-variant"><input type="checkbox" checked class="rounded text-primary"> Gymnasium</label>
+            <label class="flex items-center gap-2 p-2.5 rounded border border-outline-variant"><input type="checkbox" class="rounded text-primary"> Swimming Pool</label>
+            <label class="flex items-center gap-2 p-2.5 rounded border border-outline-variant"><input type="checkbox" checked class="rounded text-primary"> Power Backup</label>
+          </div>
+        </div>
+
+        <!-- Step 7: SEO & Publishing -->
+        <div data-step-panel="7" hidden class="step-panel flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface">Step 7: SEO &amp; Publishing</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Configure clean URL slug, Property ID, and publication status.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="f-id" class="block font-label text-label-md text-on-surface mb-1">Property ID</label>
+              <input id="f-id" type="text" value="AE-VSH-104" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md tabular-nums">
+            </div>
+            <div>
+              <label for="f-slug" class="block font-label text-label-md text-on-surface mb-1">SEO URL Slug</label>
+              <input id="f-slug" type="text" value="/property/palm-beach-sea-view-3-bhk-vashi" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2.5 font-body text-body-md">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step Footer Controls -->
+        <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-between gap-2">
+          <button type="button" id="prev-btn" onclick="prevStep()" class="px-4 py-2 rounded border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low">Previous</button>
+          <div class="flex items-center gap-2">
+            <span id="draft-status" class="font-body text-body-sm text-success" hidden>Draft saved</span>
+            <button type="button" id="next-btn" onclick="nextStep()" class="px-5 py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container">Next Step</button>
+          </div>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+  <script>
+    var currentStep = 1;
+    function goToStep(step) {
+      currentStep = step;
+      document.querySelectorAll('.step-panel').forEach(function (p) {
+        p.hidden = Number(p.getAttribute('data-step-panel')) !== step;
+      });
+      document.querySelectorAll('.step-btn').forEach(function (b) {
+        var active = Number(b.getAttribute('data-step-btn')) === step;
+        b.classList.toggle('bg-primary', active);
+        b.classList.toggle('text-on-primary', active);
+        b.classList.toggle('text-on-surface-variant', !active);
+      });
+      document.getElementById('prev-btn').disabled = step === 1;
+      document.getElementById('next-btn').textContent = step === 7 ? 'Publish Listing' : 'Next Step';
+    }
+    function nextStep() { if (currentStep < 7) goToStep(currentStep + 1); else showDraftSaved('Published!'); }
+    function prevStep() { if (currentStep > 1) goToStep(currentStep - 1); }
+    function showDraftSaved(txt) {
+      var el = document.getElementById('draft-status');
+      el.textContent = txt || 'Draft saved';
+      el.hidden = false;
+      setTimeout(function () { el.hidden = true; }, 2500);
+    }
+    function toggleSidebar() {
+      var sidebar = document.getElementById('admin-sidebar');
+      var labels = sidebar.querySelectorAll('.sidebar-label');
+      var isCollapsed = sidebar.classList.contains('w-20');
+      sidebar.classList.toggle('w-64', isCollapsed);
+      sidebar.classList.toggle('w-20', !isCollapsed);
+      labels.forEach(function (el) { el.hidden = !isCollapsed; });
+    }
+  </script>
+
+
+</body></html>

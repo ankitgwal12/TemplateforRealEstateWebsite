@@ -1,0 +1,767 @@
+<!DOCTYPE html><html lang="en" class="scroll-smooth"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Estates — Bayview Residences 3 BHK, Vashi</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7276ec863adcc58c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#012D1D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#86AF99',
+        'secondary': '#526259',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7DB',
+        'on-secondary-container': '#58685F',
+        'tertiary': '#352400',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#503800',
+        'on-tertiary-container': '#D39E2A',
+        'accent': '#B8860B',
+        'on-accent': '#1D1B17',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF8F1',
+        'on-background': '#1D1B17',
+        'surface': '#FFF8F1',
+        'surface-dim': '#DFD9D2',
+        'surface-bright': '#FFF8F1',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3EB',
+        'surface-container': '#F3EDE5',
+        'surface-container-high': '#EDE7E0',
+        'surface-container-highest': '#E8E2DA',
+        'on-surface': '#1D1B17',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#33302B',
+        'inverse-on-surface': '#F6F0E8',
+        'inverse-primary': '#A5D0B9',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCA',
+        'on-warning-container': '#331200',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --brand-company-name: "Aurelia Estates";
+      --brand-primary: #012D1D;
+      --brand-accent: #B8860B;
+      --brand-surface: #FFF8F1;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex flex-col">
+
+  <!-- Sticky Desktop Navigation (Shell Parity with HomepageDesktop & PropertySearchDesktop) -->
+  <header id="site-header" class="sticky top-0 z-40 w-full bg-surface/95 border-b border-outline-variant transition-colors duration-state-change">
+    <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+      <a href="#" class="flex items-center gap-gutter-sm shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm">
+        <span class="w-9 h-9 rounded bg-primary text-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">apartment</span>
+        </span>
+        <span class="flex flex-col">
+          <span class="font-headline text-title-lg text-on-surface leading-none" data-design-text-token="title-lg">Aurelia Estates</span>
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Navi Mumbai &amp; Mumbai</span>
+        </span>
+      </a>
+
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-gutter-lg">
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Home</a>
+        <a href="#" aria-current="page" class="font-label text-label-lg text-primary font-semibold">Buy</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Rent</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">PG / Co-living</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Commercial</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Projects</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">List Property</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">About</a>
+        <a href="#" class="font-label text-label-lg text-on-surface-variant hover:text-on-surface transition-colors">Contact</a>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Search properties" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-lowest text-on-surface border border-outline-variant hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </button>
+
+        <a href="https://wa.me/919820011223" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chat</span>
+          <span data-design-text-token="label-lg">WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl w-full mx-auto px-page-margin py-gutter-lg flex-1 flex flex-col gap-gutter-xl">
+
+    <!-- Breadcrumb & Utility Actions -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+      <nav aria-label="Breadcrumb" class="flex flex-wrap items-center gap-1.5 font-body text-body-sm text-on-surface-variant">
+        <a href="#" class="hover:text-on-surface">Home</a>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+        <a href="#" class="hover:text-on-surface">Buy</a>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+        <a href="#" class="hover:text-on-surface">Vashi</a>
+        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+        <span class="text-on-surface font-medium">Bayview Residences 3 BHK</span>
+      </nav>
+
+      <div class="flex items-center gap-gutter-sm">
+        <span class="px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant font-label text-label-sm text-on-surface-variant tabular-nums">ID: AE-VAS-104</span>
+        <button id="save-btn" type="button" onclick="toggleSave()" aria-pressed="false" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span id="save-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>
+          <span id="save-label">Save</span>
+        </button>
+        <button id="share-btn" type="button" onclick="copyShareLink()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">share</span>
+          <span id="share-label">Share</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive Photo Gallery -->
+    <section aria-label="Property gallery" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+      <!-- Main Hero Image -->
+      <div class="lg:col-span-8 relative h-[320px] sm:h-[440px] rounded-lg overflow-hidden bg-surface-container border border-outline-variant">
+        <img id="gallery-main-img" src="https://lh3.googleusercontent.com/aida/ALJJyrB6z99y-jqUpBQFVKIE63aOfPlKkbPPaU77BrlfwrfXjBen1dunE2AWUY87LoToCfJw2mz4q370BC7B2Qo8F0Igc50e6-TEJ6wsoMu9I2AQ2qQHljlANK7yKSIfGLcKNULHNm-IbBBg5QcU-YlKliX-hMSfh5B5nn-_WOl28zcfXScrA3jfH3U92-ANeSEZJO5qNJSW4EW4ztK72MOPfwJZucq0DCXuHvMFLURpmM7OIeXIFHsTpjgu" alt="Bayview Residences 3 BHK Living Room" class="w-full h-full object-cover" data-stitch-original-src="93d741c0ecd2b72c===../../images/prop_vashi_3bhk.jpg">
+        <div class="absolute top-4 left-4 flex flex-wrap gap-2">
+          <span class="px-3 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">MahaRERA Verified</span>
+          <span class="px-3 py-1 rounded-full bg-surface-container-lowest text-on-surface font-label text-label-sm">Ready to Move</span>
+        </div>
+        <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-2">
+          <span id="gallery-caption" class="px-3 py-1.5 rounded bg-surface-container-lowest/95 border border-outline-variant font-label text-label-sm text-on-surface">Living &amp; Sea-Breeze Dining Area</span>
+          <button type="button" onclick="openLightbox()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface-container-lowest/95 border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">photo_library</span>
+            <span>View Gallery (5)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thumbnail Grid -->
+      <div class="lg:col-span-4 grid grid-cols-4 lg:grid-cols-2 gap-gutter-sm">
+        <button type="button" onclick="setGalleryImage(&#39;../../images/prop_vashi_3bhk.jpg&#39;, &#39;Living &amp; Sea-Breeze Dining Area&#39;, this)" class="thumb-btn relative h-24 lg:h-[212px] rounded-md overflow-hidden border-2 border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6z99y-jqUpBQFVKIE63aOfPlKkbPPaU77BrlfwrfXjBen1dunE2AWUY87LoToCfJw2mz4q370BC7B2Qo8F0Igc50e6-TEJ6wsoMu9I2AQ2qQHljlANK7yKSIfGLcKNULHNm-IbBBg5QcU-YlKliX-hMSfh5B5nn-_WOl28zcfXScrA3jfH3U92-ANeSEZJO5qNJSW4EW4ztK72MOPfwJZucq0DCXuHvMFLURpmM7OIeXIFHsTpjgu" alt="Living Room" class="w-full h-full object-cover" data-stitch-original-src="93d741c0ecd2b72c===../../images/prop_vashi_3bhk.jpg">
+        </button>
+        <button type="button" onclick="setGalleryImage(&#39;../../images/hero_apartment_exterior.jpg&#39;, &#39;Bayview Towers Facade &amp; Podium&#39;, this)" class="thumb-btn relative h-24 lg:h-[212px] rounded-md overflow-hidden border border-outline-variant hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDo_Oyh0k14Vyivs5GfA6Ip7UGVfOBmOFxOCASXFynC5Yqes4-oLxhOCBsBjc9Rs9z4vcNloOSEJh28Hy_J9XlHgUUsS1fvV8CCz_22hwBvOOwvvZ8UBle6wnOSGOt0XlmFM8xGd5zrV_axE5c7Eg07x0KkneAotHljVRSZg2ardceb4YOGTQfclfInuywLze_e4ZZPjgKpa7Tc0iV6Qhna3iSXACQBFzNzXPF_MZjYsxHEPieQONXy5EML-8D6f8sV" alt="Building Exterior" class="w-full h-full object-cover" data-stitch-original-src="7e1b8b61063615a6===../../images/hero_apartment_exterior.jpg">
+        </button>
+        <button type="button" onclick="setGalleryImage(&#39;../../images/prop_powai_penthouse.jpg&#39;, &#39;Master Bedroom Suite with Balcony&#39;, this)" class="thumb-btn relative h-24 lg:h-[212px] rounded-md overflow-hidden border border-outline-variant hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtMSxAJ-8iB7YxrY3NfYfyBIDjjcX8acapxgE0v83IkvqXwtx4hEoOAe7SRg-BNk_c5jhYB03kCoCFLRPg7iEYlTD8JYV0NVbCqdf_5ZXFXe3BHNGZDzN7t6w_fpRhEoKpnHz4ay29mNLS0kR30gfE00KMh8IktobarSxGACYCNWVMp7dF_pjGkgmvStSIXtzp7NS1y9nO6cjv9VSDL4ZYvGUGT-ncxoqaGuY9sKubvCml0QBZyiQxVBuIEQnV" alt="Master Bedroom" class="w-full h-full object-cover" data-stitch-original-src="29171eb64416b641===../../images/prop_powai_penthouse.jpg">
+        </button>
+        <button type="button" onclick="setGalleryImage(&#39;../../images/loc_vashi.jpg&#39;, &#39;Palm Beach Promenade &amp; Surroundings&#39;, this)" class="thumb-btn relative h-24 lg:h-[212px] rounded-md overflow-hidden border border-outline-variant hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrBjrgprVmm6SNKsSwAHNOFEAroHvgyCoO6oSwaxC972k4LfPjyfTAJtWVR-Zz3zu4rWxrqjO7_aa6YExAxZwgg7pFa4U8hVBlKizslHmv6zQzLPOMD_9Ku182x_x_rzZG8IjjB_CH2qugPVIcpm-htMJYB56DJqrMZNWuZn-n6WfmRftx8UI2zra0GaOwXBHrdtI2WRhbhnjObPElXVHYJnh8SBFDVy4aZFdBjf8yEzyHY" alt="Vashi Locality View" class="w-full h-full object-cover" data-stitch-original-src="d6aea28e80515d0b===../../images/loc_vashi.jpg">
+        </button>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Content + Sticky Enquiry Sidebar -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left 8 Columns: Property Details -->
+      <div class="lg:col-span-8 flex flex-col gap-gutter-xl">
+
+        <!-- Title, Price & Quick Specs -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col md:flex-row md:items-start justify-between gap-gutter-md">
+            <div>
+              <div class="flex items-center gap-2 font-label text-label-md text-primary mb-1">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">location_on</span>
+                <span>Sector 17, Vashi, Navi Mumbai 400703</span>
+              </div>
+              <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Bayview Residences 3 BHK</h1>
+              <p class="font-body text-body-md text-on-surface-variant mt-1">Corner sea-breeze residence · East-facing Vastu layout · 12th Floor</p>
+            </div>
+            <div class="md:text-right shrink-0">
+              <div class="font-headline text-headline-lg text-primary tabular-nums">₹2.45 Cr</div>
+              <div class="font-body text-body-sm text-on-surface-variant tabular-nums">₹17,253 / sq. ft. · All-inclusive base</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm pt-gutter-md border-t border-surface-container">
+            <div class="bg-surface-container-low rounded p-3 flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">bed</span>
+              <div>
+                <div class="font-label text-label-sm text-on-surface-variant">Bedrooms</div>
+                <div class="font-headline text-title-md text-on-surface tabular-nums">3 BHK</div>
+              </div>
+            </div>
+            <div class="bg-surface-container-low rounded p-3 flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">bathtub</span>
+              <div>
+                <div class="font-label text-label-sm text-on-surface-variant">Bathrooms</div>
+                <div class="font-headline text-title-md text-on-surface tabular-nums">3 Baths</div>
+              </div>
+            </div>
+            <div class="bg-surface-container-low rounded p-3 flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">square_foot</span>
+              <div>
+                <div class="font-label text-label-sm text-on-surface-variant">Carpet Area</div>
+                <div class="font-headline text-title-md text-on-surface tabular-nums">1,420 sq. ft.</div>
+              </div>
+            </div>
+            <div class="bg-surface-container-low rounded p-3 flex items-center gap-2.5">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">directions_car</span>
+              <div>
+                <div class="font-label text-label-sm text-on-surface-variant">Parking</div>
+                <div class="font-headline text-title-md text-on-surface tabular-nums">2 Covered</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Overview & Key Specifications -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-on-surface">Property Overview</h2>
+          <p class="font-body text-body-md text-on-surface-variant leading-relaxed">
+            Positioned on the 12th floor of Bayview Residences in Vashi&#39;s premier Sector 17 residential enclave, this expansive 3 BHK corner apartment pairs uninterrupted creek-side ventilation with refined Italian marble flooring. Thoughtfully planned for families seeking quiet luxury minutes from Palm Beach Road, the home features a 22-foot living-dining deck, a modular kitchen with utility balcony, and two dedicated covered stilt parking bays.
+          </p>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-6 pt-gutter-md border-t border-surface-container">
+            <div>
+              <div class="font-label text-label-sm text-on-surface-variant">Super Built-up</div>
+              <div class="font-body text-body-md font-medium text-on-surface tabular-nums">1,890 sq. ft.</div>
+            </div>
+            <div>
+              <div class="font-label text-label-sm text-on-surface-variant">Floor</div>
+              <div class="font-body text-body-md font-medium text-on-surface tabular-nums">12 of 22 Floors</div>
+            </div>
+            <div>
+              <div class="font-label text-label-sm text-on-surface-variant">Facing</div>
+              <div class="font-body text-body-md font-medium text-on-surface">East (Vastu)</div>
+            </div>
+            <div>
+              <div class="font-label text-label-sm text-on-surface-variant">Furnishing</div>
+              <div class="font-body text-body-md font-medium text-on-surface">Semi-Furnished</div>
+            </div>
+            <div>
+              <div class="font-label text-label-sm text-on-surface-variant">Ownership</div>
+              <div class="font-body text-body-md font-medium text-on-surface">Freehold Title</div>
+            </div>
+            <div>
+              <div class="font-label text-label-sm text-on-surface-variant">Property Age</div>
+              <div class="font-body text-body-md font-medium text-on-surface">New (2024 OC)</div>
+            </div>
+            <div>
+              <div class="font-label text-label-sm text-on-surface-variant">Maintenance</div>
+              <div class="font-body text-body-md font-medium text-on-surface tabular-nums">₹6,800 / mo</div>
+            </div>
+            <div>
+              <div class="font-label text-label-sm text-on-surface-variant">Possession</div>
+              <div class="font-body text-body-md font-medium text-success">Immediate</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Amenities -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-on-surface">Amenities &amp; Society Features</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm">
+            <div class="flex items-center gap-2.5 p-3 rounded bg-surface-container-low font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">pool</span>
+              <span>Infinity Podium Pool</span>
+            </div>
+            <div class="flex items-center gap-2.5 p-3 rounded bg-surface-container-low font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">fitness_center</span>
+              <span>Equipped Clubhouse Gym</span>
+            </div>
+            <div class="flex items-center gap-2.5 p-3 rounded bg-surface-container-low font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">security</span>
+              <span>3-Tier 24×7 Security</span>
+            </div>
+            <div class="flex items-center gap-2.5 p-3 rounded bg-surface-container-low font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">electric_car</span>
+              <span>EV Charging Bays</span>
+            </div>
+            <div class="flex items-center gap-2.5 p-3 rounded bg-surface-container-low font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">park</span>
+              <span>Landscaped Zen Garden</span>
+            </div>
+            <div class="flex items-center gap-2.5 p-3 rounded bg-surface-container-low font-body text-body-md text-on-surface">
+              <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">elevator</span>
+              <span>High-Speed Elevators</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive Floor Plans -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+            <div>
+              <h2 class="font-headline text-headline-sm text-on-surface">Floor Plans</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Select a unit configuration to inspect room dimensions</p>
+            </div>
+            <div role="tablist" aria-label="Floor plan variants" class="inline-flex p-1 rounded bg-surface-container border border-outline-variant gap-1 self-start">
+              <button role="tab" type="button" onclick="setFloorPlan(&#39;3bhk&#39;, this)" aria-selected="true" class="fp-tab px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm">3 BHK · 1,420 sq. ft.</button>
+              <button role="tab" type="button" onclick="setFloorPlan(&#39;3bhk-study&#39;, this)" aria-selected="false" class="fp-tab px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm">3 BHK + Study · 1,680 sq. ft.</button>
+            </div>
+          </div>
+
+          <!-- Architectural Schematic -->
+          <div class="bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col md:flex-row items-center gap-gutter-lg">
+            <div class="w-full md:w-3/5 bg-surface-container-lowest border border-outline-variant rounded p-4">
+              <svg viewBox="0 0 420 260" class="w-full h-auto" role="img" aria-label="Architectural floor plan schematic">
+                <rect x="10" y="10" width="400" height="240" fill="none" stroke="#012D1D" stroke-width="2"></rect>
+                <!-- Living & Dining -->
+                <rect x="10" y="10" width="210" height="145" fill="#F3EDE5" stroke="#717973" stroke-width="1"></rect>
+                <text x="115" y="75" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1D1B17">Living &amp; Dining</text>
+                <text id="fp-living-dim" x="115" y="95" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#414844">22&#39;0&#34; × 14&#39;6&#34;</text>
+                <!-- Balcony -->
+                <rect x="10" y="155" width="210" height="40" fill="#D5E7DB" stroke="#717973" stroke-width="1"></rect>
+                <text x="115" y="179" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="500" fill="#012D1D">Sea-Breeze Deck (18&#39; × 5&#39;)</text>
+                <!-- Kitchen -->
+                <rect x="10" y="195" width="130" height="55" fill="#FFF8F1" stroke="#717973" stroke-width="1"></rect>
+                <text x="75" y="220" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1D1B17">Kitchen</text>
+                <text x="75" y="236" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#414844">12&#39;0&#34; × 9&#39;0&#34;</text>
+                <!-- Master Bedroom -->
+                <rect x="220" y="10" width="190" height="120" fill="#FFF8F1" stroke="#717973" stroke-width="1"></rect>
+                <text x="315" y="65" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="600" fill="#1D1B17">Master Suite</text>
+                <text id="fp-master-dim" x="315" y="83" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#414844">15&#39;0&#34; × 12&#39;0&#34;</text>
+                <!-- Bedroom 2 & 3 -->
+                <rect x="220" y="130" width="95" height="120" fill="#F9F3EB" stroke="#717973" stroke-width="1"></rect>
+                <text x="267" y="185" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1D1B17">Bedroom 2</text>
+                <text x="267" y="201" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#414844">12&#39; × 11&#39;</text>
+                <rect x="315" y="130" width="95" height="120" fill="#F9F3EB" stroke="#717973" stroke-width="1"></rect>
+                <text id="fp-bed3-label" x="362" y="185" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#1D1B17">Bedroom 3</text>
+                <text id="fp-bed3-dim" x="362" y="201" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#414844">11&#39; × 11&#39;</text>
+              </svg>
+            </div>
+            <div class="w-full md:w-2/5 flex flex-col gap-3">
+              <div class="font-label text-label-sm text-primary uppercase tracking-wider">Selected Layout</div>
+              <h3 id="fp-title" class="font-headline text-title-lg text-on-surface">3 BHK Classic Residence</h3>
+              <div class="flex flex-col gap-2 font-body text-body-sm text-on-surface-variant tabular-nums">
+                <div class="flex justify-between py-1.5 border-b border-outline-variant">
+                  <span>Carpet Area</span>
+                  <span id="fp-carpet" class="font-semibold text-on-surface">1,420 sq. ft.</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-outline-variant">
+                  <span>Super Built-up</span>
+                  <span id="fp-sbu" class="font-semibold text-on-surface">1,890 sq. ft.</span>
+                </div>
+                <div class="flex justify-between py-1.5 border-b border-outline-variant">
+                  <span>Indicative Price</span>
+                  <span id="fp-price" class="font-semibold text-primary">₹2.45 Cr</span>
+                </div>
+              </div>
+              <button type="button" onclick="focusEnquiry(&#39;Floor Plan Brochure&#39;)" class="mt-2 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">description</span>
+                <span>Request Detailed Brochure</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- MahaRERA & Legal Compliance -->
+        <section class="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-success-container text-on-success-container flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[22px]" aria-hidden="true">verified_user</span>
+              </span>
+              <div>
+                <h2 class="font-headline text-title-lg text-on-surface">MahaRERA &amp; Legal Verification</h2>
+                <p class="font-body text-body-sm text-on-surface-variant">Independently verified title, Occupation Certificate, and RERA registration</p>
+              </div>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface tabular-nums shrink-0">P51700028491</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md pt-2">
+            <div class="bg-surface-container-lowest border border-outline-variant rounded p-3">
+              <div class="font-label text-label-sm text-on-surface-variant">Project Name</div>
+              <div class="font-body text-body-md font-medium text-on-surface mt-0.5">Bayview Residences Phase II</div>
+            </div>
+            <div class="bg-surface-container-lowest border border-outline-variant rounded p-3">
+              <div class="font-label text-label-sm text-on-surface-variant">OC &amp; Title Status</div>
+              <div class="font-body text-body-md font-medium text-success mt-0.5">OC Received · Clear Title</div>
+            </div>
+            <div class="bg-surface-container-lowest border border-outline-variant rounded p-3">
+              <div class="font-label text-label-sm text-on-surface-variant">Est. Stamp Duty (MH)</div>
+              <div class="font-body text-body-md font-medium text-on-surface mt-0.5 tabular-nums">6% (₹14.70 L) · 5% Women</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Home Loan EMI Calculator -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div>
+            <h2 class="font-headline text-headline-sm text-on-surface">Home Loan EMI Calculator</h2>
+            <p class="font-body text-body-sm text-on-surface-variant">Estimate your monthly commitment based on 80% financing</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg items-center">
+            <div class="md:col-span-7 flex flex-col gap-gutter-md">
+              <div>
+                <div class="flex justify-between font-label text-label-md text-on-surface mb-1.5">
+                  <label for="emi-amount">Loan Amount</label>
+                  <span id="emi-amount-val" class="text-primary tabular-nums">₹1.96 Cr</span>
+                </div>
+                <input id="emi-amount" type="range" min="50" max="245" value="196" oninput="calculateEMI()" class="w-full accent-primary">
+              </div>
+
+              <div>
+                <div class="flex justify-between font-label text-label-md text-on-surface mb-1.5">
+                  <label for="emi-rate">Interest Rate (% p.a.)</label>
+                  <span id="emi-rate-val" class="text-primary tabular-nums">8.5%</span>
+                </div>
+                <input id="emi-rate" type="range" min="7.0" max="11.5" step="0.1" value="8.5" oninput="calculateEMI()" class="w-full accent-primary">
+              </div>
+
+              <div>
+                <div class="flex justify-between font-label text-label-md text-on-surface mb-1.5">
+                  <label for="emi-tenure">Loan Tenure</label>
+                  <span id="emi-tenure-val" class="text-primary tabular-nums">20 Years</span>
+                </div>
+                <input id="emi-tenure" type="range" min="5" max="30" step="1" value="20" oninput="calculateEMI()" class="w-full accent-primary">
+              </div>
+            </div>
+
+            <div class="md:col-span-5 bg-surface-container-low border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-3">
+              <div class="font-label text-label-sm text-on-surface-variant">Estimated Monthly EMI</div>
+              <div id="emi-monthly" class="font-headline text-headline-lg text-primary tabular-nums">₹1,70,093</div>
+              <div class="w-full h-2.5 rounded-full bg-surface-container-highest overflow-hidden flex">
+                <div id="emi-principal-bar" class="bg-primary h-full" style="width: 48%;"></div>
+                <div id="emi-interest-bar" class="bg-accent h-full" style="width: 52%;"></div>
+              </div>
+              <div class="flex flex-col gap-1.5 pt-2 font-body text-body-sm tabular-nums">
+                <div class="flex justify-between">
+                  <span class="text-on-surface-variant flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-primary inline-block"></span>Principal</span>
+                  <span id="emi-principal-total" class="font-medium text-on-surface">₹1.96 Cr</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-on-surface-variant flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-accent inline-block"></span>Total Interest</span>
+                  <span id="emi-interest-total" class="font-medium text-on-surface">₹2.12 Cr</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Neighborhood & Connectivity -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <h2 class="font-headline text-headline-sm text-on-surface">Neighborhood &amp; Connectivity</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+            <div class="flex items-center justify-between p-3 rounded bg-surface-container-low border border-outline-variant">
+              <span class="flex items-center gap-2 font-body text-body-md text-on-surface"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">directions_car</span>Palm Beach Road</span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">3 min · 0.9 km</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded bg-surface-container-low border border-outline-variant">
+              <span class="flex items-center gap-2 font-body text-body-md text-on-surface"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">train</span>Vashi Railway Station</span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">6 min · 2.1 km</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded bg-surface-container-low border border-outline-variant">
+              <span class="flex items-center gap-2 font-body text-body-md text-on-surface"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">local_hospital</span>Fortis Hiranandani Hospital</span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">5 min · 1.6 km</span>
+            </div>
+            <div class="flex items-center justify-between p-3 rounded bg-surface-container-low border border-outline-variant">
+              <span class="flex items-center gap-2 font-body text-body-md text-on-surface"><span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">flight</span>Navi Mumbai Int&#39;l Airport</span>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">22 min · 14.5 km</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right 4 Columns: Sticky Enquiry & Site Visit Card -->
+      <aside aria-label="Property enquiry" class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md lg:sticky lg:top-24">
+        <div class="flex items-center gap-3 pb-gutter-md border-b border-surface-container">
+          <div class="w-11 h-11 rounded-full bg-primary text-on-primary flex items-center justify-center font-headline text-title-md shrink-0">RK</div>
+          <div>
+            <div class="font-headline text-title-md text-on-surface">Rohan Kulkarni</div>
+            <div class="font-body text-body-sm text-on-surface-variant">Principal Broker · Aurelia Estates</div>
+          </div>
+        </div>
+
+        <!-- Enquiry Mode Toggle -->
+        <div role="tablist" aria-label="Enquiry type" class="grid grid-cols-2 p-1 rounded bg-surface-container border border-outline-variant gap-1">
+          <button role="tab" type="button" onclick="setEnquiryMode(&#39;visit&#39;, this)" aria-selected="true" class="enq-tab py-2 rounded-sm bg-primary text-on-primary font-label text-label-sm">Schedule Visit</button>
+          <button role="tab" type="button" onclick="setEnquiryMode(&#39;callback&#39;, this)" aria-selected="false" class="enq-tab py-2 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm">Request Callback</button>
+        </div>
+
+        <form id="enquiry-form" onsubmit="submitEnquiry(event)" class="flex flex-col gap-3">
+          <div>
+            <label for="enq-name" class="block font-label text-label-sm text-on-surface mb-1">Full Name</label>
+            <input id="enq-name" type="text" required placeholder="e.g. Ananya Deshmukh" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+
+          <div>
+            <label for="enq-phone" class="block font-label text-label-sm text-on-surface mb-1">Phone / WhatsApp</label>
+            <input id="enq-phone" type="tel" required placeholder="+91 98200 00000" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+
+          <div id="visit-fields" class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="enq-date" class="block font-label text-label-sm text-on-surface mb-1">Preferred Date</label>
+              <input id="enq-date" type="date" value="2026-12-23" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="enq-tour-type" class="block font-label text-label-sm text-on-surface mb-1">Tour Type</label>
+              <select id="enq-tour-type" class="w-full rounded bg-surface-container-low border border-outline-variant px-2.5 py-2 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+                <option>In-Person</option>
+                <option>Live Video</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="enq-message" class="block font-label text-label-sm text-on-surface mb-1">Message</label>
+            <textarea id="enq-message" rows="2" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-sm text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">I am interested in Bayview Residences 3 BHK (AE-VAS-104). Please share availability.</textarea>
+          </div>
+
+          <button type="submit" class="mt-1 w-full py-3 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            Book Private Viewing
+          </button>
+
+          <a href="https://wa.me/919820011223" class="w-full py-2.5 rounded bg-surface-container-lowest border border-outline-variant text-on-surface font-label text-label-md inline-flex items-center justify-center gap-2 hover:bg-surface-container-low">
+            <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">chat</span>
+            <span>Chat on WhatsApp</span>
+          </a>
+        </form>
+
+        <!-- Confirmation Banner -->
+        <div id="enquiry-success" hidden class="p-3 rounded bg-success-container text-on-success-container font-body text-body-sm flex items-start gap-2">
+          <span class="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">check_circle</span>
+          <span>Request received! Rohan Kulkarni will confirm your viewing slot within 15 minutes.</span>
+        </div>
+
+        <p class="font-body text-body-sm text-on-surface-variant text-center pt-1 border-t border-surface-container">
+          Zero brokerage on direct developer inventory · 100% verified listing
+        </p>
+      </aside>
+
+    </div>
+  </main>
+
+  <!-- Lightbox Modal -->
+  <div id="gallery-lightbox" hidden role="dialog" aria-modal="true" aria-label="Property image gallery" class="fixed inset-0 z-50 bg-on-surface/80 flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-4xl w-full overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-gutter-lg py-3 border-b border-outline-variant">
+        <span id="lightbox-caption" class="font-headline text-title-md text-on-surface">Living &amp; Sea-Breeze Dining Area</span>
+        <button type="button" onclick="closeLightbox()" aria-label="Close gallery" class="w-9 h-9 rounded-full hover:bg-surface-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="h-[420px] bg-surface-container">
+        <img id="lightbox-img" src="https://lh3.googleusercontent.com/aida/ALJJyrB6z99y-jqUpBQFVKIE63aOfPlKkbPPaU77BrlfwrfXjBen1dunE2AWUY87LoToCfJw2mz4q370BC7B2Qo8F0Igc50e6-TEJ6wsoMu9I2AQ2qQHljlANK7yKSIfGLcKNULHNm-IbBBg5QcU-YlKliX-hMSfh5B5nn-_WOl28zcfXScrA3jfH3U92-ANeSEZJO5qNJSW4EW4ztK72MOPfwJZucq0DCXuHvMFLURpmM7OIeXIFHsTpjgu" alt="Property preview" class="w-full h-full object-cover" data-stitch-original-src="93d741c0ecd2b72c===../../images/prop_vashi_3bhk.jpg">
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer (Shell Parity) -->
+  <footer class="bg-surface-container border-t border-outline-variant">
+    <div class="max-w-7xl mx-auto px-page-margin py-gutter-md flex flex-col sm:flex-row items-center justify-between gap-gutter-sm font-body text-body-sm text-on-surface-variant">
+      <span>© 2026 Aurelia Estates · MahaRERA Reg: A5170000XXXX</span>
+      <div class="flex items-center gap-gutter-md">
+        <a href="#" class="hover:text-on-surface">Privacy Policy</a>
+        <a href="#" class="hover:text-on-surface">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function setGalleryImage(src, caption, btn) {
+      document.getElementById('gallery-main-img').src = src;
+      document.getElementById('gallery-caption').textContent = caption;
+      document.getElementById('lightbox-img').src = src;
+      document.getElementById('lightbox-caption').textContent = caption;
+      document.querySelectorAll('.thumb-btn').forEach(function (t) {
+        t.classList.remove('border-2', 'border-primary');
+        t.classList.add('border', 'border-outline-variant');
+      });
+      if (btn) {
+        btn.classList.remove('border', 'border-outline-variant');
+        btn.classList.add('border-2', 'border-primary');
+      }
+    }
+
+    function openLightbox() {
+      document.getElementById('gallery-lightbox').hidden = false;
+    }
+
+    function closeLightbox() {
+      document.getElementById('gallery-lightbox').hidden = true;
+    }
+
+    function toggleSave() {
+      var btn = document.getElementById('save-btn');
+      var icon = document.getElementById('save-icon');
+      var label = document.getElementById('save-label');
+      var isSaved = btn.getAttribute('aria-pressed') === 'true';
+      btn.setAttribute('aria-pressed', String(!isSaved));
+      icon.style.fontVariationSettings = isSaved ? "'FILL' 0" : "'FILL' 1";
+      icon.classList.toggle('text-error', !isSaved);
+      label.textContent = isSaved ? 'Save' : 'Saved';
+    }
+
+    function copyShareLink() {
+      var label = document.getElementById('share-label');
+      label.textContent = 'Link Copied';
+      setTimeout(function () { label.textContent = 'Share'; }, 2000);
+    }
+
+    function setFloorPlan(plan, btn) {
+      document.querySelectorAll('.fp-tab').forEach(function (t) {
+        t.setAttribute('aria-selected', 'false');
+        t.className = 'fp-tab px-3 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'fp-tab px-3 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-sm';
+
+      if (plan === '3bhk') {
+        document.getElementById('fp-title').textContent = '3 BHK Classic Residence';
+        document.getElementById('fp-carpet').textContent = '1,420 sq. ft.';
+        document.getElementById('fp-sbu').textContent = '1,890 sq. ft.';
+        document.getElementById('fp-price').textContent = '₹2.45 Cr';
+        document.getElementById('fp-living-dim').textContent = '22\'0" × 14\'6"';
+        document.getElementById('fp-master-dim').textContent = '15\'0" × 12\'0"';
+        document.getElementById('fp-bed3-label').textContent = 'Bedroom 3';
+        document.getElementById('fp-bed3-dim').textContent = '11\' × 11\'';
+      } else {
+        document.getElementById('fp-title').textContent = '3 BHK + Study Corner Suite';
+        document.getElementById('fp-carpet').textContent = '1,680 sq. ft.';
+        document.getElementById('fp-sbu').textContent = '2,210 sq. ft.';
+        document.getElementById('fp-price').textContent = '₹2.88 Cr';
+        document.getElementById('fp-living-dim').textContent = '25\'0" × 15\'6"';
+        document.getElementById('fp-master-dim').textContent = '16\'0" × 13\'0"';
+        document.getElementById('fp-bed3-label').textContent = 'Bed 3 + Study';
+        document.getElementById('fp-bed3-dim').textContent = '14\' × 11\'';
+      }
+    }
+
+    function calculateEMI() {
+      var lakhs = parseFloat(document.getElementById('emi-amount').value);
+      var annualRate = parseFloat(document.getElementById('emi-rate').value);
+      var years = parseInt(document.getElementById('emi-tenure').value, 10);
+
+      var principal = lakhs * 100000;
+      var r = annualRate / 12 / 100;
+      var n = years * 12;
+      var emi = (principal * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+      var totalPayable = emi * n;
+      var totalInterest = totalPayable - principal;
+
+      document.getElementById('emi-amount-val').textContent = lakhs >= 100 ? '₹' + (lakhs / 100).toFixed(2) + ' Cr' : '₹' + lakhs + ' L';
+      document.getElementById('emi-rate-val').textContent = annualRate.toFixed(1) + '%';
+      document.getElementById('emi-tenure-val').textContent = years + ' Years';
+      document.getElementById('emi-monthly').textContent = '₹' + Math.round(emi).toLocaleString('en-IN');
+
+      document.getElementById('emi-principal-total').textContent = lakhs >= 100 ? '₹' + (lakhs / 100).toFixed(2) + ' Cr' : '₹' + lakhs + ' L';
+      document.getElementById('emi-interest-total').textContent = '₹' + (totalInterest / 10000000).toFixed(2) + ' Cr';
+
+      var principalPct = Math.round((principal / totalPayable) * 100);
+      document.getElementById('emi-principal-bar').style.width = principalPct + '%';
+      document.getElementById('emi-interest-bar').style.width = (100 - principalPct) + '%';
+    }
+
+    function setEnquiryMode(mode, btn) {
+      document.querySelectorAll('.enq-tab').forEach(function (t) {
+        t.setAttribute('aria-selected', 'false');
+        t.className = 'enq-tab py-2 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-sm';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'enq-tab py-2 rounded-sm bg-primary text-on-primary font-label text-label-sm';
+      document.getElementById('visit-fields').hidden = (mode === 'callback');
+    }
+
+    function focusEnquiry(topic) {
+      var msg = document.getElementById('enq-message');
+      msg.value = 'Please share the ' + topic + ' for Bayview Residences 3 BHK (AE-VAS-104).';
+      document.getElementById('enq-name').focus();
+    }
+
+    function submitEnquiry(e) {
+      e.preventDefault();
+      document.getElementById('enquiry-success').hidden = false;
+    }
+
+    calculateEMI();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,684 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Estates — Enquiries &amp; Site Visits</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7276ec863adcc58c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#012D1D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#86AF99',
+        'secondary': '#526259',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7DB',
+        'on-secondary-container': '#58685F',
+        'tertiary': '#352400',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#503800',
+        'on-tertiary-container': '#D39E2A',
+        'accent': '#B8860B',
+        'on-accent': '#1D1B17',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF8F1',
+        'on-background': '#1D1B17',
+        'surface': '#FFF8F1',
+        'surface-dim': '#DFD9D2',
+        'surface-bright': '#FFF8F1',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3EB',
+        'surface-container': '#F3EDE5',
+        'surface-container-high': '#EDE7E0',
+        'surface-container-highest': '#E8E2DA',
+        'on-surface': '#1D1B17',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#33302B',
+        'inverse-on-surface': '#F6F0E8',
+        'inverse-primary': '#A5D0B9',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCA',
+        'on-warning-container': '#331200',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --brand-company-name: "Aurelia Estates";
+      --brand-primary: #012D1D;
+      --brand-accent: #B8860B;
+      --brand-surface: #FFF8F1;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Collapsible Admin Sidebar (Shell Parity) -->
+  <aside id="admin-sidebar" class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant min-h-screen flex flex-col justify-between transition-all duration-surface-enter">
+    <div>
+      <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-2">
+        <a href="#" class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">apartment</span>
+          </span>
+          <span class="sidebar-label flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">Aurelia Estates</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Agency CRM</span>
+          </span>
+        </a>
+        <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="w-8 h-8 rounded hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation" class="p-3 flex flex-col gap-5">
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Overview</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+                <span class="sidebar-label">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">monitoring</span>
+                <span class="sidebar-label">Analytics</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Inventory</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">real_estate_agent</span>
+                  <span class="sidebar-label">Properties</span>
+                </span>
+                <span class="sidebar-label font-label text-label-sm text-on-surface-variant tabular-nums">142</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">category</span>
+                <span class="sidebar-label">Categories</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">location_on</span>
+                <span class="sidebar-label">Locations</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">photo_library</span>
+                <span class="sidebar-label">Media Library</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">CRM &amp; Sales</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" aria-current="page" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded bg-primary text-on-primary font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">inbox</span>
+                  <span class="sidebar-label">Enquiries</span>
+                </span>
+                <span class="sidebar-label px-1.5 py-0.5 rounded-full bg-primary-container text-on-primary font-label text-label-sm tabular-nums">12</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">view_kanban</span>
+                <span class="sidebar-label">Leads CRM</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">groups</span>
+                <span class="sidebar-label">Customers</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">event</span>
+                <span class="sidebar-label">Site Visits</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">notifications_active</span>
+                <span class="sidebar-label">Follow-ups</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">badge</span>
+                <span class="sidebar-label">Agents / Team</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Website &amp; Brand</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">web</span>
+                <span class="sidebar-label">Website Content</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">reviews</span>
+                <span class="sidebar-label">Testimonials</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">travel_explore</span>
+                <span class="sidebar-label">SEO Manager</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">settings</span>
+                <span class="sidebar-label">Settings</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom Profile & Logout -->
+    <div class="p-3 border-t border-outline-variant flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center shrink-0">RK</span>
+        <div class="sidebar-label min-w-0">
+          <div class="font-label text-label-md text-on-surface truncate">Rohan Kulkarni</div>
+          <div class="font-body text-body-sm text-on-surface-variant truncate">Principal Broker</div>
+        </div>
+      </div>
+      <button type="button" aria-label="Logout" class="sidebar-label w-8 h-8 rounded hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 h-16 bg-surface/95 border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="relative flex-1 max-w-md flex items-center">
+        <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px] pointer-events-none" aria-hidden="true">search</span>
+        <input id="enq-search" type="search" oninput="filterEnquiries()" placeholder="Search buyer, phone, or Property ID..." class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-9 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button type="button" onclick="openVisitModal(&#39;&#39;)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">event_available</span>
+          <span>Schedule Site Visit</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="p-gutter-lg max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+      <!-- Page Heading & View Tabs -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div>
+          <h1 class="font-headline text-headline-md text-on-surface">Enquiries &amp; Site Visits</h1>
+          <p class="font-body text-body-sm text-on-surface-variant">Respond to incoming buyer leads and coordinate in-person or video property tours</p>
+        </div>
+
+        <div role="tablist" aria-label="Module view" class="inline-flex p-1 rounded bg-surface-container border border-outline-variant gap-1 self-start">
+          <button role="tab" type="button" onclick="switchView(&#39;enquiries&#39;, this)" aria-selected="true" class="view-tab px-4 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md">Enquiries Inbox (6)</button>
+          <button role="tab" type="button" onclick="switchView(&#39;visits&#39;, this)" aria-selected="false" class="view-tab px-4 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md">Site Visits Queue (4)</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <section aria-label="Enquiries summary" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+          <div class="font-label text-label-sm text-on-surface-variant">New Enquiries (Today)</div>
+          <div class="font-headline text-headline-md text-on-surface tabular-nums mt-1">12</div>
+          <div class="font-body text-body-sm text-success mt-0.5">+4 since morning</div>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+          <div class="font-label text-label-sm text-on-surface-variant">Upcoming Site Visits</div>
+          <div class="font-headline text-headline-md text-on-surface tabular-nums mt-1">9</div>
+          <div class="font-body text-body-sm text-on-surface-variant mt-0.5">5 In-Person · 4 Video</div>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+          <div class="font-label text-label-sm text-on-surface-variant">Avg. First Response</div>
+          <div class="font-headline text-headline-md text-primary tabular-nums mt-1">11 min</div>
+          <div class="font-body text-body-sm text-success mt-0.5">Within 15 min SLA</div>
+        </div>
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+          <div class="font-label text-label-sm text-on-surface-variant">Visit-to-Offer Rate</div>
+          <div class="font-headline text-headline-md text-on-surface tabular-nums mt-1">34%</div>
+          <div class="font-body text-body-sm text-on-surface-variant mt-0.5">Last 30 days</div>
+        </div>
+      </section>
+
+      <!-- TAB 1: ENQUIRIES INBOX -->
+      <section id="view-enquiries" class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden flex flex-col">
+        <!-- Filter Bar -->
+        <div class="p-4 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3 bg-surface-container-low">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-source" onchange="filterEnquiries()" aria-label="Filter by source" class="rounded bg-surface-container-lowest border border-outline-variant px-3 py-1.5 font-label text-label-sm text-on-surface">
+              <option value="All">All Sources</option>
+              <option value="Website">Website Form</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="Owner">Owner Listing</option>
+            </select>
+            <select id="filter-status" onchange="filterEnquiries()" aria-label="Filter by status" class="rounded bg-surface-container-lowest border border-outline-variant px-3 py-1.5 font-label text-label-sm text-on-surface">
+              <option value="All">All Statuses</option>
+              <option value="New">New</option>
+              <option value="Contacted">Contacted</option>
+              <option value="Visit Scheduled">Visit Scheduled</option>
+            </select>
+          </div>
+          <span id="enq-count-label" class="font-label text-label-sm text-on-surface-variant tabular-nums">Showing 6 enquiries</span>
+        </div>
+
+        <!-- Enquiries Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low font-label text-label-sm text-on-surface-variant">
+                <th class="py-3 px-4">Prospect</th>
+                <th class="py-3 px-4">Property Interested</th>
+                <th class="py-3 px-4">Source</th>
+                <th class="py-3 px-4">Received</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="enquiries-tbody" class="divide-y divide-surface-container font-body text-body-sm">
+              <tr class="enq-row hover:bg-surface-container-low/60" data-source="Website" data-status="New" data-search="ananya deshmukh 9820144510 ae-vas-104 bayview residences">
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Ananya Deshmukh</div>
+                  <div class="text-on-surface-variant tabular-nums">+91 98201 44510</div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Bayview Residences 3 BHK</div>
+                  <div class="text-on-surface-variant tabular-nums">AE-VAS-104 · Vashi · ₹2.45 Cr</div>
+                </td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label text-label-sm">Website</span></td>
+                <td class="py-3.5 px-4 text-on-surface-variant tabular-nums">12 min ago</td>
+                <td class="py-3.5 px-4"><span class="status-pill px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">New</span></td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" onclick="openVisitModal(&#39;Ananya Deshmukh — Bayview Residences 3 BHK&#39;)" class="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container">Schedule Visit</button>
+                    <button type="button" onclick="markContacted(this)" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container">Mark Contacted</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="enq-row hover:bg-surface-container-low/60" data-source="WhatsApp" data-status="Visit Scheduled" data-search="siddharth mehta 9819220034 ae-pow-312 lakefront sky penthouse">
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Siddharth Mehta</div>
+                  <div class="text-on-surface-variant tabular-nums">+91 98192 20034</div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Lakefront Sky Penthouse 4 BHK</div>
+                  <div class="text-on-surface-variant tabular-nums">AE-POW-312 · Powai · ₹6.80 Cr</div>
+                </td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">WhatsApp</span></td>
+                <td class="py-3.5 px-4 text-on-surface-variant tabular-nums">45 min ago</td>
+                <td class="py-3.5 px-4"><span class="status-pill px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Visit Scheduled</span></td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" onclick="showToast(&#39;Converted Siddharth Mehta to Qualified Lead in CRM&#39;)" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container">Open in CRM</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="enq-row hover:bg-surface-container-low/60" data-source="Website" data-status="New" data-search="priya nair 9920381122 ae-ner-208 nerul palm crest">
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Priya Nair</div>
+                  <div class="text-on-surface-variant tabular-nums">+91 99203 81122</div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Nerul Palm Crest 2 BHK</div>
+                  <div class="text-on-surface-variant tabular-nums">AE-NER-208 · Nerul · ₹42,000/mo</div>
+                </td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label text-label-sm">Website</span></td>
+                <td class="py-3.5 px-4 text-on-surface-variant tabular-nums">1 hr ago</td>
+                <td class="py-3.5 px-4"><span class="status-pill px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">New</span></td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" onclick="openVisitModal(&#39;Priya Nair — Nerul Palm Crest 2 BHK&#39;)" class="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container">Schedule Visit</button>
+                    <button type="button" onclick="markContacted(this)" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container">Mark Contacted</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="enq-row hover:bg-surface-container-low/60" data-source="Owner" data-status="Contacted" data-search="vikram sawant 9833019944 seawoods 3 bhk owner">
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Vikram Sawant (Owner)</div>
+                  <div class="text-on-surface-variant tabular-nums">+91 98330 19944</div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Owner Submission: 3 BHK Seawoods</div>
+                  <div class="text-on-surface-variant tabular-nums">Sector 40 · Resale Mandate · ₹2.10 Cr</div>
+                </td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-tertiary-container text-on-tertiary-container font-label text-label-sm">Owner</span></td>
+                <td class="py-3.5 px-4 text-on-surface-variant tabular-nums">3 hrs ago</td>
+                <td class="py-3.5 px-4"><span class="status-pill px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label text-label-sm">Contacted</span></td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" onclick="showToast(&#39;Draft property created from Vikram Sawant submission&#39;)" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container">Create Listing</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="enq-row hover:bg-surface-container-low/60" data-source="WhatsApp" data-status="Contacted" data-search="karan kapoor 9821109988 ae-khg-401 kharghar business plaza">
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Karan Kapoor</div>
+                  <div class="text-on-surface-variant tabular-nums">+91 98211 09988</div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Kharghar Business Plaza Suite</div>
+                  <div class="text-on-surface-variant tabular-nums">AE-KHG-401 · Commercial · ₹1.25 L/mo</div>
+                </td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">WhatsApp</span></td>
+                <td class="py-3.5 px-4 text-on-surface-variant tabular-nums">5 hrs ago</td>
+                <td class="py-3.5 px-4"><span class="status-pill px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label text-label-sm">Contacted</span></td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" onclick="openVisitModal(&#39;Karan Kapoor — Kharghar Business Plaza Suite&#39;)" class="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-primary-container">Schedule Visit</button>
+                  </div>
+                </td>
+              </tr>
+
+              <tr class="enq-row hover:bg-surface-container-low/60" data-source="Website" data-status="Visit Scheduled" data-search="neha joshi 9769442211 ae-sea-118 seawoods promenade">
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Neha Joshi</div>
+                  <div class="text-on-surface-variant tabular-nums">+91 97694 42211</div>
+                </td>
+                <td class="py-3.5 px-4">
+                  <div class="font-medium text-on-surface">Seawoods Promenade 2 BHK</div>
+                  <div class="text-on-surface-variant tabular-nums">AE-SEA-118 · Seawoods · ₹1.65 Cr</div>
+                </td>
+                <td class="py-3.5 px-4"><span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label text-label-sm">Website</span></td>
+                <td class="py-3.5 px-4 text-on-surface-variant tabular-nums">Yesterday</td>
+                <td class="py-3.5 px-4"><span class="status-pill px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Visit Scheduled</span></td>
+                <td class="py-3.5 px-4 text-right">
+                  <div class="inline-flex items-center gap-1.5">
+                    <button type="button" onclick="showToast(&#39;WhatsApp visit reminder sent to Neha Joshi&#39;)" class="px-2.5 py-1 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container">Send Reminder</button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 2: SITE VISITS QUEUE -->
+      <section id="view-visits" hidden class="flex flex-col gap-gutter-md">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+          <!-- Visit Card 1 -->
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Today · 04:30 PM</span>
+                <h2 class="font-headline text-title-md text-on-surface mt-2">Siddharth Mehta — Lakefront Sky Penthouse</h2>
+                <p class="font-body text-body-sm text-on-surface-variant">Hiranandani Gardens, Powai · In-Person Tour</p>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">AE-POW-312</span>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-surface-container">
+              <span class="font-body text-body-sm text-on-surface-variant">Agent: Rohan Kulkarni</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="showToast(&#39;Visit marked completed — follow-up task created&#39;)" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Mark Completed</button>
+                <button type="button" onclick="showToast(&#39;WhatsApp location pin sent to Siddharth Mehta&#39;)" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface">Send Pin</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Visit Card 2 -->
+          <article class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Tomorrow · 11:00 AM</span>
+                <h2 class="font-headline text-title-md text-on-surface mt-2">Neha Joshi — Seawoods Promenade 2 BHK</h2>
+                <p class="font-body text-body-sm text-on-surface-variant">Sector 40, Seawoods West · In-Person Tour</p>
+              </div>
+              <span class="font-label text-label-sm text-on-surface-variant tabular-nums">AE-SEA-118</span>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-surface-container">
+              <span class="font-body text-body-sm text-on-surface-variant">Agent: Meera Nair</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="showToast(&#39;Visit marked completed — follow-up task created&#39;)" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Mark Completed</button>
+                <button type="button" onclick="showToast(&#39;WhatsApp reminder sent to Neha Joshi&#39;)" class="px-3 py-1.5 rounded bg-surface-container-low border border-outline-variant font-label text-label-sm text-on-surface">Remind</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Schedule Site Visit Modal -->
+  <div id="visit-modal" hidden role="dialog" aria-modal="true" aria-label="Schedule site visit" class="fixed inset-0 z-50 bg-on-surface/60 flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+        <h2 class="font-headline text-title-lg text-on-surface">Schedule Site Visit</h2>
+        <button type="button" onclick="closeVisitModal()" aria-label="Close modal" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form onsubmit="confirmVisit(event)" class="flex flex-col gap-3">
+        <div>
+          <label for="modal-prospect" class="block font-label text-label-sm text-on-surface mb-1">Prospect &amp; Property</label>
+          <input id="modal-prospect" type="text" required placeholder="e.g. Ananya Deshmukh — Bayview 3 BHK" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="modal-date" class="block font-label text-label-sm text-on-surface mb-1">Date</label>
+            <input id="modal-date" type="date" value="2026-12-22" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-sm text-on-surface">
+          </div>
+          <div>
+            <label for="modal-time" class="block font-label text-label-sm text-on-surface mb-1">Time Slot</label>
+            <input id="modal-time" type="time" value="16:30" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-sm text-on-surface">
+          </div>
+        </div>
+        <div>
+          <label for="modal-agent" class="block font-label text-label-sm text-on-surface mb-1">Assign Agent</label>
+          <select id="modal-agent" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface">
+            <option>Rohan Kulkarni</option>
+            <option>Meera Nair</option>
+            <option>Vikram Joshi</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeVisitModal()" class="px-4 py-2 rounded bg-surface-container-low border border-outline-variant font-label text-label-md text-on-surface">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md">Confirm Visit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="crm-toast" hidden role="status" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-md bg-primary text-on-primary font-label text-label-md flex items-center gap-2 shadow-lg">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+    <span id="crm-toast-msg">Updated.</span>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      var sb = document.getElementById('admin-sidebar');
+      var labels = sb.querySelectorAll('.sidebar-label');
+      var collapsed = sb.classList.contains('w-20');
+      sb.classList.toggle('w-64', collapsed);
+      sb.classList.toggle('w-20', !collapsed);
+      labels.forEach(function (el) { el.hidden = !collapsed; });
+    }
+
+    function switchView(view, btn) {
+      document.querySelectorAll('.view-tab').forEach(function (t) {
+        t.setAttribute('aria-selected', 'false');
+        t.className = 'view-tab px-4 py-1.5 rounded-sm text-on-surface-variant hover:text-on-surface font-label text-label-md';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'view-tab px-4 py-1.5 rounded-sm bg-primary text-on-primary font-label text-label-md';
+      document.getElementById('view-enquiries').hidden = (view !== 'enquiries');
+      document.getElementById('view-visits').hidden = (view !== 'visits');
+    }
+
+    function filterEnquiries() {
+      var q = document.getElementById('enq-search').value.toLowerCase().trim();
+      var src = document.getElementById('filter-source').value;
+      var st = document.getElementById('filter-status').value;
+      var visible = 0;
+
+      document.querySelectorAll('.enq-row').forEach(function (row) {
+        var matchQ = !q || row.dataset.search.indexOf(q) !== -1;
+        var matchSrc = src === 'All' || row.dataset.source === src;
+        var matchSt = st === 'All' || row.dataset.status === st;
+        var show = matchQ && matchSrc && matchSt;
+        row.hidden = !show;
+        if (show) visible++;
+      });
+
+      document.getElementById('enq-count-label').textContent = 'Showing ' + visible + ' enquiries';
+    }
+
+    function markContacted(btn) {
+      var row = btn.closest('tr');
+      row.dataset.status = 'Contacted';
+      var pill = row.querySelector('.status-pill');
+      pill.textContent = 'Contacted';
+      pill.className = 'status-pill px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-label text-label-sm';
+      btn.hidden = true;
+      showToast('Enquiry marked as Contacted');
+    }
+
+    function openVisitModal(prefill) {
+      document.getElementById('modal-prospect').value = prefill || '';
+      document.getElementById('visit-modal').hidden = false;
+    }
+
+    function closeVisitModal() {
+      document.getElementById('visit-modal').hidden = true;
+    }
+
+    function confirmVisit(e) {
+      e.preventDefault();
+      closeVisitModal();
+      showToast('Site visit scheduled & WhatsApp confirmation queued.');
+    }
+
+    function showToast(msg) {
+      var toast = document.getElementById('crm-toast');
+      document.getElementById('crm-toast-msg').textContent = msg;
+      toast.hidden = false;
+      setTimeout(function () { toast.hidden = true; }, 3000);
+    }
+  </script>
+
+
+</body></html>

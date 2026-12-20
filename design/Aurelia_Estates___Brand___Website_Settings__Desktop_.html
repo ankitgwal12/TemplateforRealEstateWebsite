@@ -1,0 +1,650 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Estates — Brand &amp; Website Settings</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7276ec863adcc58c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#012D1D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#86AF99',
+        'secondary': '#526259',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7DB',
+        'on-secondary-container': '#58685F',
+        'tertiary': '#352400',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#503800',
+        'on-tertiary-container': '#D39E2A',
+        'accent': '#B8860B',
+        'on-accent': '#1D1B17',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF8F1',
+        'on-background': '#1D1B17',
+        'surface': '#FFF8F1',
+        'surface-dim': '#DFD9D2',
+        'surface-bright': '#FFF8F1',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3EB',
+        'surface-container': '#F3EDE5',
+        'surface-container-high': '#EDE7E0',
+        'surface-container-highest': '#E8E2DA',
+        'on-surface': '#1D1B17',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#33302B',
+        'inverse-on-surface': '#F6F0E8',
+        'inverse-primary': '#A5D0B9',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCA',
+        'on-warning-container': '#331200',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --brand-company-name: "Aurelia Estates";
+      --brand-primary: #012D1D;
+      --brand-accent: #B8860B;
+      --brand-surface: #FFF8F1;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Collapsible Admin Sidebar (Shell Parity with AdminDashboardOverview) -->
+  <aside id="admin-sidebar" class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant min-h-screen flex flex-col justify-between transition-all duration-surface-enter">
+    <div>
+      <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-2">
+        <a href="#" class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">apartment</span>
+          </span>
+          <span class="sidebar-label flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">Aurelia Estates</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Agency CRM</span>
+          </span>
+        </a>
+        <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="w-8 h-8 rounded hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation" class="p-3 flex flex-col gap-5">
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Overview</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+                <span class="sidebar-label">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">monitoring</span>
+                <span class="sidebar-label">Analytics</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Inventory</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">real_estate_agent</span>
+                  <span class="sidebar-label">Properties</span>
+                </span>
+                <span class="sidebar-label font-label text-label-sm text-on-surface-variant tabular-nums">142</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">category</span>
+                <span class="sidebar-label">Categories</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">location_on</span>
+                <span class="sidebar-label">Locations</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">photo_library</span>
+                <span class="sidebar-label">Media Library</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">CRM &amp; Sales</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">inbox</span>
+                  <span class="sidebar-label">Enquiries</span>
+                </span>
+                <span class="sidebar-label px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm tabular-nums">12</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">view_kanban</span>
+                <span class="sidebar-label">Leads CRM</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">groups</span>
+                <span class="sidebar-label">Customers</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">event</span>
+                <span class="sidebar-label">Site Visits</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">notifications_active</span>
+                <span class="sidebar-label">Follow-ups</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">badge</span>
+                <span class="sidebar-label">Agents / Team</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Website &amp; Brand</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">web</span>
+                <span class="sidebar-label">Website Content</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">reviews</span>
+                <span class="sidebar-label">Testimonials</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">travel_explore</span>
+                <span class="sidebar-label">SEO Manager</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" aria-current="page" class="flex items-center gap-2.5 px-2.5 py-2 rounded bg-primary text-on-primary font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">settings</span>
+                <span class="sidebar-label">Settings</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Bottom Profile & Logout -->
+    <div class="p-3 border-t border-outline-variant flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center shrink-0">RK</span>
+        <div class="sidebar-label min-w-0">
+          <div class="font-label text-label-md text-on-surface truncate">Rohan Kulkarni</div>
+          <div class="font-body text-body-sm text-on-surface-variant truncate">Principal Broker</div>
+        </div>
+      </div>
+      <button type="button" aria-label="Logout" class="sidebar-label w-8 h-8 rounded hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 h-16 bg-surface/95 border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-2">
+        <span class="font-headline text-title-md text-on-surface">Brand &amp; Website Settings</span>
+        <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Live Sync Active</span>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button type="button" onclick="resetBrandDefaults()" class="px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low">
+          Reset Defaults
+        </button>
+        <button type="button" onclick="saveBrandConfig()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">publish</span>
+          <span>Save &amp; Publish Brand</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="p-gutter-lg max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+      <!-- Left 8 Columns: Brand Configuration Forms -->
+      <div class="lg:col-span-8 flex flex-col gap-gutter-lg">
+
+        <!-- 1. Brand Identity -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between pb-3 border-b border-surface-container">
+            <div>
+              <h1 class="font-headline text-title-lg text-on-surface">1. Agency Identity</h1>
+              <p class="font-body text-body-sm text-on-surface-variant">Core brand name, logo mark, and tagline inherited across all public pages</p>
+            </div>
+            <span class="font-label text-label-sm text-on-surface-variant">COMPANY_*</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="cfg-company-name" class="block font-label text-label-sm text-on-surface mb-1">Company Name</label>
+              <input id="cfg-company-name" type="text" value="Aurelia Estates" oninput="updateLivePreview()" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="cfg-tagline" class="block font-label text-label-sm text-on-surface mb-1">Company Tagline</label>
+              <input id="cfg-tagline" type="text" value="Navi Mumbai &amp; Mumbai" oninput="updateLivePreview()" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-md bg-surface-container-low border border-outline-variant">
+            <div class="flex items-center gap-3">
+              <div id="logo-preview-box" class="w-12 h-12 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">apartment</span>
+              </div>
+              <div>
+                <div class="font-label text-label-md text-on-surface">Company Logo Mark</div>
+                <div class="font-body text-body-sm text-on-surface-variant">SVG or transparent PNG recommended (min 240×240px)</div>
+              </div>
+            </div>
+            <button type="button" onclick="showToast(&#39;Logo uploader ready — SVG/PNG supported&#39;)" class="px-3.5 py-2 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-sm text-on-surface hover:bg-surface-container">
+              Upload Logo
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. Dynamic Color Tokens -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-surface-container">
+            <div>
+              <h2 class="font-headline text-title-lg text-on-surface">2. Theme &amp; Color Tokens</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Choose a curated palette preset or customize individual semantic tokens</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="applyPreset(&#39;#012D1D&#39;, &#39;#526259&#39;, &#39;#B8860B&#39;, &#39;#FFF8F1&#39;)" class="px-2.5 py-1 rounded-full bg-primary text-on-primary font-label text-label-sm">Emerald</button>
+              <button type="button" onclick="applyPreset(&#39;#1E3A5F&#39;, &#39;#4A6278&#39;, &#39;#C68B59&#39;, &#39;#FAF8F5&#39;)" class="px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm">Malabar Navy</button>
+              <button type="button" onclick="applyPreset(&#39;#5C2C1D&#39;, &#39;#6E554B&#39;, &#39;#C28B2A&#39;, &#39;#FFF9F4&#39;)" class="px-2.5 py-1 rounded-full bg-surface-container border border-outline-variant text-on-surface font-label text-label-sm">Terracotta</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm">
+            <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+              <label for="tok-primary" class="block font-label text-label-sm text-on-surface-variant mb-1.5">PRIMARY_COLOR</label>
+              <div class="flex items-center gap-2">
+                <input id="tok-primary" type="color" value="#012D1D" oninput="updateLivePreview()" class="w-8 h-8 rounded border-0 p-0 cursor-pointer bg-transparent">
+                <span id="hex-primary" class="font-body text-body-sm text-on-surface tabular-nums uppercase">#012D1D</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+              <label for="tok-secondary" class="block font-label text-label-sm text-on-surface-variant mb-1.5">SECONDARY_COLOR</label>
+              <div class="flex items-center gap-2">
+                <input id="tok-secondary" type="color" value="#526259" oninput="updateLivePreview()" class="w-8 h-8 rounded border-0 p-0 cursor-pointer bg-transparent">
+                <span id="hex-secondary" class="font-body text-body-sm text-on-surface tabular-nums uppercase">#526259</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+              <label for="tok-accent" class="block font-label text-label-sm text-on-surface-variant mb-1.5">ACCENT_COLOR</label>
+              <div class="flex items-center gap-2">
+                <input id="tok-accent" type="color" value="#B8860B" oninput="updateLivePreview()" class="w-8 h-8 rounded border-0 p-0 cursor-pointer bg-transparent">
+                <span id="hex-accent" class="font-body text-body-sm text-on-surface tabular-nums uppercase">#B8860B</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+              <label for="tok-surface" class="block font-label text-label-sm text-on-surface-variant mb-1.5">SURFACE_COLOR</label>
+              <div class="flex items-center gap-2">
+                <input id="tok-surface" type="color" value="#FFF8F1" oninput="updateLivePreview()" class="w-8 h-8 rounded border-0 p-0 cursor-pointer bg-transparent">
+                <span id="hex-surface" class="font-body text-body-sm text-on-surface tabular-nums uppercase">#FFF8F1</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+              <label for="tok-text" class="block font-label text-label-sm text-on-surface-variant mb-1.5">TEXT_COLOR</label>
+              <div class="flex items-center gap-2">
+                <input id="tok-text" type="color" value="#1D1B17" oninput="updateLivePreview()" class="w-8 h-8 rounded border-0 p-0 cursor-pointer bg-transparent">
+                <span class="font-body text-body-sm text-on-surface tabular-nums uppercase">#1D1B17</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+              <label for="tok-success" class="block font-label text-label-sm text-on-surface-variant mb-1.5">SUCCESS_COLOR</label>
+              <div class="flex items-center gap-2">
+                <input id="tok-success" type="color" value="#006D30" class="w-8 h-8 rounded border-0 p-0 cursor-pointer bg-transparent">
+                <span class="font-body text-body-sm text-on-surface tabular-nums uppercase">#006D30</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+              <label for="tok-warning" class="block font-label text-label-sm text-on-surface-variant mb-1.5">WARNING_COLOR</label>
+              <div class="flex items-center gap-2">
+                <input id="tok-warning" type="color" value="#9B4500" class="w-8 h-8 rounded border-0 p-0 cursor-pointer bg-transparent">
+                <span class="font-body text-body-sm text-on-surface tabular-nums uppercase">#9B4500</span>
+              </div>
+            </div>
+
+            <div class="p-2.5 rounded bg-surface-container-low border border-outline-variant">
+              <label for="tok-error" class="block font-label text-label-sm text-on-surface-variant mb-1.5">ERROR_COLOR</label>
+              <div class="flex items-center gap-2">
+                <input id="tok-error" type="color" value="#BA1A1A" class="w-8 h-8 rounded border-0 p-0 cursor-pointer bg-transparent">
+                <span class="font-body text-body-sm text-on-surface tabular-nums uppercase">#BA1A1A</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Contact, WhatsApp & Service Locations -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between pb-3 border-b border-surface-container">
+            <div>
+              <h2 class="font-headline text-title-lg text-on-surface">3. Contact, WhatsApp &amp; Service Locations</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Powers all Call, WhatsApp CTAs, and footer office details</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div>
+              <label for="cfg-phone" class="block font-label text-label-sm text-on-surface mb-1">Company Phone</label>
+              <input id="cfg-phone" type="tel" value="+91 22 2789 4400" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="cfg-whatsapp" class="block font-label text-label-sm text-on-surface mb-1">WhatsApp Number</label>
+              <input id="cfg-whatsapp" type="tel" value="+91 98200 11223" oninput="updateLivePreview()" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="cfg-email" class="block font-label text-label-sm text-on-surface mb-1">Official Email</label>
+              <input id="cfg-email" type="email" value="concierge@aureliaestates.in" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label for="cfg-address" class="block font-label text-label-sm text-on-surface mb-1">Office Address</label>
+            <input id="cfg-address" type="text" value="Suite 402, Palm Beach Galleria, Sector 19D, Vashi, Navi Mumbai 400703" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+
+          <div>
+            <label for="cfg-locations" class="block font-label text-label-sm text-on-surface mb-1">Active Service Localities</label>
+            <input id="cfg-locations" type="text" value="Vashi, Nerul, Seawoods, Kharghar, Belapur, Panvel, Thane, Powai, Ghansoli" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+          </div>
+        </section>
+
+        <!-- 4. MahaRERA, Domain & Social Links -->
+        <section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between pb-3 border-b border-surface-container">
+            <div>
+              <h2 class="font-headline text-title-lg text-on-surface">4. MahaRERA, Custom Domain &amp; Socials</h2>
+              <p class="font-body text-body-sm text-on-surface-variant">Regulatory disclosures and custom white-label domain routing</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+            <div>
+              <label for="cfg-rera" class="block font-label text-label-sm text-on-surface mb-1">MahaRERA Registration</label>
+              <input id="cfg-rera" type="text" value="A5170000XXXX" oninput="updateLivePreview()" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="cfg-domain" class="block font-label text-label-sm text-on-surface mb-1">Website Domain (SSL Active)</label>
+              <input id="cfg-domain" type="text" value="www.aureliaestates.in" oninput="updateLivePreview()" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="cfg-instagram" class="block font-label text-label-sm text-on-surface mb-1">Instagram URL</label>
+              <input id="cfg-instagram" type="url" value="https://instagram.com/aureliaestates" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="cfg-linkedin" class="block font-label text-label-sm text-on-surface mb-1">LinkedIn URL</label>
+              <input id="cfg-linkedin" type="url" value="https://linkedin.com/company/aurelia-estates" class="w-full rounded bg-surface-container-low border border-outline-variant px-3 py-2 font-body text-body-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Right 4 Columns: Live White-Label Preview -->
+      <aside aria-label="Live brand preview" class="lg:col-span-4 flex flex-col gap-gutter-md lg:sticky lg:top-24">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+          <div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface">Live Public Site Preview</span>
+            <span id="prev-domain" class="font-body text-body-sm text-on-surface-variant">www.aureliaestates.in</span>
+          </div>
+
+          <!-- Mini Public Site Shell -->
+          <div id="preview-canvas" class="p-4 flex flex-col gap-4" style="background-color: #FFF8F1;">
+            <!-- Mini Header -->
+            <div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+              <div class="flex items-center gap-2">
+                <span id="prev-logo-bg" class="w-7 h-7 rounded flex items-center justify-center text-on-primary" style="background-color: #012D1D;">
+                  <span class="material-symbols-outlined text-[16px]" aria-hidden="true">apartment</span>
+                </span>
+                <div>
+                  <div id="prev-name" class="font-headline text-title-md text-on-surface leading-none">Aurelia Estates</div>
+                  <div id="prev-tagline" class="font-label text-label-sm text-on-surface-variant">Navi Mumbai &amp; Mumbai</div>
+                </div>
+              </div>
+              <span id="prev-wa-btn" class="px-2.5 py-1 rounded font-label text-label-sm text-on-primary" style="background-color: #012D1D;">WhatsApp</span>
+            </div>
+
+            <!-- Mini Property Card -->
+            <div class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+              <div class="h-28 bg-surface-container relative">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6z99y-jqUpBQFVKIE63aOfPlKkbPPaU77BrlfwrfXjBen1dunE2AWUY87LoToCfJw2mz4q370BC7B2Qo8F0Igc50e6-TEJ6wsoMu9I2AQ2qQHljlANK7yKSIfGLcKNULHNm-IbBBg5QcU-YlKliX-hMSfh5B5nn-_WOl28zcfXScrA3jfH3U92-ANeSEZJO5qNJSW4EW4ztK72MOPfwJZucq0DCXuHvMFLURpmM7OIeXIFHsTpjgu" alt="Preview property" class="w-full h-full object-cover" data-stitch-original-src="93d741c0ecd2b72c===../../images/prop_vashi_3bhk.jpg">
+                <span id="prev-accent-badge" class="absolute top-2 left-2 px-2 py-0.5 rounded-full font-label text-label-sm text-on-accent" style="background-color: #B8860B;">Featured</span>
+              </div>
+              <div class="p-3 flex flex-col gap-1">
+                <div id="prev-price" class="font-headline text-title-md tabular-nums" style="color: #012D1D;">₹2.45 Cr</div>
+                <div class="font-headline text-title-md text-on-surface">Bayview Residences 3 BHK</div>
+                <div class="font-body text-body-sm text-on-surface-variant">Sector 17, Vashi</div>
+              </div>
+            </div>
+
+            <!-- Mini Footer -->
+            <div class="pt-2 border-t border-outline-variant font-body text-body-sm text-on-surface-variant flex flex-col gap-1">
+              <span id="prev-rera">© 2026 Aurelia Estates · MahaRERA: A5170000XXXX</span>
+              <span id="prev-wa-num" class="tabular-nums">WhatsApp: +91 98200 11223</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contrast & Token Status -->
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-label-md text-on-surface">Accessibility Check</span>
+            <span class="px-2 py-0.5 rounded-full bg-success-container text-on-success-container font-label text-label-sm">WCAG AAA</span>
+          </div>
+          <p class="font-body text-body-sm text-on-surface-variant">Primary on Surface and White on Primary pass contrast ratios for all public &amp; CRM components.</p>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="brand-toast" hidden role="status" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-md bg-primary text-on-primary font-label text-label-md flex items-center gap-2 shadow-lg">
+    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">check_circle</span>
+    <span id="brand-toast-msg">Brand configuration published across website &amp; CRM.</span>
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      var sb = document.getElementById('admin-sidebar');
+      var labels = sb.querySelectorAll('.sidebar-label');
+      var collapsed = sb.classList.contains('w-20');
+      sb.classList.toggle('w-64', collapsed);
+      sb.classList.toggle('w-20', !collapsed);
+      labels.forEach(function (el) { el.hidden = !collapsed; });
+    }
+
+    function updateLivePreview() {
+      var name = document.getElementById('cfg-company-name').value || 'Aurelia Estates';
+      var tagline = document.getElementById('cfg-tagline').value || 'Navi Mumbai & Mumbai';
+      var primary = document.getElementById('tok-primary').value;
+      var secondary = document.getElementById('tok-secondary').value;
+      var accent = document.getElementById('tok-accent').value;
+      var surface = document.getElementById('tok-surface').value;
+      var rera = document.getElementById('cfg-rera').value || 'A5170000XXXX';
+      var wa = document.getElementById('cfg-whatsapp').value || '+91 98200 11223';
+      var domain = document.getElementById('cfg-domain').value || 'www.aureliaestates.in';
+
+      document.getElementById('hex-primary').textContent = primary.toUpperCase();
+      document.getElementById('hex-secondary').textContent = secondary.toUpperCase();
+      document.getElementById('hex-accent').textContent = accent.toUpperCase();
+      document.getElementById('hex-surface').textContent = surface.toUpperCase();
+
+      document.getElementById('prev-name').textContent = name;
+      document.getElementById('prev-tagline').textContent = tagline;
+      document.getElementById('prev-domain').textContent = domain;
+      document.getElementById('prev-rera').textContent = '© 2026 ' + name + ' · MahaRERA: ' + rera;
+      document.getElementById('prev-wa-num').textContent = 'WhatsApp: ' + wa;
+
+      document.getElementById('preview-canvas').style.backgroundColor = surface;
+      document.getElementById('prev-logo-bg').style.backgroundColor = primary;
+      document.getElementById('logo-preview-box').style.backgroundColor = primary;
+      document.getElementById('prev-wa-btn').style.backgroundColor = primary;
+      document.getElementById('prev-price').style.color = primary;
+      document.getElementById('prev-accent-badge').style.backgroundColor = accent;
+    }
+
+    function applyPreset(primary, secondary, accent, surface) {
+      document.getElementById('tok-primary').value = primary;
+      document.getElementById('tok-secondary').value = secondary;
+      document.getElementById('tok-accent').value = accent;
+      document.getElementById('tok-surface').value = surface;
+      updateLivePreview();
+      showToast('Theme preset applied to preview');
+    }
+
+    function resetBrandDefaults() {
+      document.getElementById('cfg-company-name').value = 'Aurelia Estates';
+      document.getElementById('cfg-tagline').value = 'Navi Mumbai & Mumbai';
+      applyPreset('#012D1D', '#526259', '#B8860B', '#FFF8F1');
+      showToast('Restored default Aurelia Estates brand tokens');
+    }
+
+    function saveBrandConfig() {
+      showToast('Brand configuration published across website & CRM.');
+    }
+
+    function showToast(msg) {
+      var toast = document.getElementById('brand-toast');
+      document.getElementById('brand-toast-msg').textContent = msg;
+      toast.hidden = false;
+      setTimeout(function () { toast.hidden = true; }, 3000);
+    }
+  </script>
+
+
+</body></html>

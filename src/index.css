@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+:root {
+  --brand-primary: #012D1D;
+  --brand-primary-container: #1B4332;
+  --brand-on-primary-container: #86AF99;
+  --brand-secondary: #526259;
+  --brand-secondary-container: #D5E7DB;
+  --brand-accent: #B8860B;
+  --brand-surface: #FFF8F1;
+  --brand-surface-low: #F9F3EB;
+  --brand-surface-container: #F3EDE5;
+  --brand-surface-high: #EDE7E0;
+  --brand-surface-highest: #E8E2DA;
+  --brand-on-surface: #1D1B17;
+  --brand-on-surface-variant: #414844;
+  --brand-outline: #717973;
+  --brand-outline-variant: #C1C8C2;
+  --brand-success: #006D30;
+  --brand-warning: #9B4500;
+  --brand-error: #BA1A1A;
+}
+
+@theme {
+  --color-primary: var(--brand-primary);
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: var(--brand-primary-container);
+  --color-on-primary-container: var(--brand-on-primary-container);
+  --color-secondary: var(--brand-secondary);
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: var(--brand-secondary-container);
+  --color-on-secondary-container: #58685F;
+  --color-tertiary: #352400;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #503800;
+  --color-on-tertiary-container: #D39E2A;
+  --color-accent: var(--brand-accent);
+  --color-on-accent: #1D1B17;
+  --color-error: var(--brand-error);
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+  --color-background: var(--brand-surface);
+  --color-on-background: var(--brand-on-surface);
+  --color-surface: var(--brand-surface);
+  --color-surface-dim: #DFD9D2;
+  --color-surface-bright: var(--brand-surface);
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: var(--brand-surface-low);
+  --color-surface-container: var(--brand-surface-container);
+  --color-surface-container-high: var(--brand-surface-high);
+  --color-surface-container-highest: var(--brand-surface-highest);
+  --color-on-surface: var(--brand-on-surface);
+  --color-surface-variant: #DDE4DE;
+  --color-on-surface-variant: var(--brand-on-surface-variant);
+  --color-outline: var(--brand-outline);
+  --color-outline-variant: var(--brand-outline-variant);
+  --color-inverse-surface: #33302B;
+  --color-inverse-on-surface: #F6F0E8;
+  --color-inverse-primary: #A5D0B9;
+  --color-success: var(--brand-success);
+  --color-on-success: #FFFFFF;
+  --color-success-container: #D1FAE5;
+  --color-on-success-container: #00210A;
+  --color-warning: var(--brand-warning);
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFDBCA;
+  --color-on-warning-container: #331200;
+
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-title: "Inter", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-label: "Inter", sans-serif;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-xl: 24px;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--brand-surface);
+    color: var(--brand-on-surface);
+    font-family: "Inter", sans-serif;
+  }
+  h1, h2, h3, .font-headline {
+    font-family: "Plus Jakarta Sans", sans-serif;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+  user-select: none;
+}
+
+.material-symbols-filled {
+  font-variation-settings: "FILL" 1, "wght" 400, "GRAD" 0, "opsz" 24;
+}
+
+@keyframes heroReveal {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-hero-img {
+  animation: heroReveal 700ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+.animate-fade-up {
+  animation: fadeUp 450ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-img,
+  .animate-fade-up {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}

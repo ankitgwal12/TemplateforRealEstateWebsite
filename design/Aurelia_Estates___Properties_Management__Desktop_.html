@@ -1,0 +1,568 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aurelia Estates — Properties Management</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="7276ec863adcc58c===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#012D1D',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1B4332',
+        'on-primary-container': '#86AF99',
+        'secondary': '#526259',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#D5E7DB',
+        'on-secondary-container': '#58685F',
+        'tertiary': '#352400',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#503800',
+        'on-tertiary-container': '#D39E2A',
+        'accent': '#B8860B',
+        'on-accent': '#1D1B17',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#93000A',
+        'background': '#FFF8F1',
+        'on-background': '#1D1B17',
+        'surface': '#FFF8F1',
+        'surface-dim': '#DFD9D2',
+        'surface-bright': '#FFF8F1',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F9F3EB',
+        'surface-container': '#F3EDE5',
+        'surface-container-high': '#EDE7E0',
+        'surface-container-highest': '#E8E2DA',
+        'on-surface': '#1D1B17',
+        'surface-variant': '#DDE4DE',
+        'on-surface-variant': '#414844',
+        'outline': '#717973',
+        'outline-variant': '#C1C8C2',
+        'inverse-surface': '#33302B',
+        'inverse-on-surface': '#F6F0E8',
+        'inverse-primary': '#A5D0B9',
+        'success': '#006D30',
+        'on-success': '#FFFFFF',
+        'success-container': '#95F8A7',
+        'on-success-container': '#00210A',
+        'warning': '#9B4500',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFDBCA',
+        'on-warning-container': '#331200',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '64px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '56px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-lg-mobile': ['26px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '250ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    :root {
+      --brand-company-name: "Aurelia Estates";
+      --brand-primary: #012D1D;
+      --brand-accent: #B8860B;
+      --brand-surface: #FFF8F1;
+    }
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased min-h-screen flex">
+
+  <!-- Collapsible Admin Sidebar (Shell Parity) -->
+  <aside id="admin-sidebar" class="w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant min-h-screen flex flex-col justify-between transition-all duration-surface-enter">
+    <div>
+      <div class="h-16 px-gutter-md border-b border-outline-variant flex items-center justify-between gap-2">
+        <a href="#" class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded bg-primary text-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">apartment</span>
+          </span>
+          <span class="sidebar-label flex flex-col min-w-0">
+            <span class="font-headline text-title-md text-on-surface leading-tight truncate" data-design-text-token="title-md">Aurelia Estates</span>
+            <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Agency CRM</span>
+          </span>
+        </a>
+        <button type="button" onclick="toggleSidebar()" aria-label="Toggle sidebar" class="w-8 h-8 rounded hover:bg-surface-container-low flex items-center justify-center text-on-surface-variant focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_right</span>
+        </button>
+      </div>
+
+      <nav aria-label="Admin navigation" class="p-3 flex flex-col gap-5">
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Overview</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">dashboard</span>
+                <span class="sidebar-label">Dashboard</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">monitoring</span>
+                <span class="sidebar-label">Analytics</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Inventory</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" aria-current="page" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded bg-primary text-on-primary font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">real_estate_agent</span>
+                  <span class="sidebar-label">Properties</span>
+                </span>
+                <span class="sidebar-label font-label text-label-sm text-on-primary/90 tabular-nums">142</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">category</span>
+                <span class="sidebar-label">Categories</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">location_on</span>
+                <span class="sidebar-label">Locations</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">photo_library</span>
+                <span class="sidebar-label">Media Library</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="sidebar-label px-2.5 mb-1.5 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">CRM &amp; Sales</div>
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="#" class="flex items-center justify-between gap-2 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="flex items-center gap-2.5">
+                  <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">inbox</span>
+                  <span class="sidebar-label">Enquiries</span>
+                </span>
+                <span class="sidebar-label px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm tabular-nums">12</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">view_kanban</span>
+                <span class="sidebar-label">Leads CRM</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">event</span>
+                <span class="sidebar-label">Site Visits</span>
+              </a>
+            </li>
+            <li>
+              <a href="#" class="flex items-center gap-2.5 px-2.5 py-2 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-label text-label-md">
+                <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">settings</span>
+                <span class="sidebar-label">Settings</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="p-3 border-t border-outline-variant flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-md flex items-center justify-center shrink-0">RK</span>
+        <div class="sidebar-label min-w-0">
+          <div class="font-label text-label-md text-on-surface truncate">Rohan Kulkarni</div>
+          <div class="font-body text-body-sm text-on-surface-variant truncate">Principal Broker</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 min-w-0 flex flex-col">
+
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 h-16 bg-surface/95 border-b border-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="relative w-full max-w-md flex items-center">
+        <span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px] pointer-events-none" aria-hidden="true">search</span>
+        <input id="property-search" type="search" oninput="filterRows()" placeholder="Search by Property ID (AE-VSH-104), title, or locality..." class="w-full rounded bg-surface-container-lowest border border-outline-variant pl-9 pr-3 py-2 font-body text-body-md text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none">
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <button type="button" onclick="showToast(&#39;Exported 142 properties to CSV&#39;)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface-container-lowest border border-outline-variant font-label text-label-md text-on-surface hover:bg-surface-container-low">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+          <span>Export CSV</span>
+        </button>
+
+        <a href="#" class="inline-flex items-center gap-1.5 px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-primary-container transition-colors">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg">Add Property</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="p-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Page Heading & Status Filter Pills -->
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Properties Management</h1>
+            <p class="font-body text-body-md text-on-surface-variant" data-design-text-token="body-md">Manage live listings, drafts, pricing, availability status, and bulk actions.</p>
+          </div>
+          <span class="font-label text-label-md text-on-surface-variant tabular-nums">Showing 5 of 142 listings</span>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Filter by status">
+            <button type="button" onclick="filterStatus(&#39;All&#39;, this)" aria-selected="true" class="status-pill px-3 py-1.5 rounded-full bg-primary text-on-primary font-label text-label-md">All (142)</button>
+            <button type="button" onclick="filterStatus(&#39;Published&#39;, this)" aria-selected="false" class="status-pill px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md hover:text-on-surface">Published (118)</button>
+            <button type="button" onclick="filterStatus(&#39;Draft&#39;, this)" aria-selected="false" class="status-pill px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md hover:text-on-surface">Draft (9)</button>
+            <button type="button" onclick="filterStatus(&#39;Under Negotiation&#39;, this)" aria-selected="false" class="status-pill px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md hover:text-on-surface">Under Negotiation (6)</button>
+            <button type="button" onclick="filterStatus(&#39;Sold&#39;, this)" aria-selected="false" class="status-pill px-3 py-1.5 rounded-full bg-surface-container-lowest border border-outline-variant text-on-surface-variant font-label text-label-md hover:text-on-surface">Sold / Rented (9)</button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <select aria-label="Filter by category" class="rounded bg-surface-container-lowest border border-outline-variant px-3 py-1.5 font-label text-label-md text-on-surface">
+              <option>All Categories</option>
+              <option>Residential Sale</option>
+              <option>Residential Rent</option>
+              <option>PG / Co-living</option>
+              <option>Commercial</option>
+            </select>
+            <select aria-label="Filter by locality" class="rounded bg-surface-container-lowest border border-outline-variant px-3 py-1.5 font-label text-label-md text-on-surface">
+              <option>All Localities</option>
+              <option>Vashi</option>
+              <option>Nerul</option>
+              <option>Seawoods</option>
+              <option>Powai</option>
+              <option>Kharghar</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bulk Action Bar (appears when rows selected) -->
+      <div id="bulk-bar" hidden class="bg-primary text-on-primary rounded-md px-gutter-lg py-3 flex flex-wrap items-center justify-between gap-gutter-md">
+        <span class="font-label text-label-lg tabular-nums"><span id="bulk-count">0</span> properties selected</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="showToast(&#39;Selected properties published&#39;)" class="px-3 py-1.5 rounded bg-surface-container-lowest text-primary font-label text-label-md">Bulk Publish</button>
+          <button type="button" onclick="showToast(&#39;Selected properties archived&#39;)" class="px-3 py-1.5 rounded border border-on-primary/40 text-on-primary font-label text-label-md">Bulk Archive</button>
+          <button type="button" onclick="document.getElementById(&#39;delete-modal&#39;).hidden = false" class="px-3 py-1.5 rounded bg-error text-on-error font-label text-label-md">Bulk Delete</button>
+        </div>
+      </div>
+
+      <!-- Property CRUD Table -->
+      <div class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-outline-variant bg-surface-container-low font-label text-label-sm text-on-surface-variant">
+                <th class="py-3 px-4 w-10">
+                  <input type="checkbox" aria-label="Select all properties" onchange="toggleAllRows(this)" class="rounded border-outline text-primary focus:ring-primary">
+                </th>
+                <th class="py-3 px-4">Property</th>
+                <th class="py-3 px-4">Property ID</th>
+                <th class="py-3 px-4">Category</th>
+                <th class="py-3 px-4">Location</th>
+                <th class="py-3 px-4">Price</th>
+                <th class="py-3 px-4">Config</th>
+                <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4">Updated</th>
+                <th class="py-3 px-4 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="property-tbody" class="divide-y divide-outline-variant/60 font-body text-body-md">
+              <!-- Row 1 -->
+              <tr data-status="Published" class="property-row hover:bg-surface-container-low/60">
+                <td class="py-3 px-4"><input type="checkbox" aria-label="Select AE-VSH-104" onchange="updateBulkCount()" class="row-check rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrB6z99y-jqUpBQFVKIE63aOfPlKkbPPaU77BrlfwrfXjBen1dunE2AWUY87LoToCfJw2mz4q370BC7B2Qo8F0Igc50e6-TEJ6wsoMu9I2AQ2qQHljlANK7yKSIfGLcKNULHNm-IbBBg5QcU-YlKliX-hMSfh5B5nn-_WOl28zcfXScrA3jfH3U92-ANeSEZJO5qNJSW4EW4ztK72MOPfwJZucq0DCXuHvMFLURpmM7OIeXIFHsTpjgu" alt="Palm Beach Sea-View 3 BHK" class="w-12 h-10 rounded object-cover shrink-0" data-stitch-original-src="93d741c0ecd2b72c===../../images/prop_vashi_3bhk.jpg">
+                    <span class="font-medium text-on-surface">Palm Beach Sea-View 3 BHK</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4 font-label text-label-md text-on-surface-variant tabular-nums">AE-VSH-104</td>
+                <td class="py-3 px-4 text-on-surface-variant">Sale</td>
+                <td class="py-3 px-4 text-on-surface-variant">Sector 14, Vashi</td>
+                <td class="py-3 px-4 font-medium text-on-surface tabular-nums">₹3.45 Cr</td>
+                <td class="py-3 px-4 text-on-surface-variant tabular-nums">3 BHK · 1,420 sf</td>
+                <td class="py-3 px-4">
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Published</span>
+                </td>
+                <td class="py-3 px-4 font-body text-body-sm text-on-surface-variant tabular-nums">2 hrs ago</td>
+                <td class="py-3 px-4 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" title="Edit property" aria-label="Edit AE-VSH-104" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>
+                    <button type="button" onclick="showToast(&#39;Duplicated AE-VSH-104 as draft&#39;)" title="Duplicate property" aria-label="Duplicate AE-VSH-104" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span></button>
+                    <button type="button" onclick="showToast(&#39;Moved AE-VSH-104 to Trash (Undo available)&#39;)" title="Soft delete" aria-label="Delete AE-VSH-104" class="w-8 h-8 rounded hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 2 -->
+              <tr data-status="Published" class="property-row hover:bg-surface-container-low/60">
+                <td class="py-3 px-4"><input type="checkbox" aria-label="Select AE-NRL-208" onchange="updateBulkCount()" class="row-check rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrDzmtLgstT_lxtSuD4bSBNdAyQw5wR0UQ16bMnXM_ar-yLtr72kG58m9aL7j1utXpYr0pWI50GmdbJz_JSvvPJciiJSFmAR6hFfpHukHxhh-4AEx6YpUN_QAnhMS82wpIAxL9H5DIrdF_ZGK1EuFt9OJwMTUoBD4oxthszMUGKXX_PuQE53vMqmZEX3c6-5xFTW_sWCz5G4Rde_B4V7Kf1yr70rIYVzNz9CKP2rfsnilMBEU00dSHasew" alt="Courtyard Garden 2 BHK" class="w-12 h-10 rounded object-cover shrink-0" data-stitch-original-src="7673c28a40ce9530===../../images/prop_nerul_2bhk.jpg">
+                    <span class="font-medium text-on-surface">Courtyard Garden 2 BHK</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4 font-label text-label-md text-on-surface-variant tabular-nums">AE-NRL-208</td>
+                <td class="py-3 px-4 text-on-surface-variant">Rent</td>
+                <td class="py-3 px-4 text-on-surface-variant">Sector 19A, Nerul</td>
+                <td class="py-3 px-4 font-medium text-on-surface tabular-nums">₹52,000/mo</td>
+                <td class="py-3 px-4 text-on-surface-variant tabular-nums">2 BHK · 980 sf</td>
+                <td class="py-3 px-4">
+                  <span class="px-2.5 py-1 rounded-full bg-success-container text-on-success-container font-label text-label-sm">Published</span>
+                </td>
+                <td class="py-3 px-4 font-body text-body-sm text-on-surface-variant tabular-nums">Yesterday</td>
+                <td class="py-3 px-4 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" title="Edit property" aria-label="Edit AE-NRL-208" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>
+                    <button type="button" onclick="showToast(&#39;Duplicated AE-NRL-208 as draft&#39;)" title="Duplicate property" aria-label="Duplicate AE-NRL-208" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span></button>
+                    <button type="button" onclick="showToast(&#39;Moved AE-NRL-208 to Trash (Undo available)&#39;)" title="Soft delete" aria-label="Delete AE-NRL-208" class="w-8 h-8 rounded hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 3 -->
+              <tr data-status="Under Negotiation" class="property-row hover:bg-surface-container-low/60">
+                <td class="py-3 px-4"><input type="checkbox" aria-label="Select AE-POW-312" onchange="updateBulkCount()" class="row-check rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCtMSxAJ-8iB7YxrY3NfYfyBIDjjcX8acapxgE0v83IkvqXwtx4hEoOAe7SRg-BNk_c5jhYB03kCoCFLRPg7iEYlTD8JYV0NVbCqdf_5ZXFXe3BHNGZDzN7t6w_fpRhEoKpnHz4ay29mNLS0kR30gfE00KMh8IktobarSxGACYCNWVMp7dF_pjGkgmvStSIXtzp7NS1y9nO6cjv9VSDL4ZYvGUGT-ncxoqaGuY9sKubvCml0QBZyiQxVBuIEQnV" alt="Lakefront Sky Penthouse 4 BHK" class="w-12 h-10 rounded object-cover shrink-0" data-stitch-original-src="29171eb64416b641===../../images/prop_powai_penthouse.jpg">
+                    <span class="font-medium text-on-surface">Lakefront Sky Penthouse 4 BHK</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4 font-label text-label-md text-on-surface-variant tabular-nums">AE-POW-312</td>
+                <td class="py-3 px-4 text-on-surface-variant">Sale</td>
+                <td class="py-3 px-4 text-on-surface-variant">Hiranandani, Powai</td>
+                <td class="py-3 px-4 font-medium text-on-surface tabular-nums">₹6.80 Cr</td>
+                <td class="py-3 px-4 text-on-surface-variant tabular-nums">4 BHK · 2,350 sf</td>
+                <td class="py-3 px-4">
+                  <span class="px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">Under Negotiation</span>
+                </td>
+                <td class="py-3 px-4 font-body text-body-sm text-on-surface-variant tabular-nums">3 days ago</td>
+                <td class="py-3 px-4 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" title="Edit property" aria-label="Edit AE-POW-312" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>
+                    <button type="button" onclick="showToast(&#39;Duplicated AE-POW-312 as draft&#39;)" title="Duplicate property" aria-label="Duplicate AE-POW-312" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span></button>
+                    <button type="button" onclick="showToast(&#39;Moved AE-POW-312 to Trash (Undo available)&#39;)" title="Soft delete" aria-label="Delete AE-POW-312" class="w-8 h-8 rounded hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 4 -->
+              <tr data-status="Draft" class="property-row hover:bg-surface-container-low/60">
+                <td class="py-3 px-4"><input type="checkbox" aria-label="Select AE-KHG-401" onchange="updateBulkCount()" class="row-check rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrBUfQ0EPf2Yz46GkVBBVlfTSyX-Xi73G7mDkENIS8zroaJEoo99T3Ivgw2kEGTocu0-BmbpurzpxZ8lh3McYLg6_BDJxFyAYFrI8ROYMAK_Q1RaEcNcsN5m3t68iJjlKdFtnQUHeKSjpGdQtR2da-kp5Gmj4QwYvJI4Ve-X6cK24BLLdSqWkMFMMPTATt3QBuTYzd9UZ6wzVVzJx3jIaejtlyF63PwVP6ssjDi7bH6lbNCV4ZuXLjXXPeshWIpv" alt="Kharghar Business Plaza Suite" class="w-12 h-10 rounded object-cover shrink-0" data-stitch-original-src="fdc23f00022af7c7===../../images/prop_kharghar_office.jpg">
+                    <span class="font-medium text-on-surface">Kharghar Business Plaza Suite</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4 font-label text-label-md text-on-surface-variant tabular-nums">AE-KHG-401</td>
+                <td class="py-3 px-4 text-on-surface-variant">Commercial</td>
+                <td class="py-3 px-4 text-on-surface-variant">Sector 7, Kharghar</td>
+                <td class="py-3 px-4 font-medium text-on-surface tabular-nums">₹1.25 L/mo</td>
+                <td class="py-3 px-4 text-on-surface-variant tabular-nums">Office · 1,850 sf</td>
+                <td class="py-3 px-4">
+                  <span class="px-2.5 py-1 rounded-full bg-surface-container text-on-surface-variant font-label text-label-sm">Draft</span>
+                </td>
+                <td class="py-3 px-4 font-body text-body-sm text-on-surface-variant tabular-nums">5 days ago</td>
+                <td class="py-3 px-4 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" title="Edit property" aria-label="Edit AE-KHG-401" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>
+                    <button type="button" onclick="showToast(&#39;Duplicated AE-KHG-401 as draft&#39;)" title="Duplicate property" aria-label="Duplicate AE-KHG-401" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span></button>
+                    <button type="button" onclick="showToast(&#39;Moved AE-KHG-401 to Trash (Undo available)&#39;)" title="Soft delete" aria-label="Delete AE-KHG-401" class="w-8 h-8 rounded hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- Row 5 -->
+              <tr data-status="Sold" class="property-row hover:bg-surface-container-low/60">
+                <td class="py-3 px-4"><input type="checkbox" aria-label="Select AE-SWD-119" onchange="updateBulkCount()" class="row-check rounded border-outline text-primary focus:ring-primary"></td>
+                <td class="py-3 px-4">
+                  <div class="flex items-center gap-3">
+                    <img src="https://lh3.googleusercontent.com/aida/ALJJyrCgecNLRgwYOyFa-0_3MSi_8vJNtLg4eXtqtc2zHR5vPUNLysifqqVbhCdGpu4hEycvZL1KkRQhds6Y3nAOHqVrgrJkCSmeIx3cqcrONshWdr8Dn4kXeDmxJC1LRMGxMwZwNKH84d9OcFGCfGok9WhOXFdpj6hM6TrGQr8GOYQHP8ypvW4NHBQRopd1Zgrc60FKMVRx8MC5Vp3sfIxNhNtVoRQtdS9Xc1SWNCEbhd-CAG3Ic_Mh" alt="Seawoods Grand Central 2 BHK" class="w-12 h-10 rounded object-cover shrink-0" data-stitch-original-src="f5d1e3105ad53dd1===../../images/loc_seawoods.jpg">
+                    <span class="font-medium text-on-surface">Seawoods Grand Central 2 BHK</span>
+                  </div>
+                </td>
+                <td class="py-3 px-4 font-label text-label-md text-on-surface-variant tabular-nums">AE-SWD-119</td>
+                <td class="py-3 px-4 text-on-surface-variant">Sale</td>
+                <td class="py-3 px-4 text-on-surface-variant">Sector 40, Seawoods</td>
+                <td class="py-3 px-4 font-medium text-on-surface tabular-nums">₹2.15 Cr</td>
+                <td class="py-3 px-4 text-on-surface-variant tabular-nums">2 BHK · 1,040 sf</td>
+                <td class="py-3 px-4">
+                  <span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">Sold</span>
+                </td>
+                <td class="py-3 px-4 font-body text-body-sm text-on-surface-variant tabular-nums">1 week ago</td>
+                <td class="py-3 px-4 text-right">
+                  <div class="inline-flex items-center gap-1">
+                    <button type="button" title="Edit property" aria-label="Edit AE-SWD-119" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">edit</span></button>
+                    <button type="button" onclick="showToast(&#39;Duplicated AE-SWD-119 as draft&#39;)" title="Duplicate property" aria-label="Duplicate AE-SWD-119" class="w-8 h-8 rounded hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span></button>
+                    <button type="button" onclick="showToast(&#39;Moved AE-SWD-119 to Trash (Undo available)&#39;)" title="Soft delete" aria-label="Delete AE-SWD-119" class="w-8 h-8 rounded hover:bg-error-container flex items-center justify-center text-on-surface-variant hover:text-error"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span></button>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Confirmation Dialog for Bulk Delete -->
+  <div id="delete-modal" hidden role="dialog" aria-modal="true" aria-label="Confirm deletion" class="fixed inset-0 z-50 bg-on-surface/40 flex items-center justify-center p-4">
+    <div class="bg-surface-container-lowest border border-outline-variant rounded-lg max-w-md w-full p-gutter-lg flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-title-lg text-on-surface">Archive or Delete Selected Properties?</h2>
+      <p class="font-body text-body-md text-on-surface-variant">Soft-deleted listings can be recovered within 30 days from the Archived view.</p>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="document.getElementById(&#39;delete-modal&#39;).hidden = true" class="px-4 py-2 rounded border border-outline-variant font-label text-label-md text-on-surface">Cancel</button>
+        <button type="button" onclick="document.getElementById(&#39;delete-modal&#39;).hidden = true; showToast(&#39;Selected properties moved to Trash&#39;);" class="px-4 py-2 rounded bg-error text-on-error font-label text-label-md">Confirm Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" hidden role="status" class="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-md bg-inverse-surface text-inverse-on-surface font-label text-label-md shadow-lg">
+    Action completed.
+  </div>
+
+  <script>
+    function toggleSidebar() {
+      var sidebar = document.getElementById('admin-sidebar');
+      var labels = sidebar.querySelectorAll('.sidebar-label');
+      var isCollapsed = sidebar.classList.contains('w-20');
+      sidebar.classList.toggle('w-64', isCollapsed);
+      sidebar.classList.toggle('w-20', !isCollapsed);
+      labels.forEach(function (el) { el.hidden = !isCollapsed; });
+    }
+
+    function updateBulkCount() {
+      var count = document.querySelectorAll('.row-check:checked').length;
+      document.getElementById('bulk-count').textContent = count;
+      document.getElementById('bulk-bar').hidden = count === 0;
+    }
+
+    function toggleAllRows(master) {
+      document.querySelectorAll('.row-check').forEach(function (cb) { cb.checked = master.checked; });
+      updateBulkCount();
+    }
+
+    function filterStatus(status, btn) {
+      document.querySelectorAll('.status-pill').forEach(function (p) {
+        p.setAttribute('aria-selected', 'false');
+        p.classList.remove('bg-primary', 'text-on-primary');
+        p.classList.add('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.classList.add('bg-primary', 'text-on-primary');
+      btn.classList.remove('bg-surface-container-lowest', 'border', 'border-outline-variant', 'text-on-surface-variant');
+
+      document.querySelectorAll('.property-row').forEach(function (row) {
+        row.hidden = status !== 'All' && row.getAttribute('data-status') !== status;
+      });
+    }
+
+    function filterRows() {
+      var q = document.getElementById('property-search').value.toLowerCase();
+      document.querySelectorAll('.property-row').forEach(function (row) {
+        row.hidden = q && !row.textContent.toLowerCase().includes(q);
+      });
+    }
+
+    function showToast(msg) {
+      var t = document.getElementById('toast');
+      t.textContent = msg;
+      t.hidden = false;
+      setTimeout(function () { t.hidden = true; }, 2800);
+    }
+  </script>
+
+
+</body></html>
