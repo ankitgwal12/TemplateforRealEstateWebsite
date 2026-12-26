@@ -1,6 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { getInitials } from '../lib/utils';
+import {
+  useCrmChoreography,
+  useScrollProgressBarRef,
+  setSmoothScrollPaused,
+} from '../hooks/useAnimations';
 
 interface AdminLayoutProps {
   title: string;
@@ -23,9 +29,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     enquiries,
     leads,
     user,
+    authReady,
     isAdmin,
+    adminRole,
+    checkingAdmin,
     signOut,
     signInWithGoogle,
+    recheckAdminAccess,
     hasFirestoreSeeded,
     seedStarterData,
     adminLoading,
@@ -34,7 +44,22 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   const [searchText, setSearchText] = useState('');
   const [seeding, setSeeding] = useState(false);
 
-  const newEnquiriesCount = enquiries.filter((e) => e.status === 'New').length;
+  useEffect(() => {
+    if (!sidebarOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    setSmoothScrollPaused(true);
+    return () => {
+      document.body.style.overflow = prev;
+      setSmoothScrollPaused(false);
+    };
+  }, [sidebarOpen]);
+
+  const cleanRoute = route.split('?')[0];
+  const crmContentRef = useCrmChoreography<HTMLDivElement>(cleanRoute);
+  const progressBarRef = useScrollProgressBarRef<HTMLDivElement>();
+
+  const newEnquiriesCount = isAdmin ? enquiries.filter((e) => e.status === 'New').length : 0;
 
   const navGroups = [
     {
@@ -51,7 +76,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           label: 'Properties',
           icon: 'real_estate_agent',
           path: '/admin/properties',
-          count: properties.length,
+          count: isAdmin ? properties.length : undefined,
         },
         { label: 'Add Property', icon: 'add_home', path: '/admin/properties/new' },
       ],
@@ -63,9 +88,14 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           label: 'Enquiries & Visits',
           icon: 'inbox',
           path: '/admin/enquiries',
-          count: newEnquiriesCount || undefined,
+          count: isAdmin && newEnquiriesCount > 0 ? newEnquiriesCount : undefined,
         },
-        { label: 'Leads CRM', icon: 'view_kanban', path: '/admin/leads', count: leads.length },
+        {
+          label: 'Leads CRM',
+          icon: 'view_kanban',
+          path: '/admin/leads',
+          count: isAdmin ? leads.length : undefined,
+        },
         { label: 'Agents / Team', icon: 'badge', path: '/admin/agents' },
       ],
     },
@@ -101,41 +131,47 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     }
   };
 
-  const displayName = user?.displayName || 'Rohan Kulkarni';
-  const initials = getInitials(displayName);
+  const displayName = user ? user.displayName || user.email || 'Authorized User' : 'Not Signed In';
+  const initials = user ? getInitials(displayName) : '—';
 
   const sidebarContent = (
-    <div className="h-full flex flex-col bg-surface-container-low border-r border-outline-variant">
-      <div className="px-5 h-16 flex items-center justify-between border-b border-outline-variant">
+    <div className="h-full flex flex-col bg-[#171717] text-[#F7F5F0] border-r border-white/10">
+      <div className="px-5 h-16 flex items-center justify-between border-b border-white/10">
         <button
           type="button"
           onClick={() => navigate('/admin')}
-          className="flex items-center gap-2.5 text-left"
+          className="flex items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-[#B99A68] rounded"
         >
-          <span className="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0">
+          <span className="w-8 h-8 rounded-[4px] bg-[#B99A68] text-[#171717] flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-[18px]">apartment</span>
           </span>
           <div className="flex flex-col leading-tight">
-            <span className="font-headline text-sm font-bold text-on-surface truncate max-w-[140px]">
+            <span className="font-display text-[15px] font-medium text-white truncate max-w-[140px] tracking-[-0.01em]">
               {settings.companyName}
             </span>
-            <span className="text-[11px] text-on-surface-variant">Agency CRM</span>
+            <span className="text-[10px] font-console-mono uppercase tracking-[0.14em] text-[#B99A68]">
+              Agency CRM
+            </span>
           </div>
         </button>
         <button
           type="button"
           onClick={() => navigate('/')}
           title="Open Public Website"
-          className="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-primary"
+          className="w-8 h-8 rounded-[4px] hover:bg-white/10 flex items-center justify-center text-[#C7C2B9] hover:text-[#B99A68] transition-colors"
         >
           <span className="material-symbols-outlined text-[18px]">open_in_new</span>
         </button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-3 py-4 flex flex-col gap-5" aria-label="CRM navigation">
+      <nav
+        data-lenis-prevent
+        className="flex-1 overflow-y-auto px-3 py-5 flex flex-col gap-5"
+        aria-label="CRM navigation"
+      >
         {navGroups.map((group) => (
           <div key={group.label} className="flex flex-col gap-1">
-            <p className="px-3 text-[11px] font-semibold tracking-wider text-on-surface-variant/80 mb-1">
+            <p className="px-3 text-[10px] font-console-mono uppercase tracking-[0.14em] text-[#9C968C] mb-1">
               {group.label}
             </p>
             {group.items.map((item) => {
@@ -148,13 +184,21 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                     setSidebarOpen(false);
                     navigate(item.path);
                   }}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                  className={`relative w-full flex items-center justify-between gap-2 px-3 py-2 rounded-[4px] text-[13px] font-medium transition-colors duration-200 whitespace-nowrap ${
                     active
-                      ? 'bg-primary text-on-primary'
-                      : 'text-on-surface-variant hover:bg-surface-container hover:text-on-surface'
+                      ? 'text-[#171717]'
+                      : 'text-[#C7C2B9] hover:bg-white/5 hover:text-white'
                   }`}
                 >
-                  <span className="flex items-center gap-2.5 truncate">
+                  {active && (
+                    <motion.span
+                      layoutId="crm-sidebar-active"
+                      className="absolute inset-0 rounded-[4px] bg-[#B99A68]"
+                      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10 flex items-center gap-2.5 truncate">
                     <span className="material-symbols-outlined text-[18px] shrink-0">
                       {item.icon}
                     </span>
@@ -162,8 +206,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   </span>
                   {item.count !== undefined && (
                     <span
-                      className={`text-[11px] font-semibold tabular-nums ${
-                        active ? 'text-on-primary/90' : 'text-on-surface-variant'
+                      className={`relative z-10 text-[11px] font-console-mono font-semibold tabular-nums ${
+                        active ? 'text-[#171717]' : 'text-[#B99A68]'
                       }`}
                     >
                       {item.count}
@@ -176,15 +220,26 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         ))}
       </nav>
 
-      <div className="p-3 border-t border-outline-variant flex flex-col gap-2">
+      <div className="p-3 border-t border-white/10 flex flex-col gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setSidebarOpen(false);
+            navigate('/');
+          }}
+          className="w-full flex items-center justify-between px-3 py-2 rounded-[4px] border border-white/10 text-xs font-medium text-[#E8E3DA] hover:border-[#B99A68] hover:text-[#B99A68] transition-colors"
+        >
+          <span>View Storefront</span>
+          <span className="material-symbols-outlined text-[15px]">north_east</span>
+        </button>
         <div className="flex items-center gap-2.5 px-2 py-1.5">
-          <span className="w-9 h-9 rounded-full bg-primary text-on-primary text-xs font-semibold flex items-center justify-center shrink-0">
+          <span className="w-9 h-9 rounded-full bg-white/10 border border-[#B99A68]/40 text-[#B99A68] text-xs font-semibold flex items-center justify-center shrink-0">
             {initials}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-semibold text-on-surface truncate">{displayName}</p>
-            <p className="text-[11px] text-on-surface-variant truncate">
-              {isAdmin ? 'Principal Broker' : 'Viewer'}
+            <p className="text-xs font-semibold text-white truncate">{displayName}</p>
+            <p className="text-[11px] text-[#9C968C] truncate">
+              {isAdmin ? adminRole || 'Admin' : user ? 'Invite Required' : 'Sign in required'}
             </p>
           </div>
           {user && (
@@ -192,7 +247,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               type="button"
               onClick={() => void signOut()}
               title="Sign Out"
-              className="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-error"
+              className="w-8 h-8 rounded-[4px] hover:bg-white/10 flex items-center justify-center text-[#9C968C] hover:text-[#FCA5A5] transition-colors"
             >
               <span className="material-symbols-outlined text-[18px]">logout</span>
             </button>
@@ -203,35 +258,66 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
   );
 
   return (
-    <div className="min-h-screen bg-surface flex">
+    <div className="min-h-screen bg-[#F7F5F0] text-[#222222] flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block w-64 shrink-0 sticky top-0 h-screen">{sidebarContent}</aside>
 
       {/* Mobile Drawer */}
-      {sidebarOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
-          <div
-            className="fixed inset-0 bg-black/40"
-            onClick={() => setSidebarOpen(false)}
-            aria-hidden="true"
-          />
-          <aside className="relative w-64 max-w-[80vw] h-full z-10">{sidebarContent}</aside>
-        </div>
-      )}
+      <AnimatePresence>
+        {sidebarOpen && (
+          <div className="fixed inset-0 z-50 lg:hidden flex">
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="fixed inset-0 bg-black/55 backdrop-blur-[2px]"
+              onClick={() => setSidebarOpen(false)}
+              aria-hidden="true"
+            />
+            <motion.aside
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className="relative w-64 max-w-[82vw] h-full z-10 shadow-2xl"
+            >
+              {sidebarContent}
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-surface-container-lowest/95 backdrop-blur-sm border-b border-outline-variant px-6 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
+        <header className="sticky top-0 z-30 h-16 bg-[#F7F5F0]/95 backdrop-blur-md border-b border-[#E8E3DA] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <div
+            ref={progressBarRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 right-0 h-[2px] origin-left bg-[#B99A68] will-change-transform"
+            style={{ transform: 'scaleX(0)' }}
+          />
+          <div className="flex items-center gap-4 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open menu"
-              className="lg:hidden w-9 h-9 rounded-lg border border-outline-variant flex items-center justify-center"
+              className="lg:hidden w-9 h-9 rounded-[4px] border border-[#E8E3DA] bg-white flex items-center justify-center text-[#171717] hover:border-[#B99A68] transition-colors"
             >
               <span className="material-symbols-outlined text-[20px]">menu</span>
             </button>
+            <div className="hidden xl:flex items-center gap-2 text-xs text-[#77736D] whitespace-nowrap shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate('/')}
+                className="hover:text-[#171717] transition-colors"
+              >
+                {settings.companyName}
+              </button>
+              <span aria-hidden="true">/</span>
+              <span className="text-[#171717] font-medium truncate max-w-[180px]">{title}</span>
+            </div>
             <form onSubmit={handleGlobalSearch} className="hidden sm:flex items-center relative">
-              <span className="material-symbols-outlined text-[18px] text-on-surface-variant absolute left-3">
+              <span className="material-symbols-outlined text-[17px] text-[#77736D] absolute left-3">
                 search
               </span>
               <input
@@ -239,7 +325,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Search properties, leads, or IDs..."
-                className="w-64 md:w-80 pl-9 pr-3 py-2 rounded-lg bg-surface-container-low border border-outline-variant text-sm text-on-surface placeholder:text-on-surface-variant/70 focus:outline-none focus:border-primary"
+                className="w-56 md:w-72 pl-9 pr-3 py-1.5 rounded-[4px] bg-white border border-[#E8E3DA] text-[13px] text-[#222222] placeholder:text-[#77736D]/70 focus:outline-none focus:border-[#B99A68] transition-colors"
               />
             </form>
           </div>
@@ -250,7 +336,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 type="button"
                 onClick={handleSeed}
                 disabled={seeding}
-                className="px-3 py-2 rounded-lg border border-accent bg-warning-container/40 text-on-surface text-xs font-medium hover:bg-warning-container/70 transition-colors whitespace-nowrap disabled:opacity-60"
+                className="px-3 py-2 rounded-[4px] border border-[#B99A68] bg-[#F7F0E2] text-[#755928] text-xs font-medium hover:bg-[#EFE2C6] transition-colors whitespace-nowrap disabled:opacity-60"
               >
                 {seeding ? 'Syncing...' : 'Sync Starter Data'}
               </button>
@@ -259,11 +345,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               type="button"
               onClick={() => navigate('/admin/enquiries')}
               aria-label="View enquiries"
-              className="w-9 h-9 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container flex items-center justify-center text-on-surface-variant relative"
+              className="w-9 h-9 rounded-[4px] border border-[#E8E3DA] bg-white hover:border-[#B99A68] hover:bg-[#F2EFE8] flex items-center justify-center text-[#222222] relative transition-colors"
             >
               <span className="material-symbols-outlined text-[19px]">notifications</span>
               {newEnquiriesCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-error text-on-error text-[10px] font-semibold flex items-center justify-center tabular-nums">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-[4px] bg-[#A62626] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
                   {newEnquiriesCount}
                 </span>
               )}
@@ -271,7 +357,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             <button
               type="button"
               onClick={() => navigate('/admin/properties/new')}
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-medium hover:bg-primary-container transition-colors whitespace-nowrap shrink-0"
+              className="lux-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium tracking-[0.02em] whitespace-nowrap shrink-0"
             >
               <span className="material-symbols-outlined text-[16px]">add</span>
               Add Property
@@ -279,43 +365,99 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           </div>
         </header>
 
-        {!user || !isAdmin ? (
-          <div className="p-6 max-w-2xl mx-auto my-12 w-full">
-            <div className="bg-surface-container-lowest border border-outline-variant rounded-xl p-8 flex flex-col gap-4 items-start">
-              <span className="w-12 h-12 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+        {!authReady || checkingAdmin ? (
+          <div className="p-6 max-w-2xl mx-auto my-16 w-full">
+            <div className="relative overflow-hidden bg-white border border-[#E8E3DA] rounded-[6px] p-10 flex items-center gap-4">
+              <span
+                className="absolute top-0 inset-x-0 h-[2px] bg-[#B99A68]"
+                aria-hidden="true"
+              />
+              <span className="w-6 h-6 border-2 border-[#171717]/20 border-t-[#B99A68] rounded-full animate-spin shrink-0" />
+              <div>
+                <p className="font-display text-lg font-medium text-[#171717]">
+                  Verifying Agency Console Session
+                </p>
+                <p className="text-xs text-[#77736D] mt-0.5">
+                  Checking your Google authentication and CMS permissions...
+                </p>
+              </div>
+            </div>
+          </div>
+        ) : !user || !isAdmin ? (
+          <div className="p-6 max-w-2xl mx-auto my-14 w-full">
+            <div className="relative overflow-hidden bg-white border border-[#E8E3DA] rounded-[6px] p-8 sm:p-10 flex flex-col gap-5 items-start shadow-[0_18px_48px_-32px_rgba(23,23,23,0.18)]">
+              <span
+                className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#B99A68] via-[#DAC69E] to-transparent"
+                aria-hidden="true"
+              />
+              <span className="w-12 h-12 rounded-[4px] bg-[#171717] text-[#B99A68] flex items-center justify-center border border-[#DAC69E]/30">
                 <span className="material-symbols-outlined text-[24px]">lock</span>
               </span>
-              <h1 className="font-headline text-2xl font-semibold text-on-surface">
-                {user ? 'Admin Access Required' : 'Sign in to manage Agency CRM'}
-              </h1>
-              <p className="text-sm text-on-surface-variant leading-relaxed">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-[10px] font-console-mono uppercase tracking-[0.14em] text-[#755928]">
+                  Authorized Brokerage Access
+                </span>
+                <h1 className="font-display text-2xl sm:text-3xl font-medium text-[#171717] tracking-[-0.01em]">
+                  {user ? 'Activation Required' : 'Sign in to manage Agency CRM'}
+                </h1>
+              </div>
+              <p className="text-sm text-[#57534E] leading-relaxed max-w-lg">
                 {user
-                  ? `Signed in as ${user.email}. This account is not currently registered as an administrator in Firestore.`
-                  : 'Authenticate with Google using an authorized administrator account to access live listings, enquiries, CRM leads, and brand settings.'}
+                  ? `Signed in as ${user.email}. If your Principal Broker shared an invite access code with you, open the Console Sign-In screen to activate your account.`
+                  : 'Authenticate with Google using an invited broker account to access live listings, enquiries, CRM leads, and brand settings.'}
               </p>
-              <div className="flex items-center gap-3 pt-2">
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 {!user && (
-                  <button
-                    type="button"
-                    onClick={() => void signInWithGoogle()}
-                    className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-container transition-colors"
-                  >
-                    Sign in with Google
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => void signInWithGoogle()}
+                      className="lux-btn-primary px-5 py-2.5 rounded-[4px] text-xs font-medium tracking-[0.02em]"
+                    >
+                      Sign in with Google
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(`/admin/login?next=${encodeURIComponent(cleanRoute)}`)
+                      }
+                      className="lux-btn-ghost px-5 py-2.5 rounded-[4px] text-xs font-medium"
+                    >
+                      Open Console Login
+                    </button>
+                  </>
                 )}
                 {user && (
-                  <button
-                    type="button"
-                    onClick={() => void signOut()}
-                    className="px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-medium hover:bg-primary-container transition-colors"
-                  >
-                    Switch Account
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate(`/admin/login?next=${encodeURIComponent(cleanRoute)}`)
+                      }
+                      className="lux-btn-primary px-5 py-2.5 rounded-[4px] text-xs font-medium tracking-[0.02em]"
+                    >
+                      Enter Invite Code
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void recheckAdminAccess()}
+                      className="lux-btn-ghost px-5 py-2.5 rounded-[4px] text-xs font-medium"
+                    >
+                      Check Access Status
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void signOut()}
+                      className="lux-btn-ghost px-5 py-2.5 rounded-[4px] text-xs font-medium"
+                    >
+                      Switch Account
+                    </button>
+                  </>
                 )}
                 <button
                   type="button"
                   onClick={() => navigate('/')}
-                  className="px-5 py-2.5 rounded-lg border border-outline-variant text-sm font-medium text-on-surface hover:bg-surface-container transition-colors"
+                  className="lux-btn-ghost px-5 py-2.5 rounded-[4px] text-xs font-medium"
                 >
                   Back to Website
                 </button>
@@ -323,19 +465,38 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             </div>
           </div>
         ) : (
-          <div className="p-6 lg:p-8 max-w-[1400px] w-full mx-auto flex flex-col gap-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div
+            ref={crmContentRef}
+            className="p-6 lg:p-8 max-w-[1400px] w-full mx-auto flex flex-col gap-6"
+          >
+            <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5">
               <div>
-                <h1 className="font-headline text-2xl lg:text-[28px] font-semibold text-on-surface tracking-tight">
+                <h1
+                  data-crm-title
+                  className="font-display text-2xl lg:text-[32px] leading-tight font-medium text-[#171717] tracking-[-0.015em]"
+                >
                   {title}
                 </h1>
                 {subtitle && (
-                  <p className="text-sm text-on-surface-variant mt-1">{subtitle}</p>
+                  <p data-crm-subtitle className="text-sm text-[#77736D] mt-1">
+                    {subtitle}
+                  </p>
                 )}
               </div>
-              {actions && <div className="flex items-center gap-2.5 shrink-0">{actions}</div>}
+              {actions && (
+                <div data-crm-actions className="flex items-center gap-2.5 shrink-0">
+                  {actions}
+                </div>
+              )}
+              <div
+                data-crm-rule
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-[#B99A68] via-[#E8E3DA] to-transparent"
+              />
             </div>
-            {children}
+            <div data-crm-body className="flex flex-col gap-6">
+              {children}
+            </div>
           </div>
         )}
       </div>

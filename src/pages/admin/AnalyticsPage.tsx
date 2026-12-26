@@ -1,20 +1,31 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  Cell,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from 'recharts';
 import { AdminLayout } from '../../components/AdminLayout';
+import { StatusTag } from '../../components/StatusTag';
 import { useApp } from '../../context/AppContext';
 import { exportToCsv } from '../../lib/utils';
+import { useBarSweep } from '../../hooks/useAnimations';
+import {
+  CRM_CHART_COLORS,
+  LEAD_STAGE_TONE,
+  LUX_PALETTE,
+  LISTING_STATUS_TONE,
+} from '../../lib/crmTheme';
 
 export const AnalyticsPage: React.FC = () => {
   const { properties, agents, showToast } = useApp();
   const [period, setPeriod] = useState<'30d' | '90d' | 'ytd'>('30d');
+  const funnelBarsRef = useBarSweep<HTMLDivElement>(period);
 
   const localityRevenue = useMemo(() => {
     const mult = period === '30d' ? 1 : period === '90d' ? 2.6 : 4.2;
@@ -28,11 +39,36 @@ export const AnalyticsPage: React.FC = () => {
   }, [period]);
 
   const funnel = [
-    { stage: '1. Listing Page Views', value: '14,820', pct: 100 },
-    { stage: '2. Website & WhatsApp Enquiries', value: '428', pct: 68 },
-    { stage: '3. Qualified Leads', value: '214', pct: 48 },
-    { stage: '4. Completed Site Visits', value: '112', pct: 32 },
-    { stage: '5. Closed Deals', value: '40', pct: 18 },
+    {
+      stage: '1. Listing Page Views',
+      value: '14,820',
+      pct: 100,
+      color: LUX_PALETTE.obsidian,
+    },
+    {
+      stage: '2. Website & WhatsApp Enquiries',
+      value: '428',
+      pct: 68,
+      color: LEAD_STAGE_TONE.Contacted.accent,
+    },
+    {
+      stage: '3. Qualified Leads',
+      value: '214',
+      pct: 48,
+      color: LEAD_STAGE_TONE.Qualified.accent,
+    },
+    {
+      stage: '4. Completed Site Visits',
+      value: '112',
+      pct: 32,
+      color: LEAD_STAGE_TONE['Site Visit'].accent,
+    },
+    {
+      stage: '5. Closed Deals',
+      value: '40',
+      pct: 18,
+      color: LEAD_STAGE_TONE.Converted.accent,
+    },
   ];
 
   const topListings = useMemo(() => {
@@ -53,31 +89,41 @@ export const AnalyticsPage: React.FC = () => {
       title="Analytics & Reports"
       subtitle="Track transaction volume, buyer conversion funnel, micro-market demand, and advisor SLA."
       actions={
-        <div className="flex items-center gap-2">
-          <div className="inline-flex p-1 rounded-lg bg-surface-container border border-outline-variant text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex p-1 rounded-[4px] bg-[#EFECE6] border border-[#E8E3DA] text-xs">
             {(
               [
                 { id: '30d', label: 'Last 30 Days' },
                 { id: '90d', label: 'Last 90 Days' },
                 { id: 'ytd', label: 'Year to Date' },
               ] as const
-            ).map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => setPeriod(p.id)}
-                className={`px-3 py-1.5 rounded-md font-medium whitespace-nowrap ${
-                  period === p.id ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
-                }`}
-              >
-                {p.label}
-              </button>
-            ))}
+            ).map((p) => {
+              const active = period === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => setPeriod(p.id)}
+                  className={`relative px-3 py-1.5 rounded-[3px] font-medium whitespace-nowrap transition-colors ${
+                    active ? 'text-[#F7F5F0]' : 'text-[#57534E] hover:text-[#171717]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="analytics-period-pill"
+                      transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                      className="absolute inset-0 rounded-[3px] bg-[#171717]"
+                    />
+                  )}
+                  <span className="relative z-10">{p.label}</span>
+                </button>
+              );
+            })}
           </div>
           <button
             type="button"
             onClick={handleExport}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary text-on-primary text-xs font-semibold whitespace-nowrap"
+            className="lux-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] text-xs font-medium whitespace-nowrap"
           >
             <span className="material-symbols-outlined text-[16px]">download</span>
             Export CSV
@@ -91,50 +137,85 @@ export const AnalyticsPage: React.FC = () => {
             label: 'Gross Transaction Volume',
             value: period === '30d' ? '₹38.4 Cr' : period === '90d' ? '₹99.8 Cr' : '₹161.2 Cr',
             sub: '+18.4% vs prior period',
+            accent: LUX_PALETTE.obsidian,
+            subColor: '#1A593D',
           },
           {
             label: 'Estimated Brokerage',
             value: period === '30d' ? '₹76.8 L' : period === '90d' ? '₹1.99 Cr' : '₹3.22 Cr',
             sub: '2.0% avg blended yield',
+            accent: LUX_PALETTE.gold,
+            subColor: '#755928',
           },
-          { label: 'Lead-to-Deal Conversion', value: '9.4%', sub: '+1.2% vs prior period' },
-          { label: 'Avg. Days to Close', value: '38 Days', sub: '5 days faster than target' },
+          {
+            label: 'Lead-to-Deal Conversion',
+            value: '9.4%',
+            sub: '+1.2% vs prior period',
+            accent: '#216E4E',
+            subColor: '#1A593D',
+          },
+          {
+            label: 'Avg. Days to Close',
+            value: '38 Days',
+            sub: '5 days faster than target',
+            accent: '#2B6E9B',
+            subColor: '#1D547A',
+          },
         ].map((k) => (
           <div
             key={k.label}
-            className="p-5 rounded-xl bg-surface-container-lowest border border-outline-variant"
+            className="lux-card-interactive relative overflow-hidden p-5 rounded-[6px] bg-white border border-[#E8E3DA]"
           >
-            <p className="text-xs font-medium text-on-surface-variant">{k.label}</p>
-            <p className="font-headline text-2xl font-bold text-on-surface mt-1 tabular-nums">
+            <span
+              className="absolute top-0 inset-x-0 h-[2px]"
+              style={{ backgroundColor: k.accent }}
+              aria-hidden="true"
+            />
+            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#77736D]">
+              {k.label}
+            </p>
+            <p className="font-display text-[28px] leading-tight font-medium text-[#171717] mt-1.5 tabular-nums">
               {k.value}
             </p>
-            <p className="text-xs text-on-surface-variant mt-0.5">{k.sub}</p>
+            <p className="text-[11px] font-medium mt-1" style={{ color: k.subColor }}>
+              {k.sub}
+            </p>
           </div>
         ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 p-6 rounded-xl bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-6 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="font-headline text-lg font-semibold">Buyer Conversion Funnel</h2>
-              <p className="text-xs text-on-surface-variant">
+              <h2 className="font-display text-lg font-medium text-[#171717]">
+                Buyer Conversion Funnel
+              </h2>
+              <p className="text-xs text-[#77736D]">
                 Stage-by-stage progression from listing views to closed mandates
               </p>
             </div>
-            <span className="text-xs font-semibold text-primary tabular-nums">40 Closures</span>
+            <StatusTag tone={LEAD_STAGE_TONE.Converted} label="40 Closures" showDot />
           </div>
-          <div className="flex flex-col gap-3.5 pt-2">
+          <div ref={funnelBarsRef} className="flex flex-col gap-3.5 pt-2">
             {funnel.map((step) => (
-              <div key={step.stage} className="flex flex-col gap-1">
-                <div className="flex justify-between text-xs">
-                  <span className="font-medium text-on-surface">{step.stage}</span>
-                  <span className="font-semibold text-primary tabular-nums">{step.value}</span>
+              <div key={step.stage} className="flex flex-col gap-1.5">
+                <div className="flex justify-between items-center text-xs gap-2">
+                  <span className="inline-flex items-center gap-2 font-medium text-[#222222]">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{ backgroundColor: step.color }}
+                      aria-hidden="true"
+                    />
+                    {step.stage}
+                  </span>
+                  <span className="font-semibold text-[#171717] tabular-nums">{step.value}</span>
                 </div>
-                <div className="w-full h-3 rounded-md bg-surface-container overflow-hidden">
+                <div className="w-full h-2.5 rounded-[2px] bg-[#F2EFE8] overflow-hidden">
                   <div
-                    className="h-full rounded-md bg-primary transition-all duration-300"
-                    style={{ width: `${step.pct}%` }}
+                    data-cine-bar
+                    className="h-full rounded-[2px]"
+                    style={{ width: `${step.pct}%`, backgroundColor: step.color }}
                   />
                 </div>
               </div>
@@ -142,28 +223,64 @@ export const AnalyticsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-6 p-6 rounded-xl bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
+        <div className="lg:col-span-6 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
           <div>
-            <h2 className="font-headline text-lg font-semibold">Revenue by Locality (₹ Cr)</h2>
-            <p className="text-xs text-on-surface-variant">
+            <h2 className="font-display text-lg font-medium text-[#171717]">
+              Revenue by Locality (₹ Cr)
+            </h2>
+            <p className="text-xs text-[#77736D]">
               Closed transaction value across core micro-markets
             </p>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={localityRevenue} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E2DA" horizontal={false} />
-                <XAxis type="number" tick={{ fontSize: 12, fill: '#414844' }} axisLine={false} tickLine={false} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke={CRM_CHART_COLORS.gridStroke}
+                  horizontal={false}
+                />
+                <XAxis
+                  type="number"
+                  tick={{ fontSize: 12, fill: CRM_CHART_COLORS.axisTick }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <YAxis
                   dataKey="locality"
                   type="category"
-                  tick={{ fontSize: 12, fill: '#1D1B17' }}
+                  tick={{ fontSize: 12, fill: '#222222' }}
                   width={75}
                   axisLine={false}
                   tickLine={false}
                 />
-                <Tooltip />
-                <Bar dataKey="value" fill="#012D1D" radius={[0, 6, 6, 0]} />
+                <Tooltip
+                  cursor={{ fill: '#F7F5F0' }}
+                  contentStyle={{
+                    borderRadius: '4px',
+                    border: '1px solid #E8E3DA',
+                    backgroundColor: '#FFFFFF',
+                    boxShadow: '0 8px 24px -12px rgba(23,23,23,0.18)',
+                    fontSize: '12px',
+                    color: '#171717',
+                  }}
+                />
+                <Bar dataKey="value" name="Revenue (₹ Cr)" radius={[0, 3, 3, 0]}>
+                  {localityRevenue.map((entry, idx) => (
+                    <Cell
+                      key={entry.locality}
+                      fill={
+                        idx === 0
+                          ? CRM_CHART_COLORS.primarySeries
+                          : idx === 1
+                            ? CRM_CHART_COLORS.accentSeries
+                            : idx === 2
+                              ? CRM_CHART_COLORS.infoSeries
+                              : '#8A847A'
+                      }
+                    />
+                  ))}
+                </Bar>
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -171,59 +288,81 @@ export const AnalyticsPage: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 p-6 rounded-xl bg-surface-container-lowest border border-outline-variant">
-          <h2 className="font-headline text-lg font-semibold mb-4">Agent Performance</h2>
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-outline-variant text-on-surface-variant">
-              <tr>
-                <th className="py-2 font-semibold">Advisor</th>
-                <th className="py-2 font-semibold text-right">Deals</th>
-                <th className="py-2 font-semibold text-right">Volume</th>
-                <th className="py-2 font-semibold text-right">Avg. SLA</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant/50">
-              {agents.slice(0, 4).map((a) => (
-                <tr key={a.id}>
-                  <td className="py-2.5 font-medium text-on-surface">{a.name}</td>
-                  <td className="py-2.5 text-right tabular-nums">{a.dealsCount}</td>
-                  <td className="py-2.5 text-right font-semibold text-primary tabular-nums">
-                    {a.volumeLabel}
-                  </td>
-                  <td className="py-2.5 text-right tabular-nums">{a.avgSlaMinutes} min</td>
+        <div className="lg:col-span-5 p-6 rounded-[6px] bg-white border border-[#E8E3DA]">
+          <h2 className="font-display text-lg font-medium text-[#171717] mb-4">
+            Agent Performance
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#E8E3DA] text-[#77736D] uppercase tracking-[0.05em] text-[10px]">
+                <tr>
+                  <th className="py-2 font-semibold">Advisor</th>
+                  <th className="py-2 font-semibold text-right">Deals</th>
+                  <th className="py-2 font-semibold text-right">Volume</th>
+                  <th className="py-2 font-semibold text-right">Avg. SLA</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#EFECE6]">
+                {agents.slice(0, 4).map((a) => (
+                  <tr key={a.id} className="lux-row-interactive">
+                    <td className="py-2.5 font-medium text-[#171717]">{a.name}</td>
+                    <td className="py-2.5 text-right tabular-nums text-[#57534E]">
+                      {a.dealsCount}
+                    </td>
+                    <td className="py-2.5 text-right font-semibold text-[#755928] tabular-nums">
+                      {a.volumeLabel}
+                    </td>
+                    <td className="py-2.5 text-right tabular-nums text-[#57534E]">
+                      {a.avgSlaMinutes} min
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <div className="lg:col-span-7 p-6 rounded-xl bg-surface-container-lowest border border-outline-variant">
-          <h2 className="font-headline text-lg font-semibold mb-4">Top Performing Listings</h2>
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-outline-variant text-on-surface-variant">
-              <tr>
-                <th className="py-2 font-semibold">Property</th>
-                <th className="py-2 font-semibold text-right">Views</th>
-                <th className="py-2 font-semibold text-right">Enquiries</th>
-                <th className="py-2 font-semibold text-right">Visits</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-outline-variant/50">
-              {topListings.map((p) => (
-                <tr key={p.id}>
-                  <td className="py-2.5">
-                    <p className="font-medium text-on-surface">{p.title}</p>
-                    <p className="text-on-surface-variant tabular-nums">
-                      {p.code} · {p.locality}
-                    </p>
-                  </td>
-                  <td className="py-2.5 text-right tabular-nums">{p.views.toLocaleString('en-IN')}</td>
-                  <td className="py-2.5 text-right tabular-nums">{p.enquiriesCount}</td>
-                  <td className="py-2.5 text-right tabular-nums">{p.visitsCount}</td>
+        <div className="lg:col-span-7 p-6 rounded-[6px] bg-white border border-[#E8E3DA]">
+          <h2 className="font-display text-lg font-medium text-[#171717] mb-4">
+            Top Performing Listings
+          </h2>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[#E8E3DA] text-[#77736D] uppercase tracking-[0.05em] text-[10px]">
+                <tr>
+                  <th className="py-2 pr-3 font-semibold">Property</th>
+                  <th className="py-2 pr-3 font-semibold">Status</th>
+                  <th className="py-2 px-2 font-semibold text-right">Views</th>
+                  <th className="py-2 px-2 font-semibold text-right">Enquiries</th>
+                  <th className="py-2 pl-2 font-semibold text-right">Visits</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-[#EFECE6]">
+                {topListings.map((p) => (
+                  <tr key={p.id} className="lux-row-interactive">
+                    <td className="py-2.5 pr-3">
+                      <p className="font-medium text-[#171717]">{p.title}</p>
+                      <p className="text-[#77736D] tabular-nums">
+                        {p.code} · {p.locality}
+                      </p>
+                    </td>
+                    <td className="py-2.5 pr-3">
+                      <StatusTag tone={LISTING_STATUS_TONE[p.status]} compact />
+                    </td>
+                    <td className="py-2.5 px-2 text-right tabular-nums text-[#222222]">
+                      {p.views.toLocaleString('en-IN')}
+                    </td>
+                    <td className="py-2.5 px-2 text-right tabular-nums text-[#222222]">
+                      {p.enquiriesCount}
+                    </td>
+                    <td className="py-2.5 pl-2 text-right tabular-nums text-[#222222]">
+                      {p.visitsCount}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </AdminLayout>

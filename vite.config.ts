@@ -28,10 +28,30 @@ export default defineConfig(() => {
         },
       },
     ],
-    // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
+    // Pre-bundle all React & lazy-route dependencies at boot so runtime discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {
-      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
+      include: [
+        'react',
+        'react-dom',
+        'react-dom/client',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'lucide-react',
+        'motion/react',
+        'gsap',
+        'gsap/ScrollTrigger',
+        '@gsap/react',
+        'lenis',
+        'recharts',
+        'zod',
+        'three',
+        '@react-three/fiber',
+        '@react-three/drei',
+        'firebase/app',
+        'firebase/auth',
+        'firebase/firestore',
+      ],
     },
     resolve: {
       dedupe: ['react', 'react-dom'],

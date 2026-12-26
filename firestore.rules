@@ -12,6 +12,13 @@ service cloud.firestore {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidEmailDocId(id) {
+      return id is string
+        && id.size() >= 5
+        && id.size() <= 160
+        && id.matches('^[a-z0-9._%+\\-]+@[a-z0-9.\\-]+\\.[a-z]{2,}$');
+    }
+
     function incoming() {
       return request.resource.data;
     }
@@ -264,6 +271,26 @@ service cloud.firestore {
         && data.addedBy is string && data.addedBy.size() <= 128;
     }
 
+    function isValidAdminInvite(data) {
+      return data.keys().hasAll([
+          'email', 'name', 'role', 'accessRole', 'inviteCode', 'status',
+          'invitedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email', 'name', 'role', 'accessRole', 'inviteCode', 'agentId',
+          'status', 'invitedBy', 'acceptedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 100
+        && data.role in ['Principal Broker', 'Senior Advisor', 'Leasing Specialist']
+        && data.accessRole in ['Principal Broker', 'Admin']
+        && data.inviteCode is string && data.inviteCode.size() >= 6 && data.inviteCode.size() <= 24
+        && data.status in ['Pending', 'Accepted', 'Revoked']
+        && data.invitedBy is string && data.invitedBy.size() <= 128
+        && isValidOptionalString(data, 'agentId', 128)
+        && isValidOptionalString(data, 'acceptedBy', 128);
+    }
+
     // Properties: Published listings public, all CRUD admin-only
     match /properties/{propertyId} {
       allow get: if isValidId(propertyId) && (existing().status == 'Published' || isAdmin());
@@ -393,12 +420,64 @@ service cloud.firestore {
       allow get: if isValidId(uid) && isSignedIn() && (request.auth.uid == uid || isAdmin());
       allow list: if isAdmin();
       allow create: if isValidId(uid)
-        && isAdmin()
         && isValidAdminUser(incoming())
-        && incoming().addedBy == request.auth.uid
-        && incoming().createdAt == request.time;
+        && incoming().createdAt == request.time
+        && (
+          (isAdmin() && incoming().addedBy == request.auth.uid)
+          || (
+            isVerified()
+            && uid == request.auth.uid
+            && request.auth.token.email is string
+            && exists(/databases/$(database)/documents/adminInvites/$(request.auth.token.email.lower()))
+            && get(/databases/$(database)/documents/adminInvites/$(request.auth.token.email.lower())).data.status == 'Pending'
+            && incoming().email.lower() == request.auth.token.email.lower()
+            && incoming().role == get(/databases/$(database)/documents/adminInvites/$(request.auth.token.email.lower())).data.accessRole
+            && incoming().addedBy == get(/databases/$(database)/documents/adminInvites/$(request.auth.token.email.lower())).data.invitedBy
+          )
+        );
       allow update: if false;
       allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // One-time broker invitations keyed by lowercase verified email
+    match /adminInvites/{inviteEmail} {
+      allow get: if isValidEmailDocId(inviteEmail)
+        && (
+          isAdmin()
+          || (
+            isVerified()
+            && request.auth.token.email is string
+            && request.auth.token.email.lower() == inviteEmail
+          )
+        );
+      allow list: if isAdmin();
+      allow create: if isValidEmailDocId(inviteEmail)
+        && isAdmin()
+        && isValidAdminInvite(incoming())
+        && incoming().email == inviteEmail
+        && incoming().status == 'Pending'
+        && incoming().invitedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidEmailDocId(inviteEmail)
+        && isValidAdminInvite(incoming())
+        && incoming().email == existing().email
+        && incoming().invitedBy == existing().invitedBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || (
+            isVerified()
+            && request.auth.token.email is string
+            && request.auth.token.email.lower() == inviteEmail
+            && existing().status == 'Pending'
+            && incoming().status == 'Accepted'
+            && incoming().acceptedBy == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'acceptedBy', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidEmailDocId(inviteEmail) && isAdmin();
     }
   }
 }

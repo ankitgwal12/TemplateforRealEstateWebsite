@@ -1,264 +1,382 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Menu, X, ArrowUpRight, User as UserIcon } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import {
+  useScrollProgressBarRef,
+  useReveal,
+  useKineticRule,
+  setSmoothScrollPaused,
+} from '../hooks/useAnimations';
 import { formatWhatsAppUrl } from '../lib/utils';
 
 interface PublicLayoutProps {
   children: React.ReactNode;
+  transparentHero?: boolean;
 }
 
-export const PublicLayout: React.FC<PublicLayoutProps> = ({ children }) => {
-  const { navigate, route, settings } = useApp();
+export const PublicLayout: React.FC<PublicLayoutProps> = ({
+  children,
+  transparentHero = false,
+}) => {
+  const { navigate, route, settings, user, isAdmin, submitEnquiry, showToast } = useApp();
+  const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+  const [submittingNews, setSubmittingNews] = useState(false);
+  const progressBarRef = useScrollProgressBarRef<HTMLDivElement>();
+  const footerRevealRef = useReveal<HTMLDivElement>({ y: 20, duration: 0.8 });
+  const footerRuleRef = useKineticRule<HTMLDivElement>(0.08);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 48);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    setSmoothScrollPaused(true);
+    return () => {
+      document.body.style.overflow = prev;
+      setSmoothScrollPaused(false);
+    };
+  }, [mobileOpen]);
 
   const navLinks = [
     { label: 'Home', path: '/' },
-    { label: 'Buy', path: '/properties?purpose=buy' },
-    { label: 'Rent', path: '/properties?purpose=rent' },
-    { label: 'Commercial', path: '/properties?purpose=commercial' },
+    { label: 'Properties', path: '/properties' },
     { label: 'About', path: '/about' },
+    { label: 'Contact', path: '/contact' },
   ];
 
   const isActive = (path: string) => {
-    if (path === '/') return route === '/';
-    const base = path.split('?')[0];
-    return route.startsWith(base) && (path.includes('?') ? route === path : !route.includes('?'));
+    const clean = route.split('?')[0];
+    if (path === '/') return clean === '/' || clean === '';
+    return clean === path || clean.startsWith(`${path}/`);
   };
+
+  const useLightText = transparentHero && !scrolled && !mobileOpen;
 
   const whatsappLink = formatWhatsAppUrl(
     settings.whatsapp,
-    `Hi ${settings.companyName}, I would like to speak with a local property advisor.`
+    `Hi ${settings.companyName}, I would like to arrange a private property consultation.`
   );
 
+  const handleNewsletter = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = newsletterEmail.trim();
+    if (!trimmed || !trimmed.includes('@')) {
+      showToast('Please enter a valid email address.', 'error');
+      return;
+    }
+    setSubmittingNews(true);
+    try {
+      await submitEnquiry({
+        name: 'Newsletter Subscriber',
+        phone: '+91 00000 00000',
+        email: trimmed,
+        propertyTitle: 'Luxury Journal Subscription',
+        propertyCode: 'JOURNAL',
+        locality: 'MMR Portfolio',
+        purpose: 'Newsletter',
+        source: 'Website',
+        message: `Subscribed to ${settings.companyName} private market releases.`,
+      });
+      setNewsletterEmail('');
+    } finally {
+      setSubmittingNews(false);
+    }
+  };
+
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
-      <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-md border-b border-outline-variant/60">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-[#222222]">
+      {/* Subtle top reading progress line (zero React re-renders via GPU scaleX) */}
+      <div
+        ref={progressBarRef}
+        className="fixed top-0 left-0 right-0 h-[2px] z-[60] pointer-events-none origin-left bg-[#B99A68] will-change-transform"
+        style={{ transform: 'scaleX(0)' }}
+        aria-hidden="true"
+      />
+
+      {/* Top Navigation Bar — clean 3-zone contract */}
+      <header
+        className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+          useLightText
+            ? 'bg-gradient-to-b from-black/55 to-transparent border-b border-white/10 text-white'
+            : 'bg-[#F7F5F0]/95 backdrop-blur-md border-b border-[#E8E3DA] text-[#222222]'
+        }`}
+      >
+        <div className="max-w-[1380px] mx-auto px-6 lg:px-10 h-20 flex items-center justify-between gap-8">
+          {/* Zone 1: Single-line Serif Wordmark */}
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-primary rounded-lg"
+            className={`font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#B99A68] rounded ${
+              useLightText ? 'text-white' : 'text-[#171717]'
+            }`}
           >
-            <span className="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                apartment
-              </span>
-            </span>
-            <span className="font-headline text-lg font-bold tracking-tight text-primary">
-              {settings.companyName}
-            </span>
+            {settings.companyName}
           </button>
 
-          <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
-            {navLinks.map((link) => (
-              <button
-                key={link.label}
-                type="button"
-                onClick={() => navigate(link.path)}
-                className={`text-sm font-medium whitespace-nowrap shrink-0 transition-colors pb-0.5 border-b-2 ${
-                  isActive(link.path)
-                    ? 'text-primary border-primary'
-                    : 'text-on-surface-variant border-transparent hover:text-primary'
-                }`}
-              >
-                {link.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <a
-              href={whatsappLink}
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-medium hover:bg-primary-container transition-colors whitespace-nowrap shrink-0"
-            >
-              <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                chat
-              </span>
-              WhatsApp
-            </a>
+          {/* Zone 2: Concise single-line navigation links */}
+          <nav className="hidden lg:flex items-center gap-9" aria-label="Primary navigation">
+            {navLinks.map((link) => {
+              const active = isActive(link.path);
+              return (
+                <button
+                  key={link.label}
+                  type="button"
+                  onClick={() => navigate(link.path)}
+                  className={`relative text-[13px] font-medium tracking-[0.02em] whitespace-nowrap shrink-0 py-1 transition-colors ${
+                    useLightText
+                      ? active
+                        ? 'text-white'
+                        : 'text-white/80 hover:text-white'
+                      : active
+                      ? 'text-[#171717]'
+                      : 'text-[#77736D] hover:text-[#171717]'
+                  }`}
+                >
+                  {link.label}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-underline"
+                      className="absolute inset-x-0 -bottom-0.5 h-px bg-[#B99A68]"
+                      transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+                    />
+                  )}
+                </button>
+              );
+            })}
             <button
               type="button"
-              onClick={() => navigate('/admin/login')}
-              className="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-on-surface-variant hover:text-primary hover:bg-surface-container transition-colors whitespace-nowrap shrink-0"
-              title="Agency CRM Portal"
+              onClick={() => navigate(user ? (isAdmin ? '/admin' : '/account') : '/login')}
+              className={`inline-flex items-center gap-1.5 text-[13px] font-medium whitespace-nowrap shrink-0 py-1 transition-colors ${
+                useLightText
+                  ? 'text-white/85 hover:text-white'
+                  : 'text-[#77736D] hover:text-[#171717]'
+              }`}
             >
-              Admin
+              <UserIcon className="w-3.5 h-3.5" aria-hidden="true" />
+              {user ? (isAdmin ? 'CRM' : 'Account') : 'Sign In'}
             </button>
+          </nav>
+
+          {/* Zone 3: Single Primary Action + Mobile Drawer Toggle */}
+          <div className="flex items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate('/contact?mode=list')}
+              className={`hidden sm:inline-flex items-center gap-2 px-5 py-2.5 text-xs font-medium tracking-[0.03em] rounded-[4px] transition-all duration-200 whitespace-nowrap shrink-0 ${
+                useLightText
+                  ? 'bg-white text-[#171717] hover:bg-[#B99A68] hover:text-[#171717]'
+                  : 'bg-[#171717] text-white hover:bg-[#B99A68] hover:text-[#171717]'
+              }`}
+            >
+              List Your Property
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+
             <button
               type="button"
               onClick={() => setMobileOpen((v) => !v)}
-              aria-label="Toggle menu"
-              className="md:hidden w-10 h-10 rounded-lg border border-outline-variant flex items-center justify-center text-on-surface"
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              className={`lg:hidden w-10 h-10 rounded-[4px] border flex items-center justify-center transition-colors ${
+                useLightText
+                  ? 'border-white/30 text-white hover:bg-white/10'
+                  : 'border-[#E8E3DA] text-[#171717] hover:bg-[#EAE4D9]'
+              }`}
             >
-              <span className="material-symbols-outlined text-[20px]">
-                {mobileOpen ? 'close' : 'menu'}
-              </span>
+              {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
         </div>
 
-        {mobileOpen && (
-          <div className="md:hidden border-t border-outline-variant bg-surface px-6 py-4 flex flex-col gap-2">
-            {navLinks.map((link) => (
-              <button
-                key={link.label}
-                type="button"
-                onClick={() => {
-                  setMobileOpen(false);
-                  navigate(link.path);
-                }}
-                className="text-left py-2 text-sm font-medium text-on-surface hover:text-primary"
-              >
-                {link.label}
-              </button>
-            ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                navigate('/admin/login');
-              }}
-              className="text-left py-2 text-sm font-medium text-on-surface-variant hover:text-primary"
+        {/* Mobile Drawer */}
+        <AnimatePresence>
+          {mobileOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              className="lg:hidden overflow-hidden bg-[#F7F5F0] border-b border-[#E8E3DA] text-[#222222]"
             >
-              Admin CRM
-            </button>
-          </div>
-        )}
+              <div className="px-6 py-6 flex flex-col gap-1">
+                {navLinks.map((link) => (
+                  <button
+                    key={link.label}
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      navigate(link.path);
+                    }}
+                    className="text-left py-3 text-base font-display border-b border-[#E8E3DA]/70 text-[#222222] hover:text-[#B99A68] transition-colors"
+                  >
+                    {link.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileOpen(false);
+                    navigate(user ? (isAdmin ? '/admin' : '/account') : '/login');
+                  }}
+                  className="text-left py-3 text-base font-display border-b border-[#E8E3DA]/70 text-[#222222] hover:text-[#B99A68]"
+                >
+                  {user ? (isAdmin ? 'Agency CRM Dashboard' : 'My Account') : 'Sign In / Register'}
+                </button>
+                <div className="pt-4 flex flex-col sm:flex-row gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileOpen(false);
+                      navigate('/contact?mode=list');
+                    }}
+                    className="flex-1 py-3 px-4 rounded-[4px] bg-[#171717] text-white text-xs font-medium tracking-[0.04em]"
+                  >
+                    List Your Property
+                  </button>
+                  <a
+                    href={whatsappLink}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="py-3 px-4 rounded-[4px] border border-[#E8E3DA] text-center text-xs font-medium text-[#222222]"
+                  >
+                    WhatsApp Advisory
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </header>
 
       <main className="flex-1">{children}</main>
 
-      <footer className="bg-primary text-on-primary mt-auto">
-        <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-lg bg-primary-container text-on-primary flex items-center justify-center border border-on-primary/15">
-                <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-                  apartment
-                </span>
-              </span>
-              <span className="font-headline text-lg font-bold tracking-tight">
-                {settings.companyName}
-              </span>
-            </div>
-            <p className="text-sm text-on-primary-container leading-relaxed">
-              Independent real estate advisory serving Mumbai, Navi Mumbai, and Thane with verified
-              residential and commercial listings.
+      {/* Luxury Editorial Charcoal Footer */}
+      <footer className="bg-[#171717] text-[#F7F5F0] mt-auto">
+        <div
+          ref={footerRevealRef}
+          className="max-w-[1380px] mx-auto px-6 lg:px-10 py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12"
+        >
+          <div className="lg:col-span-4 flex flex-col gap-5">
+            <span className="font-display text-2xl font-medium tracking-[-0.02em] text-white">
+              {settings.companyName}
+            </span>
+            <p className="text-sm text-[#B8B3AA] leading-[1.7] max-w-sm">
+              Private real estate advisory representing residences of architectural merit, waterfront
+              penthouses, and Grade-A commercial mandates across Mumbai, Navi Mumbai, and Thane.
             </p>
-            <p className="text-xs text-on-primary-container tabular-nums">
+            <p className="text-xs font-console-mono text-[#B99A68] tabular-nums">
               MahaRERA Reg: {settings.mahareraId}
             </p>
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="font-headline text-sm font-semibold text-on-primary">
-              Property Categories
+          <div className="lg:col-span-2 flex flex-col gap-3">
+            <h3 className="text-xs font-medium tracking-[0.12em] uppercase text-[#B99A68] mb-1">
+              Explore
             </h3>
-            <div className="flex flex-col gap-2 text-sm text-on-primary-container">
+            {[
+              { label: 'Buy Residences', path: '/properties?purpose=buy' },
+              { label: 'Luxury Rentals', path: '/properties?purpose=rent' },
+              { label: 'Commercial', path: '/properties?purpose=commercial' },
+              { label: 'About Us', path: '/about' },
+              { label: 'Contact Advisory', path: '/contact' },
+            ].map((item) => (
               <button
+                key={item.label}
                 type="button"
-                onClick={() => navigate('/properties?purpose=buy')}
-                className="text-left hover:text-on-primary transition-colors"
+                onClick={() => navigate(item.path)}
+                className="text-left text-sm text-[#C7C2B9] hover:text-white transition-colors"
               >
-                Residential for Sale
+                {item.label}
               </button>
-              <button
-                type="button"
-                onClick={() => navigate('/properties?purpose=rent')}
-                className="text-left hover:text-on-primary transition-colors"
-              >
-                Flats for Rent
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/properties?purpose=pg')}
-                className="text-left hover:text-on-primary transition-colors"
-              >
-                PG &amp; Co-living
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/properties?purpose=commercial')}
-                className="text-left hover:text-on-primary transition-colors"
-              >
-                Commercial Spaces
-              </button>
-            </div>
+            ))}
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="font-headline text-sm font-semibold text-on-primary">
-              Popular Localities
+          <div className="lg:col-span-2 flex flex-col gap-3">
+            <h3 className="text-xs font-medium tracking-[0.12em] uppercase text-[#B99A68] mb-1">
+              Enclaves
             </h3>
-            <div className="flex flex-col gap-2 text-sm text-on-primary-container">
+            {['Vashi', 'Seawoods', 'Nerul', 'Kharghar', 'Powai'].map((loc) => (
               <button
+                key={loc}
                 type="button"
-                onClick={() => navigate('/properties?locality=Vashi')}
-                className="text-left hover:text-on-primary transition-colors"
+                onClick={() => navigate(`/properties?locality=${encodeURIComponent(loc)}`)}
+                className="text-left text-sm text-[#C7C2B9] hover:text-white transition-colors"
               >
-                Vashi &amp; Palm Beach Road
+                {loc}
               </button>
-              <button
-                type="button"
-                onClick={() => navigate('/properties?locality=Seawoods')}
-                className="text-left hover:text-on-primary transition-colors"
-              >
-                Nerul &amp; Seawoods
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/properties?locality=Kharghar')}
-                className="text-left hover:text-on-primary transition-colors"
-              >
-                Kharghar &amp; Belapur
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate('/properties?locality=Powai')}
-                className="text-left hover:text-on-primary transition-colors"
-              >
-                Powai &amp; Thane West
-              </button>
-            </div>
+            ))}
           </div>
 
-          <div className="flex flex-col gap-3">
-            <h3 className="font-headline text-sm font-semibold text-on-primary">
-              Office &amp; Contact
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            <h3 className="text-xs font-medium tracking-[0.12em] uppercase text-[#B99A68]">
+              Private Journal
             </h3>
-            <p className="text-sm text-on-primary-container leading-relaxed">
-              {settings.officeAddress}
+            <p className="text-sm text-[#B8B3AA] leading-relaxed">
+              Receive quiet notifications on off-market residences and architectural launches.
             </p>
-            <p className="text-sm text-on-primary tabular-nums">{settings.whatsapp}</p>
-            <p className="text-sm text-on-primary-container">{settings.email}</p>
+            <form onSubmit={handleNewsletter} className="flex gap-2">
+              <input
+                type="email"
+                required
+                value={newsletterEmail}
+                onChange={(e) => setNewsletterEmail(e.target.value)}
+                placeholder="Enter your email address"
+                className="flex-1 h-11 px-4 rounded-[4px] bg-white/5 border border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#B99A68]"
+              />
+              <button
+                type="submit"
+                disabled={submittingNews}
+                className="px-5 h-11 rounded-[4px] bg-[#B99A68] text-[#171717] text-xs font-semibold hover:bg-[#cbb081] transition-colors whitespace-nowrap disabled:opacity-60"
+              >
+                {submittingNews ? 'Saving...' : 'Subscribe'}
+              </button>
+            </form>
+            <div className="pt-2 text-xs text-[#A39E95] flex flex-col gap-1">
+              <span>{settings.officeAddress}</span>
+              <span className="tabular-nums text-[#E8E3DA]">{settings.whatsapp} · {settings.email}</span>
+            </div>
           </div>
         </div>
 
-        <div className="border-t border-on-primary/15">
-          <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-primary-container">
-            <span>© 2026 {settings.companyName}. All rights reserved.</span>
-            <div className="flex items-center gap-5">
+        <div ref={footerRuleRef} className="border-t border-white/10">
+          <div className="max-w-[1380px] mx-auto px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9C968C]">
+            <span>© 2026 {settings.companyName}. Sample demonstration data included.</span>
+            <div className="flex flex-wrap items-center gap-6">
               <button
                 type="button"
                 onClick={() => navigate('/about')}
-                className="hover:text-on-primary transition-colors"
+                className="hover:text-white transition-colors"
               >
                 Privacy Policy
               </button>
               <button
                 type="button"
                 onClick={() => navigate('/about')}
-                className="hover:text-on-primary transition-colors"
+                className="hover:text-white transition-colors"
               >
                 Terms &amp; Conditions
               </button>
               <button
                 type="button"
-                onClick={() => navigate('/admin/login')}
-                className="hover:text-on-primary transition-colors"
+                onClick={() => navigate('/account')}
+                className="hover:text-white transition-colors"
               >
-                Agency CRM
+                Client Portal
+              </button>
+              <button
+                type="button"
+                onClick={() => navigate('/admin/login')}
+                className="text-[#B99A68] hover:text-white transition-colors"
+              >
+                Broker Console
               </button>
             </div>
           </div>

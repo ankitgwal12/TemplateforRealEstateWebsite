@@ -1,8 +1,21 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
+import {
+  Heart,
+  MapPin,
+  ArrowUpRight,
+  BedDouble,
+  Bath,
+  Maximize2,
+  ChevronLeft,
+  ChevronRight,
+} from 'lucide-react';
 import { PropertyRecord } from '../types';
 import { SafeImage } from './SafeImage';
+import { TiltCard, TiltLayer } from './TiltCard';
 import { useApp } from '../context/AppContext';
 import { formatWhatsAppUrl } from '../lib/utils';
+import { resolvePropertyMedia } from '../lib/propertyMediaCatalog';
 
 interface PropertyCardProps {
   property: PropertyRecord;
@@ -12,7 +25,7 @@ interface PropertyCardProps {
 const PURPOSE_LABELS: Record<string, string> = {
   buy: 'For Sale',
   rent: 'For Rent',
-  pg: 'PG / Co-living',
+  pg: 'Co-living',
   commercial: 'Commercial',
 };
 
@@ -20,24 +33,74 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, layout = '
   const { navigate, favorites, toggleFavorite, settings } = useApp();
   const isFav = favorites.includes(property.id);
 
+  const resolvedMedia = resolvePropertyMedia(property);
+  const gallery = resolvedMedia.galleryUrls;
+  const [photoIdx, setPhotoIdx] = useState(0);
+
+  useEffect(() => {
+    setPhotoIdx(0);
+  }, [property.id]);
+
+  const safeIdx = photoIdx < gallery.length ? photoIdx : 0;
+  const currentSrc = gallery[safeIdx] || resolvedMedia.imageUrl;
+
+  const stepPhoto = (e: React.MouseEvent, delta: number) => {
+    e.stopPropagation();
+    if (gallery.length <= 1) return;
+    setPhotoIdx((i) => (i + delta + gallery.length) % gallery.length);
+  };
+
   const waUrl = formatWhatsAppUrl(
     settings.whatsapp,
     `Hi ${settings.companyName}, I am interested in ${property.title} (ID: ${property.code}) in ${property.locality} listed at ${property.priceDisplay}.`
   );
 
+  const renderPhotoControls = () => {
+    if (gallery.length <= 1) return null;
+    return (
+      <>
+        <button
+          type="button"
+          onClick={(e) => stepPhoto(e, -1)}
+          aria-label={`Previous photo of ${property.title}`}
+          className="absolute left-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/55 backdrop-blur-xs text-white flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-[#B99A68] hover:text-[#171717] cursor-pointer"
+        >
+          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          onClick={(e) => stepPhoto(e, 1)}
+          aria-label={`Next photo of ${property.title}`}
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 z-30 w-8 h-8 rounded-full bg-black/55 backdrop-blur-xs text-white flex items-center justify-center opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-[#B99A68] hover:text-[#171717] cursor-pointer"
+        >
+          <ChevronRight className="w-4 h-4" aria-hidden="true" />
+        </button>
+        <span className="absolute bottom-3.5 right-3.5 z-20 text-[11px] font-console-mono text-white/90 tracking-[0.04em] tabular-nums pointer-events-none">
+          {String(safeIdx + 1).padStart(2, '0')} / {String(gallery.length).padStart(2, '0')}
+        </span>
+      </>
+    );
+  };
+
   if (layout === 'list') {
     return (
-      <article className="bg-surface-container-lowest border border-outline-variant/80 rounded-xl overflow-hidden flex flex-col md:flex-row hover:border-primary/40 transition-colors">
+      <TiltCard
+        maxTilt={3}
+        scaleOnHover={1.008}
+        className="bg-white border border-[#E8E3DA] overflow-hidden flex flex-col md:flex-row hover:border-[#B99A68] transition-colors group"
+      >
         <div
           onClick={() => navigate(`/properties/${property.id}`)}
-          className="relative md:w-80 aspect-[4/3] md:aspect-auto shrink-0 cursor-pointer overflow-hidden"
+          className="relative md:w-[340px] aspect-[4/3] md:aspect-auto shrink-0 cursor-pointer overflow-hidden bg-[#ECE8DF]"
         >
           <SafeImage
-            src={property.imageUrl}
+            src={currentSrc}
             alt={property.title}
-            className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
             fallbackLabel={property.title}
           />
+          <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 via-black/15 to-transparent pointer-events-none" />
+          {renderPhotoControls()}
           <button
             type="button"
             onClick={(e) => {
@@ -45,84 +108,105 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, layout = '
               toggleFavorite(property.id);
             }}
             aria-label={isFav ? 'Remove from saved' : 'Save property'}
-            className="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 flex items-center justify-center text-on-surface hover:text-error transition-colors"
+            className="absolute top-4 right-4 z-30 w-10 h-10 rounded-full bg-white/95 flex items-center justify-center text-[#222222] hover:text-[#A62626] transition-colors shadow-sm cursor-pointer"
           >
-            <span
-              className={`material-symbols-outlined text-[19px] ${
-                isFav ? 'material-symbols-filled text-error' : ''
-              }`}
+            <motion.span
+              animate={{ scale: isFav ? [1, 1.3, 1] : 1 }}
+              transition={{ duration: 0.3 }}
             >
-              favorite
-            </span>
+              <Heart
+                className={`w-4 h-4 ${isFav ? 'fill-[#A62626] text-[#A62626]' : ''}`}
+                aria-hidden="true"
+              />
+            </motion.span>
           </button>
         </div>
 
-        <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+        <div className="p-6 lg:p-8 flex-1 flex flex-col justify-between gap-5">
           <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between gap-4 text-xs text-on-surface-variant">
-              <span>
-                {property.isVerified ? 'Verified' : 'Listing'} ·{' '}
-                {PURPOSE_LABELS[property.purpose] || property.purpose} · {property.code}
+            <TiltLayer depth={12} className="flex items-baseline justify-between gap-4">
+              <span className="text-[12px] text-[#77736D] tracking-[0.02em]">
+                {PURPOSE_LABELS[property.purpose] || property.purpose} · {property.category} ·{' '}
+                {property.code}
               </span>
-              <span className="font-headline text-xl font-bold text-primary tabular-nums">
+              <span className="font-display text-2xl font-medium text-[#171717] tabular-nums">
                 {property.priceDisplay}
               </span>
-            </div>
-            <h3
-              onClick={() => navigate(`/properties/${property.id}`)}
-              className="font-headline text-xl font-semibold text-on-surface cursor-pointer hover:text-primary transition-colors"
-            >
-              {property.title}
-            </h3>
-            <p className="text-sm text-on-surface-variant flex items-center gap-1">
-              <span className="material-symbols-outlined text-[16px]">location_on</span>
+            </TiltLayer>
+
+            <TiltLayer depth={16}>
+              <h3
+                onClick={() => navigate(`/properties/${property.id}`)}
+                className="font-display text-2xl font-medium text-[#222222] cursor-pointer hover:text-[#B99A68] transition-colors"
+              >
+                {property.title}
+              </h3>
+            </TiltLayer>
+
+            <p className="text-sm text-[#77736D] flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-[#B99A68] shrink-0" aria-hidden="true" />
               {property.sector}, {property.locality}
             </p>
-            <p className="text-xs text-on-surface-variant flex items-center gap-2 pt-1 tabular-nums">
-              <span>{property.configuration}</span>
-              <span aria-hidden="true">·</span>
-              <span>{property.carpetArea.toLocaleString('en-IN')} sq. ft.</span>
-              <span aria-hidden="true">·</span>
+
+            <div className="flex flex-wrap items-center gap-5 text-xs text-[#77736D] pt-2 tabular-nums">
+              <span className="inline-flex items-center gap-1.5">
+                <BedDouble className="w-3.5 h-3.5" aria-hidden="true" />
+                {property.configuration}
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Bath className="w-3.5 h-3.5" aria-hidden="true" />
+                {property.bathrooms} Baths
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+                {property.carpetArea.toLocaleString('en-IN')} sq. ft.
+              </span>
               <span>{property.furnishing}</span>
-            </p>
+            </div>
           </div>
 
-          <div className="flex items-center gap-3 pt-2 border-t border-outline-variant/50">
+          <TiltLayer depth={14} className="flex items-center gap-4 pt-4 border-t border-[#E8E3DA]">
             <button
               type="button"
               onClick={() => navigate(`/properties/${property.id}`)}
-              className="px-4 py-2 rounded-lg bg-primary text-on-primary text-xs font-medium hover:bg-primary-container transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#171717] text-white text-xs font-medium tracking-[0.03em] hover:bg-[#B99A68] hover:text-[#171717] transition-colors rounded-[4px] cursor-pointer"
             >
-              View Details
+              View Residence
+              <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
             <a
               href={waUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg border border-outline-variant text-on-surface text-xs font-medium hover:bg-surface-container transition-colors"
+              className="px-4 py-2.5 border border-[#E8E3DA] text-xs font-medium text-[#222222] hover:border-[#171717] transition-colors rounded-[4px]"
             >
-              <span className="material-symbols-outlined text-[16px]">chat</span>
-              WhatsApp
+              WhatsApp Enquiry
             </a>
-          </div>
+          </TiltLayer>
         </div>
-      </article>
+      </TiltCard>
     );
   }
 
   return (
-    <article className="bg-surface-container-lowest border border-outline-variant/80 rounded-xl overflow-hidden flex flex-col hover:border-primary/40 transition-all duration-200 group">
+    <TiltCard
+      maxTilt={6.5}
+      scaleOnHover={1.018}
+      className="h-full bg-white border border-[#E8E3DA] overflow-hidden flex flex-col hover:border-[#B99A68] transition-colors group"
+    >
       <div
         onClick={() => navigate(`/properties/${property.id}`)}
-        className="relative aspect-[4/3] overflow-hidden cursor-pointer bg-surface-container"
+        className="relative aspect-[4/3] overflow-hidden cursor-pointer bg-[#ECE8DF]"
       >
         <SafeImage
-          src={property.imageUrl}
+          src={currentSrc}
           alt={property.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
           fallbackLabel={property.title}
         />
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/50 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/65 via-black/20 to-transparent pointer-events-none" />
+        {renderPhotoControls()}
+
         <button
           type="button"
           onClick={(e) => {
@@ -130,72 +214,75 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, layout = '
             toggleFavorite(property.id);
           }}
           aria-label={isFav ? 'Remove from saved' : 'Save property'}
-          className="absolute top-3 right-3 w-9 h-9 rounded-full bg-surface-container-lowest/95 flex items-center justify-center text-on-surface hover:text-error transition-colors"
+          className="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full bg-white/95 flex items-center justify-center text-[#222222] hover:text-[#A62626] transition-colors shadow-sm cursor-pointer"
         >
-          <span
-            className={`material-symbols-outlined text-[19px] ${
-              isFav ? 'material-symbols-filled text-error' : ''
-            }`}
+          <motion.span
+            animate={{ scale: isFav ? [1, 1.32, 1] : 1 }}
+            transition={{ duration: 0.32 }}
           >
-            favorite
-          </span>
+            <Heart
+              className={`w-4 h-4 ${isFav ? 'fill-[#A62626] text-[#A62626]' : ''}`}
+              aria-hidden="true"
+            />
+          </motion.span>
         </button>
-        <span className="absolute bottom-3 left-3 text-xs font-medium text-white drop-shadow">
-          {property.isVerified ? 'Verified · ' : ''}
+
+        <span className="absolute bottom-3.5 left-4 z-20 text-[12px] font-medium text-white/95 tracking-[0.02em]">
+          {property.isFeatured ? 'Featured · ' : ''}
           {PURPOSE_LABELS[property.purpose] || property.purpose}
         </span>
       </div>
 
-      <div className="p-5 flex-1 flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-2">
-          <span className="font-headline text-xl font-bold text-primary tabular-nums">
+      <div className="p-6 flex-1 flex flex-col gap-3">
+        <TiltLayer depth={14} className="flex items-baseline justify-between gap-3">
+          <span className="font-display text-2xl font-medium text-[#171717] tabular-nums">
             {property.priceDisplay}
           </span>
-          <span className="text-[11px] font-medium text-on-surface-variant tabular-nums">
+          <span className="text-[11px] font-console-mono text-[#77736D] tabular-nums">
             {property.code}
           </span>
-        </div>
+        </TiltLayer>
 
-        <div>
+        <TiltLayer depth={18}>
           <h3
             onClick={() => navigate(`/properties/${property.id}`)}
-            className="font-headline text-base font-semibold text-on-surface cursor-pointer hover:text-primary transition-colors line-clamp-1"
+            className="font-display text-lg font-medium text-[#222222] cursor-pointer hover:text-[#B99A68] transition-colors line-clamp-1"
           >
             {property.title}
           </h3>
-          <p className="text-xs text-on-surface-variant flex items-center gap-1 mt-1 truncate">
-            <span className="material-symbols-outlined text-[14px] shrink-0">location_on</span>
+          <p className="text-xs text-[#77736D] flex items-center gap-1 mt-1 truncate">
+            <MapPin className="w-3.5 h-3.5 text-[#B99A68] shrink-0" aria-hidden="true" />
             {property.sector}, {property.locality}
           </p>
-        </div>
+        </TiltLayer>
 
-        <p className="text-xs text-on-surface-variant flex items-center gap-1.5 tabular-nums pt-1">
+        <p className="text-xs text-[#77736D] flex items-center gap-2 pt-1 tabular-nums">
           <span>{property.configuration}</span>
           <span aria-hidden="true">·</span>
-          <span>{property.carpetArea.toLocaleString('en-IN')} sq. ft.</span>
+          <span>{property.bathrooms} Baths</span>
           <span aria-hidden="true">·</span>
-          <span className="truncate">{property.furnishing}</span>
+          <span>{property.carpetArea.toLocaleString('en-IN')} sq. ft.</span>
         </p>
 
-        <div className="mt-auto pt-3 border-t border-outline-variant/50 flex items-center gap-2.5">
+        <TiltLayer depth={12} className="mt-auto pt-4 border-t border-[#E8E3DA] flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => navigate(`/properties/${property.id}`)}
-            className="flex-1 px-3 py-2 rounded-lg bg-primary text-on-primary text-xs font-medium hover:bg-primary-container transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#171717] hover:text-[#B99A68] transition-colors whitespace-nowrap cursor-pointer"
           >
             View Details
+            <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
           <a
             href={waUrl}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-1 px-3 py-2 rounded-lg border border-outline-variant text-on-surface text-xs font-medium hover:bg-surface-container transition-colors whitespace-nowrap"
+            className="text-xs font-medium text-[#77736D] hover:text-[#171717] transition-colors whitespace-nowrap"
           >
-            <span className="material-symbols-outlined text-[15px]">chat</span>
             WhatsApp
           </a>
-        </div>
+        </TiltLayer>
       </div>
-    </article>
+    </TiltCard>
   );
 };

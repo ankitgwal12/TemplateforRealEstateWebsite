@@ -19,6 +19,8 @@ export type EnquiryStatus = 'New' | 'Contacted' | 'Visit Scheduled' | 'Converted
 export type EnquirySource = 'Website' | 'WhatsApp' | 'Owner' | 'Phone' | 'Referral' | 'Instagram';
 export type VisitStatus = 'Confirmed' | 'Pending' | 'Completed' | 'Cancelled';
 export type AgentRole = 'Principal Broker' | 'Senior Advisor' | 'Leasing Specialist';
+export type AdminAccessRole = 'Principal Broker' | 'Admin';
+export type AdminInviteStatus = 'Pending' | 'Accepted' | 'Revoked';
 export type TestimonialStatus = 'Published' | 'Draft' | 'Hidden';
 
 export interface PropertyRecord {
@@ -140,6 +142,28 @@ export interface AgentRecord {
   avgSlaMinutes: number;
   routingActive: boolean;
   createdBy: string;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
+export interface AdminUserRecord {
+  uid: string;
+  email: string;
+  role: AdminAccessRole;
+  addedBy: string;
+  createdAt?: unknown;
+}
+
+export interface AdminInviteRecord {
+  email: string;
+  name: string;
+  role: AgentRole;
+  accessRole: AdminAccessRole;
+  inviteCode: string;
+  agentId?: string;
+  status: AdminInviteStatus;
+  invitedBy: string;
+  acceptedBy?: string;
   createdAt?: unknown;
   updatedAt?: unknown;
 }

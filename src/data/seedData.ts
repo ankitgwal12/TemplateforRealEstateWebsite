@@ -8,41 +8,31 @@ import {
   TestimonialRecord,
 } from '../types';
 
+import { LUXURY_IMAGES } from '../assets/luxuryImages';
+
 export const STITCH_IMAGES = {
-  heroApartment:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDo_Oyh0k14Vyivs5GfA6Ip7UGVfOBmOFxOCASXFynC5Yqes4-oLxhOCBsBjc9Rs9z4vcNloOSEJh28Hy_J9XlHgUUsS1fvV8CCz_22hwBvOOwvvZ8UBle6wnOSGOt0XlmFM8xGd5zrV_axE5c7Eg07x0KkneAotHljVRSZg2ardceb4YOGTQfclfInuywLze_e4ZZPjgKpa7Tc0iV6Qhna3iSXACQBFzNzXPF_MZjYsxHEPieQONXy5EML-8D6f8sV',
-  propVashi3Bhk:
-    'https://lh3.googleusercontent.com/aida/ALJJyrB6z99y-jqUpBQFVKIE63aOfPlKkbPPaU77BrlfwrfXjBen1dunE2AWUY87LoToCfJw2mz4q370BC7B2Qo8F0Igc50e6-TEJ6wsoMu9I2AQ2qQHljlANK7yKSIfGLcKNULHNm-IbBBg5QcU-YlKliX-hMSfh5B5nn-_WOl28zcfXScrA3jfH3U92-ANeSEZJO5qNJSW4EW4ztK72MOPfwJZucq0DCXuHvMFLURpmM7OIeXIFHsTpjgu',
-  propNerul2Bhk:
-    'https://lh3.googleusercontent.com/aida/ALJJyrDzmtLgstT_lxtSuD4bSBNdAyQw5wR0UQ16bMnXM_ar-yLtr72kG58m9aL7j1utXpYr0pWI50GmdbJz_JSvvPJciiJSFmAR6hFfpHukHxhh-4AEx6YpUN_QAnhMS82wpIAxL9H5DIrdF_ZGK1EuFt9OJwMTUoBD4oxthszMUGKXX_PuQE53vMqmZEX3c6-5xFTW_sWCz5G4Rde_B4V7Kf1yr70rIYVzNz9CKP2rfsnilMBEU00dSHasew',
-  propPowaiPenthouse:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCtMSxAJ-8iB7YxrY3NfYfyBIDjjcX8acapxgE0v83IkvqXwtx4hEoOAe7SRg-BNk_c5jhYB03kCoCFLRPg7iEYlTD8JYV0NVbCqdf_5ZXFXe3BHNGZDzN7t6w_fpRhEoKpnHz4ay29mNLS0kR30gfE00KMh8IktobarSxGACYCNWVMp7dF_pjGkgmvStSIXtzp7NS1y9nO6cjv9VSDL4ZYvGUGT-ncxoqaGuY9sKubvCml0QBZyiQxVBuIEQnV',
-  catResidentialSale:
-    'https://lh3.googleusercontent.com/aida/ALJJyrB5FHvOT1Mw-QM_rahJ30ZzvNzqL-ffv0kZUsZwRS7v1w4_kHSZT84P8awiJ9HwrKn0RT44x5dXqsrZRQTIZ32U9Cbx81JDqXig86Nn6o28QQfW0eRlgDFdKnebUymhVzxh1U-tQXZUxWyg3XV1moGW-eDwTC51JO-f-XVgAV_dGvZI0S1G5Cfmvp4yKC7FSGnaA7sW2K0N8rBcqSDscv9Hl2JF3IV2W4vEuoxVSYPcwP3oh8PZ9q_FM1TuGRA',
-  catResidentialRent:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBp-MR1WowyM2LxgUK-XDVvUArvEkdf66Y1SxLqgnXiqQ2W-YyTXEB2AxEwiW-0uGsND9kx8DhEk3-023uvTUatV1bGam9tnyAWuBHYtitF4rtmgKVXJHz-w-dYua5xKd1qGmremqnc9D4kPutSmbRRK5B2KFUbT4FeQ8XKJh5Ufp0O8SxkvjapCtaIlBl_-7U7LRT8wTwtO5aJF5cF2-_Oy5e-Ie6DdPzYKWC9swmohD_glXLoY6gQqWl17Ms',
-  catPgColiving:
-    'https://lh3.googleusercontent.com/aida/ALJJyrANM7vx8vZrEMXL9AfQx0Ur9lpwvsNP1vDThgQeNLUVk2DipvuAu_XF7L9XllR-BIwAuJ81SZu4hfWY6zFzE8qRC_02EwRCiCbQbWvqQV-CUkO8Mk761HBIKY3NshHzv36dDpwvCCO_4d_O0ovWz0tZ2An44dCMJMlEUZXG5ulx3ChvFIq_tII_7p8ttytbY_ejHqgJ5Dbl3ewIq_uNoloQpw9pGqd4cbP1wpaSVF42vUydpdbHfytdPg',
-  catCommercial:
-    'https://lh3.googleusercontent.com/aida/ALJJyrA9CSVL3x9VJgF_Qw5gCl7pKR__neVyMY85OSntCwmZVonUUNCv5lhUn3Y17vrMDloUSmKpqrPVc9_7zTGMGB-kIBAO_2Gx1tJKYT3ZMYGhSW6mv49R6syFwgsZ1pbE4wZKZV4SUxdy4nO6ofWYw7gV_0lGrPE0ol4JZ4nhVmMgbaOUBJjEwLaFUAYAUKYdQvoZh5QOEJ005jxRoLNkEZDGFlDR0Ha1eJDifnXJWKFCZJJUEEieh1te',
-  locVashi:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBjrgprVmm6SNKsSwAHNOFEAroHvgyCoO6oSwaxC972k4LfPjyfTAJtWVR-Zz3zu4rWxrqjO7_aa6YExAxZwgg7pFa4U8hVBlKizslHmv6zQzLPOMD_9Ku182x_x_rzZG8IjjB_CH2qugPVIcpm-htMJYB56DJqrMZNWuZn-n6WfmRftx8UI2zra0GaOwXBHrdtI2WRhbhnjObPElXVHYJnh8SBFDVy4aZFdBjf8yEzyHY',
-  locSeawoods:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCgecNLRgwYOyFa-0_3MSi_8vJNtLg4eXtqtc2zHR5vPUNLysifqqVbhCdGpu4hEycvZL1KkRQhds6Y3nAOHqVrgrJkCSmeIx3cqcrONshWdr8Dn4kXeDmxJC1LRMGxMwZwNKH84d9OcFGCfGok9WhOXFdpj6hM6TrGQr8GOYQHP8ypvW4NHBQRopd1Zgrc60FKMVRx8MC5Vp3sfIxNhNtVoRQtdS9Xc1SWNCEbhd-CAG3Ic_Mh',
-  locPowai:
-    'https://lh3.googleusercontent.com/aida/ALJJyrCeWaY6FPbZ79TuNG7ZBGBh9Diyl78KkUrhNHL2fbkSEXVzDoebrFLljdOoNTopApvUk4jRxORqd0xTPaqhBRP5X_ho851UOIHsPu2BQFm2HhbBfdhHcF-Nfnjvf_DSvnlNfk_q8ITU7lzkO-ot_e7mV8N7sj7whCeTcdh_RtYtkZ9lDakoZHgYPfZXczXRs8QHPUKZnHU_qGoazYXbNrJty23nUNryKRXC3CEzxivKlSOs',
-  propKhargharOffice:
-    'https://lh3.googleusercontent.com/aida/ALJJyrBUfQ0EPf2Yz46GkVBBVlfTSyX-Xi73G7mDkENIS8zroaJEoo99T3Ivgw2kEGTocu0-BmbpurzpxZ8lh3McYLg6_BDJxFyAYFrI8ROYMAK_Q1RaEcNcsN5m3t68iJjlKdFtnQUHeKSjpGdQtR2da-kp5Gmj4QwYvJI4Ve-X6cK24BLLdSqWkMFMMPTATt3QBuTYzd9UZ6wzVVzJx3jIaejtlyF63PwVP6ssjDi7bH6lbNCV4ZuXLjXXPeshWIpv',
+  heroApartment: LUXURY_IMAGES.heroMansion,
+  propVashi3Bhk: LUXURY_IMAGES.aptLivingSeaView,
+  propNerul2Bhk: LUXURY_IMAGES.storyInterior,
+  propPowaiPenthouse: LUXURY_IMAGES.penthouseSkyLounge,
+  catResidentialSale: LUXURY_IMAGES.aptKitchenDining,
+  catResidentialRent: LUXURY_IMAGES.aptMasterBedroom,
+  catPgColiving: LUXURY_IMAGES.studioLivingSleep,
+  catCommercial: LUXURY_IMAGES.officeExecutiveSuite,
+  locVashi: LUXURY_IMAGES.aptLivingSeaView,
+  locSeawoods: LUXURY_IMAGES.villaExterior,
+  locPowai: LUXURY_IMAGES.penthousePanorama,
+  propKhargharOffice: LUXURY_IMAGES.officeExecutiveSuite,
 } as const;
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   companyName: 'Aurelia Estates',
   tagline: 'Navi Mumbai & Mumbai',
-  primaryColor: '#012D1D',
-  secondaryColor: '#526259',
-  accentColor: '#B8860B',
-  surfaceColor: '#FFF8F1',
-  textColor: '#1D1B17',
+  primaryColor: '#171717',
+  secondaryColor: '#77736D',
+  accentColor: '#B99A68',
+  surfaceColor: '#F7F5F0',
+  textColor: '#222222',
   phone: '+91 22 2789 4400',
   whatsapp: '+91 98200 11223',
   email: 'advisory@aureliaestates.in',
@@ -57,9 +47,9 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
     'Explore exceptional homes, investment opportunities and rental spaces with trusted local property experts across Navi Mumbai, Mumbai & Thane.',
   heroCtaText: 'Explore Properties',
   heroBackgroundUrl: STITCH_IMAGES.heroApartment,
-  metaTitle: 'Aurelia Estates | Verified Homes in Navi Mumbai & Mumbai',
+  metaTitle: 'Aurelia Estates | Luxury Real Estate & Private Advisory',
   metaDescription:
-    'Explore MahaRERA-verified 2 BHK, 3 BHK apartments, penthouses, and commercial offices across Vashi, Nerul, Seawoods, Kharghar & Powai.',
+    'Explore MahaRERA-verified residences, sky penthouses, villas, and Grade-A offices across Vashi, Nerul, Seawoods, Kharghar & Powai.',
   sectionsEnabled: {
     categories: true,
     featured: true,
@@ -75,6 +65,14 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
 };
 
 export const THEME_PRESETS = [
+  {
+    name: 'Luxury Editorial',
+    primary: '#171717',
+    secondary: '#77736D',
+    accent: '#B99A68',
+    surface: '#F7F5F0',
+    text: '#222222',
+  },
   {
     name: 'Emerald',
     primary: '#012D1D',
@@ -144,13 +142,12 @@ export const INITIAL_PROPERTIES: PropertyRecord[] = [
     status: 'Published',
     isFeatured: true,
     isVerified: true,
-    imageUrl: STITCH_IMAGES.propVashi3Bhk,
+    imageUrl: LUXURY_IMAGES.aptLivingSeaView,
     galleryUrls: [
-      STITCH_IMAGES.propVashi3Bhk,
-      STITCH_IMAGES.heroApartment,
-      STITCH_IMAGES.propPowaiPenthouse,
-      STITCH_IMAGES.locVashi,
-      STITCH_IMAGES.catResidentialSale,
+      LUXURY_IMAGES.aptLivingSeaView,
+      LUXURY_IMAGES.aptMasterBedroom,
+      LUXURY_IMAGES.aptKitchenDining,
+      LUXURY_IMAGES.storyInterior,
     ],
     description:
       "Positioned on the 12th floor of Bayview Residences in Vashi's premier Sector 14 residential enclave, this expansive 3 BHK corner apartment pairs uninterrupted creek-side ventilation with refined Italian marble flooring. Thoughtfully planned for families seeking quiet luxury minutes from Palm Beach Road, the home features a 22-foot living-dining deck, a modular kitchen with utility balcony, and two dedicated covered stilt parking bays.",
@@ -204,12 +201,12 @@ export const INITIAL_PROPERTIES: PropertyRecord[] = [
     status: 'Published',
     isFeatured: true,
     isVerified: true,
-    imageUrl: STITCH_IMAGES.propNerul2Bhk,
+    imageUrl: LUXURY_IMAGES.storyInterior,
     galleryUrls: [
-      STITCH_IMAGES.propNerul2Bhk,
-      STITCH_IMAGES.catResidentialRent,
-      STITCH_IMAGES.locSeawoods,
-      STITCH_IMAGES.catResidentialSale,
+      LUXURY_IMAGES.storyInterior,
+      LUXURY_IMAGES.aptMasterBedroom,
+      LUXURY_IMAGES.aptKitchenDining,
+      LUXURY_IMAGES.aptLivingSeaView,
     ],
     description:
       'Sun-drenched fully furnished 2 BHK overlooking landscaped central courtyards in Nerul East. Includes custom teakwood wardrobes, split ACs in every room, modular kitchen appliances, and fast walking access to Seawoods-Darave station and Palm Beach Road.',
@@ -261,12 +258,12 @@ export const INITIAL_PROPERTIES: PropertyRecord[] = [
     status: 'Published',
     isFeatured: true,
     isVerified: true,
-    imageUrl: STITCH_IMAGES.propPowaiPenthouse,
+    imageUrl: LUXURY_IMAGES.penthouseSkyLounge,
     galleryUrls: [
-      STITCH_IMAGES.propPowaiPenthouse,
-      STITCH_IMAGES.locPowai,
-      STITCH_IMAGES.heroApartment,
-      STITCH_IMAGES.propVashi3Bhk,
+      LUXURY_IMAGES.penthouseSkyLounge,
+      LUXURY_IMAGES.penthousePanorama,
+      LUXURY_IMAGES.penthouseSpaBath,
+      LUXURY_IMAGES.storyTerrace,
     ],
     description:
       'Elevated duplex penthouse commanding sweeping sunset panoramas across Powai Lake and the neoclassical skyline of Hiranandani Gardens. Double-height living pavilion, private landscaped sky deck, home automation, and concierge lobby.',
@@ -284,6 +281,65 @@ export const INITIAL_PROPERTIES: PropertyRecord[] = [
     enquiriesCount: 18,
     visitsCount: 7,
     updatedLabel: '3 days ago',
+    createdBy: 'seed',
+  },
+  {
+    id: 'prop-ae-khg-415',
+    code: 'AE-KHG-415',
+    title: 'Sai World Empire Royal 3 BHK',
+    slug: 'sai-world-empire-royal-3-bhk',
+    purpose: 'buy',
+    category: 'Residential Apartment',
+    listingType: 'New Project',
+    locality: 'Kharghar',
+    sector: 'Sector 36, Kharghar',
+    city: 'Navi Mumbai',
+    society: 'Paradise Sai World Empire',
+    address: 'Paradise Sai World Empire, Sector 36, Kharghar, Navi Mumbai, Maharashtra 410210',
+    configuration: '3 BHK',
+    bedrooms: 3,
+    bathrooms: 3,
+    carpetArea: 1485,
+    superBuiltUpArea: 2120,
+    priceDisplay: '₹2.65 Cr',
+    priceNumeric: 26500000,
+    maintenanceMonthly: '₹7,400 / mo',
+    pricePerSqFt: '₹17,845 / sq. ft.',
+    floorInfo: '24 of 49 Floors',
+    facing: 'East (Hills & Park View)',
+    furnishing: 'Semi-Furnished',
+    ownership: 'Freehold Title',
+    propertyAge: 'New (2025 OC)',
+    possession: 'Ready to Move',
+    parking: '2 Covered',
+    reraId: 'P52000014820',
+    ocStatus: 'OC Received · Clear Title',
+    status: 'Published',
+    isFeatured: true,
+    isVerified: true,
+    imageUrl: LUXURY_IMAGES.aptLivingSeaView,
+    galleryUrls: [
+      LUXURY_IMAGES.aptLivingSeaView,
+      LUXURY_IMAGES.aptMasterBedroom,
+      LUXURY_IMAGES.aptKitchenDining,
+      LUXURY_IMAGES.storyTerrace,
+    ],
+    description:
+      'High-floor 3 BHK residence in Paradise Sai World Empire, Sector 36, Kharghar — one of Navi Mumbai’s landmark residential townships overlooking Kharghar Hills. Designed with grand floor-to-ceiling glass, a wide sunset deck, modular kitchen, and access to Club Athena amenities just minutes from Central Park, Kharghar Metro, and the upcoming Navi Mumbai International Airport corridor.',
+    amenities: [
+      'Infinity Podium Pool',
+      'Equipped Clubhouse Gym',
+      '3-Tier 24×7 Security',
+      'EV Charging Bays',
+      'Landscaped Zen Garden',
+      'Concierge Lobby',
+      'High-Speed Elevators',
+      'Power Backup',
+    ],
+    views: 960,
+    enquiriesCount: 18,
+    visitsCount: 9,
+    updatedLabel: 'Just now',
     createdBy: 'seed',
   },
   {
@@ -320,8 +376,12 @@ export const INITIAL_PROPERTIES: PropertyRecord[] = [
     status: 'Published',
     isFeatured: false,
     isVerified: true,
-    imageUrl: STITCH_IMAGES.propKhargharOffice,
-    galleryUrls: [STITCH_IMAGES.propKhargharOffice, STITCH_IMAGES.catCommercial],
+    imageUrl: LUXURY_IMAGES.officeExecutiveSuite,
+    galleryUrls: [
+      LUXURY_IMAGES.officeExecutiveSuite,
+      LUXURY_IMAGES.officeBoardroom,
+      LUXURY_IMAGES.officeReceptionLounge,
+    ],
     description:
       'Glass-walled Grade-A commercial suite fitted with a 12-seater boardroom, two executive cabins, 24 ergonomic workstations, server room, and pantry. Steps from Kharghar Metro Station with high-speed fiber redundancy.',
     amenities: [
@@ -372,8 +432,12 @@ export const INITIAL_PROPERTIES: PropertyRecord[] = [
     status: 'Published',
     isFeatured: false,
     isVerified: true,
-    imageUrl: STITCH_IMAGES.catPgColiving,
-    galleryUrls: [STITCH_IMAGES.catPgColiving, STITCH_IMAGES.catResidentialRent],
+    imageUrl: LUXURY_IMAGES.studioLivingSleep,
+    galleryUrls: [
+      LUXURY_IMAGES.studioLivingSleep,
+      LUXURY_IMAGES.studioKitchenette,
+      LUXURY_IMAGES.studioSharedLounge,
+    ],
     description:
       'Boutique air-conditioned single-occupancy studio tailored for IT and consulting professionals working in Millennium Business Park. Includes high-speed Wi-Fi, twice-daily housekeeping, nutritious breakfast & dinner, and biometric entry.',
     amenities: [
@@ -424,8 +488,13 @@ export const INITIAL_PROPERTIES: PropertyRecord[] = [
     status: 'Published',
     isFeatured: false,
     isVerified: true,
-    imageUrl: STITCH_IMAGES.locSeawoods,
-    galleryUrls: [STITCH_IMAGES.locSeawoods, STITCH_IMAGES.propNerul2Bhk, STITCH_IMAGES.catResidentialSale],
+    imageUrl: LUXURY_IMAGES.aptKitchenDining,
+    galleryUrls: [
+      LUXURY_IMAGES.aptKitchenDining,
+      LUXURY_IMAGES.aptLivingSeaView,
+      LUXURY_IMAGES.aptMasterBedroom,
+      LUXURY_IMAGES.storyInterior,
+    ],
     description:
       'Refined 2 BHK residence minutes from Seawoods waterfront promenade and Grand Central Mall. Generous living deck, cross-ventilated bedrooms, modular kitchen, and seamless access to the harbour line and upcoming airport corridor.',
     amenities: [
@@ -476,8 +545,12 @@ export const INITIAL_PROPERTIES: PropertyRecord[] = [
     status: 'Draft',
     isFeatured: false,
     isVerified: true,
-    imageUrl: STITCH_IMAGES.catCommercial,
-    galleryUrls: [STITCH_IMAGES.catCommercial],
+    imageUrl: LUXURY_IMAGES.officeBoardroom,
+    galleryUrls: [
+      LUXURY_IMAGES.officeBoardroom,
+      LUXURY_IMAGES.officeExecutiveSuite,
+      LUXURY_IMAGES.officeReceptionLounge,
+    ],
     description:
       'Bare-shell boutique commercial office overlooking Kharghar Hills, ready for custom studio or legal-advisory fitout.',
     amenities: ['24×7 Security', 'CCTV Surveillance', 'High-Speed Elevators', 'Power Backup'],
@@ -521,8 +594,12 @@ export const INITIAL_PROPERTIES: PropertyRecord[] = [
     status: 'Sold',
     isFeatured: false,
     isVerified: true,
-    imageUrl: STITCH_IMAGES.catResidentialSale,
-    galleryUrls: [STITCH_IMAGES.catResidentialSale],
+    imageUrl: LUXURY_IMAGES.aptMasterBedroom,
+    galleryUrls: [
+      LUXURY_IMAGES.aptMasterBedroom,
+      LUXURY_IMAGES.aptKitchenDining,
+      LUXURY_IMAGES.aptLivingSeaView,
+    ],
     description: 'Successfully closed mandate for a relocating family from Pune.',
     amenities: ['24×7 Security', 'Equipped Clubhouse Gym', 'High-Speed Elevators', 'Power Backup'],
     views: 1120,

@@ -1,58 +1,182 @@
 import React, { useState } from 'react';
+import { z } from 'zod';
+import { ArrowUpRight, ShieldCheck, Building2, Compass, CheckCircle2, Phone } from 'lucide-react';
 import { PublicLayout } from '../../components/PublicLayout';
 import { SafeImage } from '../../components/SafeImage';
+import { TiltCard, TiltLayer } from '../../components/TiltCard';
+import { InteractiveFeatureCard } from '../../components/InteractiveFeatureCard';
+import { AnimatedCounter } from '../../components/AnimatedCounter';
 import { useApp } from '../../context/AppContext';
-import { STITCH_IMAGES } from '../../data/seedData';
+import { LUXURY_IMAGES } from '../../assets/luxuryImages';
+import {
+  useReveal,
+  useTextReveal,
+  useImageReveal,
+  useScrollZoom,
+  useStaggeredText,
+  useBgTransform,
+  useKineticRule,
+  useMaskReveal,
+  useBlurToFocus,
+  useParallax,
+} from '../../hooks/useAnimations';
+import { gsap, useGSAP } from '../../hooks/useScrollAnimation';
+import { formatWhatsAppUrl } from '../../lib/utils';
+
+const consultationSchema = z.object({
+  name: z.string().trim().min(2, 'Please enter your full name.'),
+  phone: z.string().trim().min(8, 'Please enter a valid contact number.'),
+  purpose: z.string().min(1),
+  locality: z.string().min(1),
+  message: z.string().trim().max(800).optional(),
+});
+
+const MY_ENQUIRIES_KEY = 'aurelia_my_enquiries_v1';
+
+function saveLocalEnquirySummary(entry: {
+  title: string;
+  locality: string;
+  purpose: string;
+  date: string;
+}) {
+  try {
+    const existing = JSON.parse(localStorage.getItem(MY_ENQUIRIES_KEY) || '[]') as {
+      title: string;
+      locality: string;
+      purpose: string;
+      date: string;
+    }[];
+    localStorage.setItem(MY_ENQUIRIES_KEY, JSON.stringify([entry, ...existing].slice(0, 20)));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 export const AboutPage: React.FC = () => {
-  const { settings, submitEnquiry } = useApp();
+  const { settings, agents, navigate, submitEnquiry, showToast } = useApp();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [purpose, setPurpose] = useState('Buy a Residential Property');
   const [locality, setLocality] = useState('Vashi');
   const [message, setMessage] = useState('');
+  const [fieldError, setFieldError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const advisors = [
-    {
-      initials: 'RK',
-      name: 'Rohan Kulkarni',
-      role: 'Principal Broker · Vashi & Powai',
-      rera: 'A51700001021',
+  const heroSectionRef = React.useRef<HTMLElement | null>(null);
+  const heroScrollCopyRef = React.useRef<HTMLDivElement | null>(null);
+  const heroTitleRef = useTextReveal<HTMLHeadingElement>(0.05);
+  const heroImageRef = useImageReveal<HTMLDivElement>(0.12);
+  const heroParallaxRef = useParallax<HTMLDivElement>(58);
+  const heroZoomRef = useScrollZoom<HTMLDivElement>(1.04, 1.14, { start: 'top top', end: 'bottom top' });
+  const heroCopyRef = useStaggeredText<HTMLDivElement>('.reveal-line', 0.08);
+  const pillarsRef = useReveal<HTMLDivElement>({ staggerSelector: '.pillar-item', y: 24 });
+  const teamRef = useReveal<HTMLDivElement>({ staggerSelector: '.advisor-card', y: 26 });
+  const darkBandBgRef = useBgTransform<HTMLElement>('#2A2622', '#171717', {
+    start: 'top 90%',
+    end: 'top 30%',
+  });
+  const pillarRuleRef = useKineticRule<HTMLDivElement>(0.06);
+  const teamHeadingRef = useBlurToFocus<HTMLDivElement>(0.04);
+  const consultMaskRef = useMaskReveal<HTMLDivElement>('right', 0.06);
+
+  useGSAP(
+    () => {
+      const section = heroSectionRef.current;
+      const copy = heroScrollCopyRef.current;
+      if (!section || !copy) return;
+
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          copy,
+          { y: 0, opacity: 1 },
+          {
+            y: -38,
+            opacity: 0.35,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top top',
+              end: 'bottom top',
+              scrub: 0.5,
+            },
+          }
+        );
+      });
+      return () => mm.revert();
     },
-    {
-      initials: 'MN',
-      name: 'Meera Nair',
-      role: 'Senior Advisor · Seawoods & Nerul',
-      rera: 'A51700002844',
-    },
-    {
-      initials: 'VJ',
-      name: 'Vikram Joshi',
-      role: 'Senior Advisor · Kharghar & Commercial',
-      rera: 'A51700003190',
-    },
-  ];
+    { scope: heroSectionRef }
+  );
+
+  const displayAdvisors =
+    agents.length > 0
+      ? agents.slice(0, 4).map((a) => ({
+          id: a.id,
+          initials: a.initials,
+          name: a.name,
+          role: `${a.role} · ${a.territories}`,
+          rera: a.reraId,
+          phone: a.phone,
+        }))
+      : [
+          {
+            id: 'adv-1',
+            initials: 'RK',
+            name: 'Rohan Kulkarni',
+            role: 'Principal Broker · Vashi, Palm Beach, Powai',
+            rera: 'A51700001021',
+            phone: settings.whatsapp,
+          },
+          {
+            id: 'adv-2',
+            initials: 'MN',
+            name: 'Meera Nair',
+            role: 'Senior Advisor · Seawoods & Nerul',
+            rera: 'A51700002844',
+            phone: settings.whatsapp,
+          },
+          {
+            id: 'adv-3',
+            initials: 'VJ',
+            name: 'Vikram Joshi',
+            role: 'Senior Advisor · Kharghar & Commercial',
+            rera: 'A51700003190',
+            phone: settings.whatsapp,
+          },
+        ];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !phone.trim()) return;
+    setFieldError(null);
+    const parsed = consultationSchema.safeParse({ name, phone, purpose, locality, message });
+    if (!parsed.success) {
+      setFieldError(parsed.error.issues[0]?.message || 'Please check your details.');
+      return;
+    }
     setSubmitting(true);
     try {
       await submitEnquiry({
-        name,
-        phone,
-        propertyTitle: `Consultation: ${purpose}`,
-        locality,
-        purpose,
+        name: parsed.data.name,
+        phone: parsed.data.phone,
+        propertyTitle: `Consultation: ${parsed.data.purpose}`,
+        locality: parsed.data.locality,
+        purpose: parsed.data.purpose,
         source: 'Website',
-        message,
+        message: parsed.data.message || '',
+      });
+      saveLocalEnquirySummary({
+        title: `Consultation: ${parsed.data.purpose}`,
+        locality: parsed.data.locality,
+        purpose: parsed.data.purpose,
+        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
       });
       setSubmitted(true);
       setName('');
       setPhone('');
       setMessage('');
+    } catch {
+      showToast('Could not submit request right now. Please try again.', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -60,253 +184,345 @@ export const AboutPage: React.FC = () => {
 
   return (
     <PublicLayout>
-      {/* Hero Split */}
-      <section className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
-        <div className="lg:col-span-6 flex flex-col justify-center gap-6">
-          <h1 className="font-headline text-4xl sm:text-5xl font-bold text-on-surface tracking-tight leading-tight">
-            Local Market Mastery. Institutional Trust.
-          </h1>
-          <p className="text-base text-on-surface-variant leading-relaxed">
-            Founded in Navi Mumbai, {settings.companyName} brings boutique advisory rigor to
-            residential and commercial real estate across Vashi, Nerul, Seawoods, Kharghar, Powai,
-            and Thane. Every listing is personally inspected and MahaRERA-verified before it reaches
-            your shortlist.
-          </p>
-          <div className="grid grid-cols-3 gap-4 pt-2">
+      {/* Editorial Hero Split */}
+      <section ref={heroSectionRef} className="pt-32 pb-20 lg:pt-40 lg:pb-24 px-6 lg:px-10 overflow-x-clip">
+        <div className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          <div ref={heroScrollCopyRef} className="lg:col-span-6 will-change-transform">
+            <div ref={heroCopyRef} className="space-y-7">
+              <p className="reveal-line text-[11px] font-medium uppercase tracking-[0.22em] text-[#B99A68]">
+                Our Heritage & Philosophy
+              </p>
+              <h1
+                ref={heroTitleRef}
+                className="font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-normal text-[#171717] tracking-[-0.025em] leading-[1.08]"
+              >
+                Local Market Mastery. Architectural Discretion.
+              </h1>
+              <p className="reveal-line text-base text-[#77736D] leading-relaxed max-w-xl">
+                Founded in Navi Mumbai, {settings.companyName} brings boutique private-office rigor to
+                luxury residential and Grade-A commercial real estate across Vashi, Nerul, Seawoods,
+                Kharghar, Powai, and Thane. Every residence is personally inspected, title-checked,
+                and MahaRERA-verified before entering our collection.
+              </p>
+              <div className="reveal-line grid grid-cols-3 gap-6 pt-4 border-t border-[#E8E3DA]">
+                {[
+                  { value: 12, prefix: '', suffix: '+', label: 'Years in MMR' },
+                  { value: 850, prefix: '₹', suffix: ' Cr', label: 'Sample Volume' },
+                  { value: 100, prefix: '', suffix: '%', label: 'RERA Verified' },
+                ].map((stat, idx) => (
+                  <div key={stat.label}>
+                    <p className="font-mono text-2xl sm:text-3xl font-medium text-[#171717] tabular-nums">
+                      <AnimatedCounter
+                        value={stat.value}
+                        prefix={stat.prefix}
+                        suffix={stat.suffix}
+                        delay={idx * 0.12}
+                        duration={1.3}
+                      />
+                    </p>
+                    <p className="text-xs text-[#77736D] mt-1 tracking-wide">{stat.label}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="reveal-line text-[11px] text-[#77736D]/80">
+                Note: Track-record figures above represent sample portfolio benchmarks for showcase purposes.
+              </p>
+              <div className="reveal-line flex flex-wrap items-center gap-4 pt-2">
+                <button
+                  type="button"
+                  onClick={() => navigate('/properties')}
+                  className="inline-flex items-center gap-2 bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors cursor-pointer"
+                >
+                  Explore Portfolio
+                  <ArrowUpRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/contact')}
+                  className="inline-flex items-center gap-2 border border-[#171717] text-[#171717] px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                >
+                  Arrange Consultation
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            ref={heroImageRef}
+            className="lg:col-span-6 aspect-[4/5] lg:aspect-[5/6] overflow-hidden bg-[#E8E3DA]"
+          >
+            <div ref={heroParallaxRef} className="w-full h-full will-change-transform">
+              <div ref={heroZoomRef} className="w-full h-full will-change-transform">
+                <SafeImage
+                  src={LUXURY_IMAGES.storyInterior}
+                  alt="Aurelia Estates curated architectural residence"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Three Pillars */}
+      <section ref={darkBandBgRef} className="py-24 px-6 lg:px-10 bg-[#171717] text-white overflow-x-clip">
+        <div className="max-w-[1380px] mx-auto">
+          <div className="relative flex flex-col md:flex-row md:items-end justify-between gap-6 pb-14">
+            <div ref={pillarRuleRef} className="absolute inset-x-0 bottom-0 h-px bg-white/15" aria-hidden="true" />
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#B99A68] mb-3">
+                The Advisory Standard
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-normal tracking-[-0.02em]">
+                Built for Discerning Buyers & Owners
+              </h2>
+            </div>
+            <p className="text-sm text-white/65 max-w-md leading-relaxed">
+              We replace noisy classifieds with curated shortlists, transparent title scrutiny, and
+              senior principal-led negotiation.
+            </p>
+          </div>
+
+          <div ref={pillarsRef} className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-14">
             {[
-              { value: '12+ Yrs', label: 'Navi Mumbai & Mumbai' },
-              { value: '₹850+ Cr', label: 'Advised Transactions' },
-              { value: '100%', label: 'MahaRERA Verified' },
-            ].map((stat) => (
-              <div key={stat.label} className="pt-4 border-t border-outline-variant">
-                <p className="font-headline text-2xl font-bold text-primary tabular-nums">
-                  {stat.value}
-                </p>
-                <p className="text-xs text-on-surface-variant mt-0.5">{stat.label}</p>
+              {
+                icon: ShieldCheck,
+                num: '01',
+                title: 'MahaRERA & Title Scrutiny',
+                desc: 'Every mandate undergoes society NOC checks, carpet-area reconciliation, and MahaRERA documentation review prior to private showing.',
+              },
+              {
+                icon: Compass,
+                num: '02',
+                title: 'Micro-Market Intelligence',
+                desc: 'Actionable pricing benchmarks by tower, floor band, and waterfront orientation across Navi Mumbai’s Palm Beach belt and Powai.',
+              },
+              {
+                icon: Building2,
+                num: '03',
+                title: 'Discreet Execution',
+                desc: 'From private off-market previews and valuation opinions to home-loan coordination and registered handover, handled by one senior advisor.',
+              },
+            ].map((item, idx) => {
+              const Icon = item.icon;
+              return (
+                <div key={item.num} className="pillar-item h-full">
+                  <InteractiveFeatureCard
+                    tone="dark"
+                    icon={<Icon className="w-6 h-6 stroke-[1.5]" aria-hidden="true" />}
+                    index={item.num}
+                    title={item.title}
+                    description={item.desc}
+                    float
+                    floatOffset={idx * 0.7}
+                    maxTilt={5.5}
+                    className="p-8"
+                  />
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Senior Advisory Team */}
+      <section className="py-24 px-6 lg:px-10">
+        <div className="max-w-[1380px] mx-auto">
+          <div ref={teamHeadingRef} className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.22em] text-[#B99A68] mb-3">
+                Leadership & Brokers
+              </p>
+              <h2 className="font-display text-3xl sm:text-4xl font-normal text-[#171717] tracking-[-0.02em]">
+                Meet the Advisory Desk
+              </h2>
+            </div>
+            <p className="text-sm text-[#77736D] max-w-sm">
+              Dedicated territory principals offering private tours seven days a week by appointment.
+            </p>
+          </div>
+
+          <div ref={teamRef} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {displayAdvisors.map((advisor) => (
+              <div key={advisor.id} className="advisor-card h-full">
+                <TiltCard
+                  tone="light"
+                  maxTilt={5.5}
+                  scaleOnHover={1.02}
+                  className="h-full border border-[#E8E3DA] bg-white p-7 flex flex-col justify-between gap-6"
+                >
+                  <div className="space-y-4">
+                    <TiltLayer depth={22}>
+                      <div className="w-14 h-14 bg-[#171717] text-[#B99A68] flex items-center justify-center font-display text-xl">
+                        {advisor.initials}
+                      </div>
+                    </TiltLayer>
+                    <TiltLayer depth={14}>
+                      <h3 className="font-display text-2xl text-[#171717] font-normal">
+                        {advisor.name}
+                      </h3>
+                      <p className="text-xs text-[#77736D] mt-1 leading-relaxed">{advisor.role}</p>
+                    </TiltLayer>
+                    <TiltLayer depth={10}>
+                      <p className="font-mono text-[11px] text-[#77736D] tracking-wide">
+                        MahaRERA · {advisor.rera}
+                      </p>
+                    </TiltLayer>
+                  </div>
+
+                  <TiltLayer depth={16} className="relative z-30">
+                    <a
+                      href={formatWhatsAppUrl(
+                        advisor.phone,
+                        `Hi ${advisor.name}, I would like to discuss properties with ${settings.companyName}.`
+                      )}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#171717] hover:text-[#B99A68] transition-colors font-medium pt-3 border-t border-[#E8E3DA] w-full"
+                    >
+                      <Phone className="w-3.5 h-3.5" />
+                      Connect via WhatsApp
+                    </a>
+                  </TiltLayer>
+                </TiltCard>
               </div>
             ))}
           </div>
         </div>
-        <div className="lg:col-span-6 rounded-2xl overflow-hidden bg-surface-container min-h-[340px]">
-          <SafeImage
-            src={STITCH_IMAGES.heroApartment}
-            alt="Aurelia Estates residential advisory portfolio"
-            className="w-full h-full object-cover"
-          />
-        </div>
       </section>
 
-      {/* Advisory Pillars */}
-      <section className="bg-surface-container-low border-y border-outline-variant/60 py-14">
-        <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[
-            {
-              icon: 'verified_user',
-              title: 'RERA & Title Due Diligence',
-              desc: 'We verify Occupation Certificates, society NOCs, and MahaRERA disclosures upfront so you never face title surprises.',
-            },
-            {
-              icon: 'location_city',
-              title: 'Hyperlocal Micro-Markets',
-              desc: 'Dedicated sector specialists track real transaction benchmarks across Palm Beach Road, Seawoods, Kharghar, and Powai.',
-            },
-            {
-              icon: 'handshake',
-              title: 'End-to-End Closure Desk',
-              desc: 'From home loan sanction and stamp duty registration to key handover, one senior advisor stays with you throughout.',
-            },
-          ].map((p) => (
-            <div
-              key={p.title}
-              className="p-6 rounded-xl bg-surface-container-lowest border border-outline-variant/80 flex flex-col gap-3"
-            >
-              <span className="w-10 h-10 rounded-lg bg-secondary-container text-primary flex items-center justify-center">
-                <span className="material-symbols-outlined text-[20px]">{p.icon}</span>
-              </span>
-              <h2 className="font-headline text-lg font-semibold text-on-surface">{p.title}</h2>
-              <p className="text-sm text-on-surface-variant leading-relaxed">{p.desc}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Senior Advisors */}
-      <section className="max-w-7xl mx-auto px-6 py-14">
-        <div className="mb-8">
-          <h2 className="font-headline text-2xl sm:text-3xl font-semibold text-on-surface tracking-tight">
-            Meet Our Senior Advisors
-          </h2>
-          <p className="text-sm text-on-surface-variant mt-1">
-            MahaRERA-registered consultants dedicated to your micro-market
-          </p>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {advisors.map((a) => (
-            <div
-              key={a.rera}
-              className="p-6 rounded-xl bg-surface-container-lowest border border-outline-variant/80 flex items-center gap-4"
-            >
-              <span className="w-14 h-14 rounded-full bg-primary text-on-primary font-headline text-base font-semibold flex items-center justify-center shrink-0">
-                {a.initials}
-              </span>
-              <div>
-                <h3 className="font-headline text-base font-semibold text-on-surface">{a.name}</h3>
-                <p className="text-xs text-on-surface-variant mt-0.5">{a.role}</p>
-                <p className="text-xs text-primary font-medium mt-1 tabular-nums">
-                  RERA: {a.rera}
-                </p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Office & Consultation Form */}
-      <section className="max-w-7xl mx-auto px-6 pb-16 grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-5 p-8 rounded-2xl bg-primary text-on-primary flex flex-col gap-6">
-          <div>
-            <h2 className="font-headline text-2xl font-semibold">Visit Our Flagship Office</h2>
-            <p className="text-sm text-on-primary-container mt-1">
-              Walk in for a private portfolio review or schedule a callback
+      {/* Private Consultation Form Band */}
+      <section className="py-20 px-6 lg:px-10 bg-white border-t border-[#E8E3DA]">
+        <div className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="lg:col-span-5 space-y-5">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-[#B99A68]">
+              Private Desk
             </p>
-          </div>
-          <div className="flex flex-col gap-4 text-sm">
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-[20px] text-on-primary-container mt-0.5">
-                location_on
-              </span>
-              <div>
-                <p className="font-medium">Office Address</p>
-                <p className="text-on-primary-container mt-0.5">{settings.officeAddress}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-[20px] text-on-primary-container mt-0.5">
-                call
-              </span>
-              <div>
-                <p className="font-medium">Phone &amp; WhatsApp</p>
-                <p className="text-on-primary-container mt-0.5 tabular-nums">
-                  {settings.phone} · {settings.whatsapp}
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-[20px] text-on-primary-container mt-0.5">
-                mail
-              </span>
-              <div>
-                <p className="font-medium">Email</p>
-                <p className="text-on-primary-container mt-0.5">{settings.email}</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="material-symbols-outlined text-[20px] text-on-primary-container mt-0.5">
-                schedule
-              </span>
-              <div>
-                <p className="font-medium">Advisory Hours</p>
-                <p className="text-on-primary-container mt-0.5">
-                  Monday – Sunday · 10:00 AM to 7:30 PM
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="lg:col-span-7 p-8 rounded-2xl bg-surface-container-lowest border border-outline-variant flex flex-col gap-4"
-        >
-          <div>
-            <h2 className="font-headline text-2xl font-semibold text-on-surface">
-              Request a Consultation
+            <h2 className="font-display text-3xl sm:text-4xl font-normal text-[#171717] leading-tight">
+              Begin a Confidential Conversation
             </h2>
-            <p className="text-xs text-on-surface-variant mt-1">
-              Our senior advisor will respond within 15 minutes during business hours
+            <p className="text-sm text-[#77736D] leading-relaxed">
+              Share your acquisition brief, leasing requirement, or resale mandate. A principal
+              advisor will respond within one business hour with curated options.
             </p>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <label className="flex flex-col gap-1 text-xs">
-              <span className="font-medium text-on-surface">Full Name</span>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="rounded-lg bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary"
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-xs">
-              <span className="font-medium text-on-surface">Phone / WhatsApp</span>
-              <input
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                className="rounded-lg bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary"
-              />
-            </label>
-            <label className="flex flex-col gap-1 text-xs">
-              <span className="font-medium text-on-surface">I am looking to</span>
-              <select
-                value={purpose}
-                onChange={(e) => setPurpose(e.target.value)}
-                className="rounded-lg bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary"
-              >
-                <option value="Buy a Residential Property">Buy a Residential Property</option>
-                <option value="Rent / Lease a Home">Rent / Lease a Home</option>
-                <option value="List My Property for Sale / Rent">
-                  List My Property for Sale / Rent
-                </option>
-                <option value="Lease Commercial Office Space">Lease Commercial Office Space</option>
-              </select>
-            </label>
-            <label className="flex flex-col gap-1 text-xs">
-              <span className="font-medium text-on-surface">Preferred Locality</span>
-              <select
-                value={locality}
-                onChange={(e) => setLocality(e.target.value)}
-                className="rounded-lg bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary"
-              >
-                <option value="Vashi">Vashi</option>
-                <option value="Nerul">Nerul</option>
-                <option value="Seawoods">Seawoods</option>
-                <option value="Kharghar">Kharghar</option>
-                <option value="Powai">Powai</option>
-                <option value="Thane">Thane</option>
-              </select>
-            </label>
-          </div>
-          <label className="flex flex-col gap-1 text-xs">
-            <span className="font-medium text-on-surface">Message / Requirements</span>
-            <textarea
-              rows={4}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Share configuration, budget range, and timeline..."
-              className="rounded-lg bg-surface-container-low border border-outline-variant px-3.5 py-2.5 text-sm focus:outline-none focus:border-primary resize-none"
-            />
-          </label>
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-            <span className="text-xs text-on-surface-variant">
-              100% confidential · No spam calls
-            </span>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="px-6 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold hover:bg-primary-container transition-colors disabled:opacity-60"
-            >
-              {submitting ? 'Sending...' : 'Send Message'}
-            </button>
-          </div>
-          {submitted && (
-            <div className="p-3 rounded-lg bg-secondary-container text-primary text-xs flex items-center gap-2">
-              <span className="material-symbols-outlined text-[16px]">check_circle</span>
-              Thank you! Your message has been routed to our Vashi advisory desk.
+            <div className="pt-4 space-y-2 text-sm text-[#222222]">
+              <p className="font-medium">{settings.officeAddress}</p>
+              <p className="text-[#77736D] font-mono text-xs">{settings.phone}</p>
+              <p className="text-[#77736D] text-xs">{settings.email}</p>
             </div>
-          )}
-        </form>
+          </div>
+
+          <div
+            ref={consultMaskRef}
+            className="lg:col-span-7 bg-[#F7F5F0] border border-[#E8E3DA] p-8 sm:p-10"
+          >
+            {submitted ? (
+              <div className="py-10 text-center space-y-4">
+                <CheckCircle2 className="w-10 h-10 text-[#B99A68] mx-auto" />
+                <h3 className="font-display text-2xl text-[#171717]">
+                  Consultation Request Received
+                </h3>
+                <p className="text-sm text-[#77736D] max-w-md mx-auto">
+                  Thank you. Our senior desk has logged your enquiry and will reach out shortly.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setSubmitted(false)}
+                  className="text-xs uppercase tracking-[0.16em] text-[#171717] underline underline-offset-4 hover:text-[#B99A68] cursor-pointer"
+                >
+                  Send Another Message
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
+                      Full Name
+                    </label>
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g. Aarav Deshmukh"
+                      className="w-full bg-white border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
+                      Phone / WhatsApp
+                    </label>
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98200 00000"
+                      className="w-full bg-white border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
+                      Advisory Need
+                    </label>
+                    <select
+                      value={purpose}
+                      onChange={(e) => setPurpose(e.target.value)}
+                      className="w-full bg-white border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68]"
+                    >
+                      <option>Buy a Residential Property</option>
+                      <option>Rent / Lease a Home</option>
+                      <option>List My Property for Sale</option>
+                      <option>Commercial Office Mandate</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
+                      Preferred Micro-Market
+                    </label>
+                    <select
+                      value={locality}
+                      onChange={(e) => setLocality(e.target.value)}
+                      className="w-full bg-white border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68]"
+                    >
+                      <option>Vashi</option>
+                      <option>Seawoods</option>
+                      <option>Nerul</option>
+                      <option>Powai</option>
+                      <option>Kharghar</option>
+                      <option>Thane</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
+                    Brief & Preferences (Optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={message}
+                    onChange={(e) => setMessage(e.target.value)}
+                    placeholder="Share configuration, budget range, or possession timeline..."
+                    className="w-full bg-white border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68] resize-none"
+                  />
+                </div>
+
+                {fieldError && <p className="text-xs text-red-700">{fieldError}</p>}
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="w-full sm:w-auto bg-[#171717] text-white px-8 py-3.5 text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {submitting ? 'Submitting...' : 'Request Private Callback'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
       </section>
     </PublicLayout>
   );

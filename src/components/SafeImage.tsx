@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 interface SafeImageProps {
   src: string;
@@ -6,6 +6,8 @@ interface SafeImageProps {
   className?: string;
   fallbackIcon?: string;
   fallbackLabel?: string;
+  loading?: 'lazy' | 'eager';
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
 
 export const SafeImage: React.FC<SafeImageProps> = ({
@@ -14,8 +16,15 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   className = 'w-full h-full object-cover',
   fallbackIcon = 'apartment',
   fallbackLabel,
+  loading = 'lazy',
+  fetchPriority = 'auto',
 }) => {
   const [failed, setFailed] = useState(false);
+
+  // Reset error state whenever src changes (e.g., gallery thumbnail swap or route reuse)
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed || !src) {
     return (
@@ -40,6 +49,9 @@ export const SafeImage: React.FC<SafeImageProps> = ({
     <img
       src={src}
       alt={alt}
+      loading={loading}
+      decoding="async"
+      fetchPriority={fetchPriority}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

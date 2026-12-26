@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Bar,
   BarChart,
@@ -9,12 +10,32 @@ import {
   YAxis,
 } from 'recharts';
 import { AdminLayout } from '../../components/AdminLayout';
+import { StatusTag } from '../../components/StatusTag';
 import { useApp } from '../../context/AppContext';
 import { formatWhatsAppUrl } from '../../lib/utils';
+import { useBarSweep } from '../../hooks/useAnimations';
+import {
+  ACTIVE_PIPELINE_STAGES,
+  computePipelineMetrics,
+} from '../../lib/pipelineCycle';
+import {
+  CRM_CHART_COLORS,
+  ENQUIRY_STATUS_TONE,
+  LEAD_STAGE_TONE,
+  LUX_PALETTE,
+  VISIT_STATUS_TONE,
+  getSourceTone,
+} from '../../lib/crmTheme';
 
 export const AdminDashboardPage: React.FC = () => {
-  const { navigate, properties, enquiries, siteVisits, settings } = useApp();
+  const { navigate, properties, enquiries, leads, siteVisits, settings } = useApp();
   const [range, setRange] = useState<'30d' | '90d' | 'ytd'>('30d');
+  const sourceBarsRef = useBarSweep<HTMLDivElement>(range);
+
+  const pipelineMetrics = useMemo(
+    () => computePipelineMetrics(enquiries, leads, siteVisits, properties),
+    [enquiries, leads, siteVisits, properties]
+  );
 
   const counts = useMemo(() => {
     const published = properties.filter((p) => p.status === 'Published').length;
@@ -53,22 +74,78 @@ export const AdminDashboardPage: React.FC = () => {
     const owner = enquiries.filter((e) => e.source === 'Owner').length;
     const other = Math.max(0, enquiries.length - wa - web - owner);
     return [
-      { label: 'WhatsApp Direct', count: wa, pct: Math.round((wa / total) * 100) },
-      { label: 'Website Search & Forms', count: web, pct: Math.round((web / total) * 100) },
-      { label: 'Owner Submissions', count: owner, pct: Math.round((owner / total) * 100) },
-      { label: 'Phone & Referral', count: other, pct: Math.round((other / total) * 100) },
+      { label: 'WhatsApp Direct', key: 'whatsapp', count: wa, pct: Math.round((wa / total) * 100) },
+      { label: 'Website Search & Forms', key: 'website', count: web, pct: Math.round((web / total) * 100) },
+      { label: 'Owner Submissions', key: 'owner', count: owner, pct: Math.round((owner / total) * 100) },
+      { label: 'Phone & Referral', key: 'referral', count: other, pct: Math.round((other / total) * 100) },
     ];
   }, [enquiries]);
 
   const kpis = [
-    { label: 'Total Properties', value: String(counts.total), delta: '+8.4% vs prev', icon: 'apartment' },
-    { label: 'Active Listings', value: String(counts.published), delta: '+5.2% vs prev', icon: 'verified' },
-    { label: 'Sold Properties', value: String(counts.sold), delta: '+16.7% vs prev', icon: 'sell' },
-    { label: 'Rented Properties', value: String(counts.rented), delta: '+12.0% vs prev', icon: 'key' },
-    { label: 'New Enquiries', value: String(counts.newEnq), delta: 'Action needed', icon: 'mark_email_unread' },
-    { label: 'Total Enquiries', value: String(enquiries.length), delta: 'All channels', icon: 'schedule' },
-    { label: 'Scheduled Visits', value: String(counts.upcomingVisits), delta: 'Active queue', icon: 'directions_walk' },
-    { label: 'Closed Volume', value: '₹18.4 Cr', delta: '9 mandates', icon: 'handshake' },
+    {
+      label: 'Total Properties',
+      value: String(counts.total),
+      delta: '+8.4% vs prev',
+      icon: 'apartment',
+      accent: LUX_PALETTE.obsidian,
+      deltaColor: '#1A593D',
+    },
+    {
+      label: 'Active Listings',
+      value: String(counts.published),
+      delta: '+5.2% vs prev',
+      icon: 'verified',
+      accent: '#216E4E',
+      deltaColor: '#1A593D',
+    },
+    {
+      label: 'Sold Properties',
+      value: String(counts.sold),
+      delta: '+16.7% vs prev',
+      icon: 'sell',
+      accent: LUX_PALETTE.gold,
+      deltaColor: '#755928',
+    },
+    {
+      label: 'Rented Properties',
+      value: String(counts.rented),
+      delta: '+12.0% vs prev',
+      icon: 'key',
+      accent: '#5C549F',
+      deltaColor: '#463F80',
+    },
+    {
+      label: 'New Enquiries',
+      value: String(counts.newEnq),
+      delta: counts.newEnq > 0 ? 'Action needed' : 'All triaged',
+      icon: 'mark_email_unread',
+      accent: counts.newEnq > 0 ? '#B06E08' : '#216E4E',
+      deltaColor: counts.newEnq > 0 ? '#875000' : '#1A593D',
+    },
+    {
+      label: 'Total Enquiries',
+      value: String(enquiries.length),
+      delta: 'All channels',
+      icon: 'schedule',
+      accent: '#2B6E9B',
+      deltaColor: '#77736D',
+    },
+    {
+      label: 'Scheduled Visits',
+      value: String(counts.upcomingVisits),
+      delta: 'Active queue',
+      icon: 'directions_walk',
+      accent: '#B06E08',
+      deltaColor: '#875000',
+    },
+    {
+      label: 'Closed Volume',
+      value: '₹18.4 Cr',
+      delta: '9 mandates',
+      icon: 'handshake',
+      accent: LUX_PALETTE.gold,
+      deltaColor: '#755928',
+    },
   ];
 
   return (
@@ -76,25 +153,35 @@ export const AdminDashboardPage: React.FC = () => {
       title="Dashboard Overview"
       subtitle={`Live inventory, enquiry pipeline, and site visit schedule for ${settings.companyName}.`}
       actions={
-        <div className="inline-flex p-1 rounded-lg bg-surface-container border border-outline-variant text-xs">
+        <div className="inline-flex p-1 rounded-[4px] bg-[#EFECE6] border border-[#E8E3DA] text-xs">
           {(
             [
               { id: '30d', label: 'Last 30 Days' },
               { id: '90d', label: 'Last 90 Days' },
               { id: 'ytd', label: 'Year to Date' },
             ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setRange(item.id)}
-              className={`px-3 py-1.5 rounded-md font-medium transition-colors whitespace-nowrap ${
-                range === item.id ? 'bg-primary text-on-primary' : 'text-on-surface-variant'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+          ).map((item) => {
+            const active = range === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setRange(item.id)}
+                className={`relative px-3 py-1.5 rounded-[3px] font-medium transition-colors whitespace-nowrap ${
+                  active ? 'text-[#F7F5F0]' : 'text-[#57534E] hover:text-[#171717]'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="dash-range-pill"
+                    transition={{ type: 'spring', stiffness: 420, damping: 34 }}
+                    className="absolute inset-0 rounded-[3px] bg-[#171717]"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
       }
     >
@@ -103,112 +190,245 @@ export const AdminDashboardPage: React.FC = () => {
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className="p-5 rounded-xl bg-surface-container-lowest border border-outline-variant flex flex-col gap-2"
+            className="lux-card-interactive relative overflow-hidden p-5 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-2"
           >
-            <div className="flex items-center justify-between text-on-surface-variant">
-              <span className="text-xs font-medium">{kpi.label}</span>
-              <span className="material-symbols-outlined text-[18px] text-primary">{kpi.icon}</span>
+            <span
+              className="absolute top-0 inset-x-0 h-[2px]"
+              style={{ backgroundColor: kpi.accent }}
+              aria-hidden="true"
+            />
+            <div className="flex items-center justify-between text-[#77736D]">
+              <span className="text-[11px] font-medium uppercase tracking-[0.06em]">
+                {kpi.label}
+              </span>
+              <span
+                className="w-7 h-7 rounded-[4px] flex items-center justify-center border border-[#E8E3DA] bg-[#F7F5F0]"
+                style={{ color: kpi.accent }}
+              >
+                <span className="material-symbols-outlined text-[16px]">{kpi.icon}</span>
+              </span>
             </div>
-            <p className="font-headline text-2xl font-bold text-on-surface tabular-nums">
+            <p className="font-display text-[28px] leading-tight font-medium text-[#171717] tabular-nums">
               {kpi.value}
             </p>
-            <p className="text-xs text-on-surface-variant tabular-nums">{kpi.delta}</p>
+            <p
+              className="text-[11px] font-medium tabular-nums"
+              style={{ color: kpi.deltaColor }}
+            >
+              {kpi.delta}
+            </p>
           </div>
         ))}
       </div>
 
+      {/* Live Pipeline Cycle Health */}
+      <div className="p-5 sm:p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-lg font-medium text-[#171717]">
+              Pipeline Cycle Health
+            </h2>
+            <p className="text-xs text-[#77736D] mt-0.5 tabular-nums">
+              {pipelineMetrics.openEnquiries} open enquiries · {pipelineMetrics.activeLeads} active
+              leads · {pipelineMetrics.underNegotiationProperties} listings under negotiation ·{' '}
+              <span className="text-[#1A593D] font-semibold">
+                {pipelineMetrics.winRatePct}% win rate
+              </span>
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate('/admin/leads')}
+            className="lux-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-medium whitespace-nowrap"
+          >
+            <span>Open Pipeline Board</span>
+            <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {ACTIVE_PIPELINE_STAGES.map((stage, idx) => {
+            const tone = LEAD_STAGE_TONE[stage];
+            return (
+              <button
+                key={stage}
+                type="button"
+                onClick={() => navigate('/admin/leads')}
+                className="lux-card-interactive relative overflow-hidden p-3.5 rounded-[4px] border text-left transition-colors"
+                style={{
+                  backgroundColor: tone.bg,
+                  borderColor: tone.border,
+                }}
+              >
+                <span
+                  className="absolute top-0 inset-x-0 h-[2px]"
+                  style={{ backgroundColor: tone.accent }}
+                  aria-hidden="true"
+                />
+                <div className="flex items-center justify-between text-[10px] font-mono">
+                  <span style={{ color: tone.text }}>0{idx + 1}</span>
+                  <span
+                    className="w-2 h-2 rounded-full"
+                    style={{ backgroundColor: tone.accent }}
+                    aria-hidden="true"
+                  />
+                </div>
+                <p
+                  className="text-xs font-semibold mt-1.5 truncate"
+                  style={{ color: tone.text }}
+                >
+                  {stage}
+                </p>
+                <p className="font-display text-2xl font-medium text-[#171717] tabular-nums leading-tight mt-0.5">
+                  {pipelineMetrics.countsByStage[stage]}
+                </p>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Charts Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 p-6 rounded-xl bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
-          <div className="flex items-center justify-between">
+        <div className="lg:col-span-8 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-headline text-lg font-semibold text-on-surface">
+              <h2 className="font-display text-lg font-medium text-[#171717]">
                 Monthly Enquiries &amp; Closures
               </h2>
-              <p className="text-xs text-on-surface-variant">
-                Inbound enquiries vs closed deals (Jul – Dec)
+              <p className="text-xs text-[#77736D]">
+                Inbound enquiries vs closed mandates (Jul – Dec)
               </p>
             </div>
-            <div className="flex items-center gap-4 text-xs text-on-surface-variant">
+            <div className="flex items-center gap-4 text-xs text-[#57534E]">
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-primary" /> Enquiries
+                <span
+                  className="w-2.5 h-2.5 rounded-[2px]"
+                  style={{ backgroundColor: CRM_CHART_COLORS.primarySeries }}
+                />
+                Enquiries
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-sm bg-accent" /> Closures
+                <span
+                  className="w-2.5 h-2.5 rounded-[2px]"
+                  style={{ backgroundColor: CRM_CHART_COLORS.accentSeries }}
+                />
+                Closures
               </span>
             </div>
           </div>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E2DA" vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: '#414844' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: '#414844' }} axisLine={false} tickLine={false} />
+              <BarChart data={chartData} barGap={6}>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke={CRM_CHART_COLORS.gridStroke}
+                  vertical={false}
+                />
+                <XAxis
+                  dataKey="month"
+                  tick={{ fontSize: 12, fill: CRM_CHART_COLORS.axisTick }}
+                  axisLine={false}
+                  tickLine={false}
+                />
+                <YAxis
+                  tick={{ fontSize: 12, fill: CRM_CHART_COLORS.axisTick }}
+                  axisLine={false}
+                  tickLine={false}
+                />
                 <Tooltip
+                  cursor={{ fill: '#F7F5F0' }}
                   contentStyle={{
-                    borderRadius: '10px',
-                    border: '1px solid #C1C8C2',
+                    borderRadius: '4px',
+                    border: '1px solid #E8E3DA',
+                    backgroundColor: '#FFFFFF',
+                    boxShadow: '0 8px 24px -12px rgba(23,23,23,0.18)',
                     fontSize: '12px',
+                    color: '#171717',
                   }}
                 />
-                <Bar dataKey="enquiries" fill="#012D1D" radius={[6, 6, 0, 0]} />
-                <Bar dataKey="closures" fill="#B8860B" radius={[6, 6, 0, 0]} />
+                <Bar
+                  dataKey="enquiries"
+                  name="Enquiries"
+                  fill={CRM_CHART_COLORS.primarySeries}
+                  radius={[3, 3, 0, 0]}
+                />
+                <Bar
+                  dataKey="closures"
+                  name="Closures"
+                  fill={CRM_CHART_COLORS.accentSeries}
+                  radius={[3, 3, 0, 0]}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        <div className="lg:col-span-4 p-6 rounded-xl bg-surface-container-lowest border border-outline-variant flex flex-col gap-5">
+        <div className="lg:col-span-4 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-5">
           <div>
-            <h2 className="font-headline text-lg font-semibold text-on-surface">Leads by Source</h2>
-            <p className="text-xs text-on-surface-variant">
+            <h2 className="font-display text-lg font-medium text-[#171717]">Leads by Source</h2>
+            <p className="text-xs text-[#77736D]">
               Channel distribution across {enquiries.length} active enquiries
             </p>
           </div>
-          <div className="flex flex-col gap-4">
-            {sourceStats.map((s) => (
-              <div key={s.label} className="flex flex-col gap-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-medium text-on-surface">{s.label}</span>
-                  <span className="text-on-surface-variant tabular-nums">
-                    {s.count} ({s.pct}%)
-                  </span>
+          <div ref={sourceBarsRef} className="flex flex-col gap-4">
+            {sourceStats.map((s) => {
+              const tone = getSourceTone(s.key);
+              return (
+                <div key={s.label} className="flex flex-col gap-1.5">
+                  <div className="flex items-center justify-between text-xs gap-2">
+                    <span className="inline-flex items-center gap-2 font-medium text-[#222222] truncate">
+                      <span
+                        className="w-2 h-2 rounded-full shrink-0"
+                        style={{ backgroundColor: tone.accent }}
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{s.label}</span>
+                    </span>
+                    <span className="text-[#77736D] tabular-nums shrink-0">
+                      {s.count} ({s.pct}%)
+                    </span>
+                  </div>
+                  <div className="w-full h-2 rounded-[2px] bg-[#F2EFE8] overflow-hidden">
+                    <div
+                      data-cine-bar
+                      className="h-full rounded-[2px]"
+                      style={{
+                        width: `${Math.max(s.pct, s.count > 0 ? 6 : 0)}%`,
+                        backgroundColor: tone.accent,
+                      }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full h-2 rounded-full bg-surface-container overflow-hidden">
-                  <div
-                    className="h-full rounded-full bg-primary transition-all duration-300"
-                    style={{ width: `${Math.max(s.pct, s.count > 0 ? 6 : 0)}%` }}
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
 
       {/* Tables Row */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 p-6 rounded-xl bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
+        <div className="lg:col-span-8 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-headline text-lg font-semibold text-on-surface">
+              <h2 className="font-display text-lg font-medium text-[#171717]">
                 Recent Enquiries
               </h2>
-              <p className="text-xs text-on-surface-variant">
+              <p className="text-xs text-[#77736D]">
                 Latest buyer and tenant leads requiring response
               </p>
             </div>
             <button
               type="button"
               onClick={() => navigate('/admin/leads')}
-              className="text-xs font-medium text-primary hover:underline"
+              className="text-xs font-medium text-[#755928] hover:text-[#171717] transition-colors whitespace-nowrap"
             >
-              View all leads
+              View all leads →
             </button>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-outline-variant text-on-surface-variant">
+              <thead className="border-b border-[#E8E3DA] text-[#77736D] uppercase tracking-[0.05em] text-[10px]">
                 <tr>
                   <th className="py-2.5 pr-4 font-semibold">Customer</th>
                   <th className="py-2.5 pr-4 font-semibold">Interested Property</th>
@@ -217,19 +437,23 @@ export const AdminDashboardPage: React.FC = () => {
                   <th className="py-2.5 text-right font-semibold">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-outline-variant/50">
+              <tbody className="divide-y divide-[#EFECE6]">
                 {enquiries.slice(0, 5).map((enq) => (
-                  <tr key={enq.id} className="hover:bg-surface-container-low/60">
+                  <tr key={enq.id} className="lux-row-interactive">
                     <td className="py-3 pr-4">
-                      <p className="font-semibold text-on-surface">{enq.name}</p>
-                      <p className="text-on-surface-variant tabular-nums">{enq.phone}</p>
+                      <p className="font-semibold text-[#171717]">{enq.name}</p>
+                      <p className="text-[#77736D] tabular-nums">{enq.phone}</p>
                     </td>
                     <td className="py-3 pr-4">
-                      <p className="font-medium text-on-surface">{enq.propertyTitle}</p>
-                      <p className="text-on-surface-variant">{enq.locality}</p>
+                      <p className="font-medium text-[#222222]">{enq.propertyTitle}</p>
+                      <p className="text-[#77736D]">{enq.locality}</p>
                     </td>
-                    <td className="py-3 pr-4 text-on-surface-variant">{enq.source}</td>
-                    <td className="py-3 pr-4 font-medium text-primary">{enq.status}</td>
+                    <td className="py-3 pr-4">
+                      <StatusTag tone={getSourceTone(enq.source)} compact />
+                    </td>
+                    <td className="py-3 pr-4">
+                      <StatusTag tone={ENQUIRY_STATUS_TONE[enq.status]} showDot compact />
+                    </td>
                     <td className="py-3 text-right">
                       <a
                         href={formatWhatsAppUrl(
@@ -238,9 +462,11 @@ export const AdminDashboardPage: React.FC = () => {
                         )}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-outline-variant hover:bg-surface-container text-on-surface"
+                        className="lux-btn-ghost inline-flex items-center gap-1 px-2.5 py-1.5 rounded-[4px] whitespace-nowrap"
                       >
-                        <span className="material-symbols-outlined text-[14px]">chat</span>
+                        <span className="material-symbols-outlined text-[14px] text-[#216E4E]">
+                          chat
+                        </span>
                         Reply
                       </a>
                     </td>
@@ -251,34 +477,36 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-4 p-6 rounded-xl bg-surface-container-lowest border border-outline-variant flex flex-col gap-4">
+        <div className="lg:col-span-4 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-headline text-lg font-semibold text-on-surface">
+              <h2 className="font-display text-lg font-medium text-[#171717]">
                 Upcoming Site Visits
               </h2>
-              <p className="text-xs text-on-surface-variant">Scheduled walkthroughs</p>
+              <p className="text-xs text-[#77736D]">Scheduled walkthroughs</p>
             </div>
             <button
               type="button"
               onClick={() => navigate('/admin/enquiries')}
-              className="text-xs font-medium text-primary hover:underline"
+              className="text-xs font-medium text-[#755928] hover:text-[#171717] transition-colors whitespace-nowrap"
             >
-              Queue
+              Queue →
             </button>
           </div>
-          <div className="flex flex-col divide-y divide-outline-variant/60">
+          <div className="flex flex-col divide-y divide-[#EFECE6]">
             {siteVisits.slice(0, 4).map((v) => (
-              <div key={v.id} className="py-3 flex flex-col gap-1">
+              <div key={v.id} className="lux-row-interactive py-3 px-2 -mx-2 rounded-[4px] flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-on-surface">{v.prospectName}</span>
-                  <span className="text-[11px] font-medium text-primary">{v.status}</span>
+                  <span className="text-xs font-semibold text-[#171717] truncate">
+                    {v.prospectName}
+                  </span>
+                  <StatusTag tone={VISIT_STATUS_TONE[v.status]} showDot compact />
                 </div>
-                <p className="text-xs text-on-surface-variant truncate">
+                <p className="text-xs text-[#57534E] truncate">
                   {v.propertyTitle} · {v.locality}
                 </p>
-                <p className="text-[11px] text-on-surface-variant tabular-nums">
-                  {v.dateLabel}, {v.timeSlot} · Agent: {v.agentName}
+                <p className="text-[11px] text-[#77736D] tabular-nums">
+                  {v.dateLabel}, {v.timeSlot} · Advisor: {v.agentName}
                 </p>
               </div>
             ))}
