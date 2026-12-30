@@ -385,17 +385,17 @@ export const HomePage: React.FC = () => {
       />
 
       {/* SECTION 3: ADVANCED PROPERTY SEARCH */}
-      <section id="search-panel" className="relative z-20 max-w-[1260px] mx-auto px-6 lg:px-10 -mt-10">
+      <section id="search-panel" className="relative z-20 max-w-[1260px] mx-auto px-4 sm:px-6 lg:px-10 -mt-10">
         <motion.form
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.65, delay: 0.25 }}
           onSubmit={handleSearch}
-          className="bg-white border border-[#E8E3DA] shadow-[0_24px_60px_-20px_rgba(23,23,23,0.12)] p-6 lg:p-8 flex flex-col gap-6"
+          className="bg-white border border-[#E8E3DA] shadow-[0_24px_60px_-20px_rgba(23,23,23,0.12)] p-4 sm:p-6 lg:p-8 flex flex-col gap-6"
         >
           {/* Tabs */}
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E8E3DA] pb-4">
-            <div className="flex items-center gap-6" role="tablist" aria-label="Search purpose">
+            <div className="flex items-center gap-4 sm:gap-6" role="tablist" aria-label="Search purpose">
               {(
                 [
                   { id: 'buy', label: 'Buy' },
@@ -878,7 +878,7 @@ export const HomePage: React.FC = () => {
           </p>
           <div
             data-cta-actions
-            className="flex flex-wrap items-center justify-center gap-4 pt-3"
+            className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-3 w-full sm:w-auto"
           >
             <motion.button
               type="button"
@@ -886,7 +886,7 @@ export const HomePage: React.FC = () => {
               whileTap={reducedMotion ? undefined : { scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 420, damping: 28 }}
               onClick={() => navigate('/contact')}
-              className="group relative overflow-hidden px-7 py-3.5 bg-[#B99A68] text-[#171717] text-xs font-semibold uppercase tracking-[0.06em] rounded-[4px] cursor-pointer"
+              className="group relative overflow-hidden w-full sm:w-auto px-7 py-3.5 bg-[#B99A68] text-[#171717] text-xs font-semibold uppercase tracking-[0.06em] rounded-[4px] cursor-pointer text-center"
             >
               <span
                 aria-hidden="true"
@@ -900,7 +900,7 @@ export const HomePage: React.FC = () => {
               whileTap={reducedMotion ? undefined : { scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 420, damping: 28 }}
               onClick={() => navigate('/contact?mode=visit')}
-              className="group relative overflow-hidden px-7 py-3.5 border border-white/40 text-white text-xs font-medium uppercase tracking-[0.06em] rounded-[4px] transition-colors hover:border-white cursor-pointer"
+              className="group relative overflow-hidden w-full sm:w-auto px-7 py-3.5 border border-white/40 text-white text-xs font-medium uppercase tracking-[0.06em] rounded-[4px] transition-colors hover:border-white cursor-pointer text-center"
             >
               <span
                 aria-hidden="true"
@@ -917,7 +917,7 @@ export const HomePage: React.FC = () => {
               whileHover={reducedMotion ? undefined : { y: -2, scale: 1.02 }}
               whileTap={reducedMotion ? undefined : { scale: 0.98 }}
               transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-              className="group relative overflow-hidden px-7 py-3.5 bg-white/10 backdrop-blur-sm border border-white/25 text-white text-xs font-medium uppercase tracking-[0.06em] rounded-[4px] transition-colors hover:border-white cursor-pointer"
+              className="group relative overflow-hidden w-full sm:w-auto px-7 py-3.5 bg-white/10 backdrop-blur-sm border border-white/25 text-white text-xs font-medium uppercase tracking-[0.06em] rounded-[4px] transition-colors hover:border-white cursor-pointer text-center"
             >
               <span
                 aria-hidden="true"

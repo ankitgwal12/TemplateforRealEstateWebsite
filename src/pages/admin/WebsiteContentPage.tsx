@@ -69,7 +69,7 @@ export const WebsiteContentPage: React.FC = () => {
       title="Website Content & Testimonials"
       subtitle="Manage homepage hero copy, section visibility, client stories, and search metadata."
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setShowAdd(true)}
@@ -124,7 +124,7 @@ export const WebsiteContentPage: React.FC = () => {
       <div ref={tabPanelRef}>
         {tab === 'hero' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 bg-white border border-[#E8E3DA] rounded-[6px] p-6 flex flex-col gap-4">
+            <div className="lg:col-span-7 bg-white border border-[#E8E3DA] rounded-[6px] p-4 sm:p-6 flex flex-col gap-4">
               <h2 className="font-display text-lg font-medium text-[#171717]">Hero Banner Copy</h2>
               <label className="flex flex-col gap-1 text-xs">
                 <span className="font-medium text-[#57534E]">Hero Headline</span>
@@ -177,7 +177,7 @@ export const WebsiteContentPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="lg:col-span-5 bg-white border border-[#E8E3DA] rounded-[6px] p-6 flex flex-col gap-4">
+            <div className="lg:col-span-5 bg-white border border-[#E8E3DA] rounded-[6px] p-4 sm:p-6 flex flex-col gap-4">
               <div>
                 <h2 className="font-display text-lg font-medium text-[#171717]">
                   Homepage Sections
@@ -275,7 +275,7 @@ export const WebsiteContentPage: React.FC = () => {
 
         {tab === 'seo' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7 bg-white border border-[#E8E3DA] rounded-[6px] p-6 flex flex-col gap-4">
+            <div className="lg:col-span-7 bg-white border border-[#E8E3DA] rounded-[6px] p-4 sm:p-6 flex flex-col gap-4">
               <h2 className="font-display text-lg font-medium text-[#171717]">
                 Homepage SEO &amp; OpenGraph
               </h2>
@@ -300,7 +300,7 @@ export const WebsiteContentPage: React.FC = () => {
                 />
               </label>
             </div>
-            <div className="lg:col-span-5 bg-white border border-[#E8E3DA] rounded-[6px] p-6 flex flex-col gap-3">
+            <div className="lg:col-span-5 bg-white border border-[#E8E3DA] rounded-[6px] p-4 sm:p-6 flex flex-col gap-3">
               <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#77736D]">
                 Google Search Preview
               </p>

@@ -646,7 +646,7 @@ export const AddPropertyPage: React.FC<AddPropertyPageProps> = ({ editId }) => {
         {/* Form Canvas */}
         <div
           ref={stepPanelRef}
-          className="xl:col-span-8 bg-white border border-[#E8E3DA] rounded-[6px] p-6 lg:p-8 flex flex-col gap-6"
+          className="xl:col-span-8 bg-white border border-[#E8E3DA] rounded-[6px] p-4 sm:p-6 lg:p-8 flex flex-col gap-6"
         >
           {/* Step Editorial Header */}
           <div className="flex items-start gap-4 pb-5 border-b border-[#EFECE6]">

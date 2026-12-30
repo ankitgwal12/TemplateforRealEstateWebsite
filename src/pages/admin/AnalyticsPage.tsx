@@ -135,7 +135,7 @@ export const AnalyticsPage: React.FC = () => {
       subtitle="Track transaction volume, buyer conversion funnel, micro-market demand, and advisor SLA."
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex p-1 rounded-[4px] bg-[#EFECE6] border border-[#E8E3DA] text-xs">
+          <div className="inline-flex flex-wrap max-w-full p-1 rounded-[4px] bg-[#EFECE6] border border-[#E8E3DA] text-xs">
             {(
               [
                 { id: '30d', label: 'Last 30 Days' },
@@ -149,7 +149,7 @@ export const AnalyticsPage: React.FC = () => {
                   key={p.id}
                   type="button"
                   onClick={() => setPeriod(p.id)}
-                  className={`relative px-3 py-1.5 rounded-[3px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+                  className={`relative px-2.5 sm:px-3 py-1.5 rounded-[3px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                     active ? 'text-[#F7F5F0]' : 'text-[#57534E] hover:text-[#171717]'
                   }`}
                 >
@@ -176,7 +176,7 @@ export const AnalyticsPage: React.FC = () => {
         </div>
       }
     >
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <CrmKpiCard
           label="Gross Transaction Volume"
           value={period === '30d' ? '₹38.4 Cr' : period === '90d' ? '₹99.8 Cr' : '₹161.2 Cr'}
@@ -213,7 +213,7 @@ export const AnalyticsPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Funnel */}
-        <div className="lg:col-span-6 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-5">
+        <div className="lg:col-span-6 p-4 sm:p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
               <span className="w-9 h-9 rounded-[4px] bg-[#171717] text-[#D4BE98] flex items-center justify-center shrink-0">
@@ -270,7 +270,7 @@ export const AnalyticsPage: React.FC = () => {
         </div>
 
         {/* Locality Revenue */}
-        <div className="lg:col-span-6 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
+        <div className="lg:col-span-6 p-4 sm:p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <span className="w-9 h-9 rounded-[4px] bg-[#171717] text-[#D4BE98] flex items-center justify-center shrink-0">
               <MapPin className="w-4 h-4" aria-hidden="true" />
@@ -339,7 +339,7 @@ export const AnalyticsPage: React.FC = () => {
             </ResponsiveContainer>
           </div>
 
-          <div className="pt-3 border-t border-[#EFECE6] grid grid-cols-5 gap-2 text-center">
+          <div className="pt-3 border-t border-[#EFECE6] grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
             {localityRevenue.map((loc) => (
               <div key={loc.locality} className="min-w-0">
                 <p className="text-[10px] text-[#77736D] truncate">{loc.locality}</p>
@@ -354,7 +354,7 @@ export const AnalyticsPage: React.FC = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Agent Performance */}
-        <div className="lg:col-span-5 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
+        <div className="lg:col-span-5 p-4 sm:p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <span className="w-8 h-8 rounded-[4px] bg-[#FAF8F4] border border-[#EFECE6] text-[#967641] flex items-center justify-center shrink-0">
@@ -417,7 +417,7 @@ export const AnalyticsPage: React.FC = () => {
         </div>
 
         {/* Top Performing Listings */}
-        <div className="lg:col-span-7 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
+        <div className="lg:col-span-7 p-4 sm:p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-xl font-medium text-[#171717]">
               Top Performing Listings

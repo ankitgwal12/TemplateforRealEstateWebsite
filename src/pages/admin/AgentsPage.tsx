@@ -309,7 +309,7 @@ export const AgentsPage: React.FC = () => {
 
       {/* Pending Broker Access Requests from /admin/login */}
       {pendingAccessRequests.length > 0 && (
-        <div className="relative overflow-hidden bg-white border border-[#DAC69E] rounded-[6px] p-6 flex flex-col gap-4">
+        <div className="relative overflow-hidden bg-white border border-[#DAC69E] rounded-[6px] p-4 sm:p-6 flex flex-col gap-4">
           <span
             className="absolute top-0 inset-x-0 h-[2px] bg-[#B99A68]"
             aria-hidden="true"
@@ -393,7 +393,7 @@ export const AgentsPage: React.FC = () => {
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 shrink-0 pl-12 lg:pl-0">
+                  <div className="flex flex-wrap items-center gap-2 shrink-0 pl-0 lg:pl-0">
                     <button
                       type="button"
                       onClick={() => {
@@ -426,7 +426,7 @@ export const AgentsPage: React.FC = () => {
       {/* Team Table with Search & Role Filter */}
       <div className="bg-white border border-[#E8E3DA] rounded-[6px] overflow-hidden">
         <div className="p-4 border-b border-[#EFECE6] bg-[#FAF8F4] flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px]">
             <Search
               className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
@@ -601,7 +601,7 @@ export const AgentsPage: React.FC = () => {
       </div>
 
       {/* Console Access & One-Time Invites */}
-      <div className="bg-white border border-[#E8E3DA] rounded-[6px] p-6 flex flex-col gap-5">
+      <div className="bg-white border border-[#E8E3DA] rounded-[6px] p-4 sm:p-6 flex flex-col gap-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <span className="w-9 h-9 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-[#755928] flex items-center justify-center shrink-0">
@@ -756,7 +756,7 @@ export const AgentsPage: React.FC = () => {
       </div>
 
       {/* Lead Routing Rules */}
-      <div className="bg-white border border-[#E8E3DA] rounded-[6px] p-6 flex flex-col gap-4">
+      <div className="bg-white border border-[#E8E3DA] rounded-[6px] p-4 sm:p-6 flex flex-col gap-4">
         <div>
           <h2 className="font-display text-lg font-medium text-[#171717]">
             Automated Lead Routing Rules

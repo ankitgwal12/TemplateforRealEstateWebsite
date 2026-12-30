@@ -384,7 +384,7 @@ export const AdminPropertiesPage: React.FC = () => {
 
         {/* Filters, Sort & View Toggle */}
         <div className="p-4 border-b border-[#EFECE6] flex flex-wrap items-center gap-2.5 bg-[#FAF8F4]">
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px]">
             <Search
               className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"

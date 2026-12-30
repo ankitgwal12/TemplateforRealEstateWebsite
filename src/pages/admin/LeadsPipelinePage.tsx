@@ -32,7 +32,9 @@ import {
 import { AdminLayout } from '../../components/AdminLayout';
 import { StatusTag } from '../../components/StatusTag';
 import { useApp } from '../../context/AppContext';
-import { exportToCsv, formatWhatsAppUrl, getInitials } from '../../lib/utils';
+import { exportToCsv, getInitials } from '../../lib/utils';
+import { buildTelHref, buildWhatsAppUrl } from '../../lib/whatsappHelpers';
+import { isRealPhone } from '../../lib/enquiryHelpers';
 import {
   ACTIVE_PIPELINE_STAGES,
   ALL_PIPELINE_STAGES,
@@ -146,7 +148,10 @@ export const LeadsPipelinePage: React.FC = () => {
     return leads.filter((l) => {
       if (stageFilter !== 'All' && l.stage !== stageFilter) return false;
       if (purposeFilter !== 'All' && l.purpose !== purposeFilter) return false;
-      if (sourceFilter !== 'All' && !l.source.toLowerCase().includes(sourceFilter.toLowerCase())) {
+      if (
+        sourceFilter !== 'All' &&
+        !(l.source || '').trim().toLowerCase().includes(sourceFilter.trim().toLowerCase())
+      ) {
         return false;
       }
       if (agentFilter !== 'All' && l.agentName !== agentFilter) return false;
@@ -456,7 +461,7 @@ export const LeadsPipelinePage: React.FC = () => {
 
       {/* Filters */}
       <div className="p-3.5 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-wrap items-center gap-2.5">
-        <div className="relative flex-1 min-w-[210px] max-w-sm">
+        <div className="relative flex-1 min-w-0 w-full sm:min-w-[210px] sm:max-w-sm">
           <Search
             className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
@@ -873,35 +878,62 @@ export const LeadsPipelinePage: React.FC = () => {
                 </div>
 
                 {/* Quick contact actions */}
-                <div className="grid grid-cols-3 gap-2">
-                  <a
-                    href={`tel:${(activeLead.phone || '').replace(/\s/g, '')}`}
-                    className="lux-btn-ghost py-2 rounded-[4px] text-xs font-medium flex items-center justify-center gap-1.5"
-                  >
-                    <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-                    Call
-                  </a>
-                  <a
-                    href={formatWhatsAppUrl(
-                      activeLead.phone || '919820011223',
-                      `Hi ${activeLead.name}, following up on your ${activeLead.configuration} requirement in ${activeLead.locality}.`
-                    )}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="py-2 rounded-[4px] bg-[#216E4E] text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-[#1A593D] transition-colors"
-                  >
-                    <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
-                    WhatsApp
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => setShowVisitModal(true)}
-                    className="lux-btn-ghost py-2 rounded-[4px] text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <CalendarPlus className="w-3.5 h-3.5 text-[#B06E08]" aria-hidden="true" />
-                    Book Visit
-                  </button>
-                </div>
+                {(() => {
+                  const hasPhone = isRealPhone(activeLead.phone);
+                  const callHref = buildTelHref(activeLead.phone);
+                  const leadWaHref = buildWhatsAppUrl(
+                    activeLead.phone,
+                    `Hi ${activeLead.name}, following up on your ${activeLead.configuration} requirement in ${activeLead.locality}.`
+                  );
+                  return (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                      {hasPhone && callHref ? (
+                        <a
+                          href={callHref}
+                          className="lux-btn-ghost py-2 px-2.5 rounded-[4px] text-xs font-medium flex items-center justify-center gap-1.5"
+                        >
+                          <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          Call
+                        </a>
+                      ) : (
+                        <span
+                          title="No valid phone number on file"
+                          className="py-2 px-2.5 rounded-[4px] border border-[#E8E3DA] bg-[#FAF8F4] text-[#969087] text-xs font-medium flex items-center justify-center gap-1.5 cursor-not-allowed"
+                        >
+                          <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          No Phone
+                        </span>
+                      )}
+                      {hasPhone && leadWaHref ? (
+                        <a
+                          href={leadWaHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="py-2 px-2.5 rounded-[4px] bg-[#216E4E] text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-[#1A593D] transition-colors"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          WhatsApp
+                        </a>
+                      ) : (
+                        <span
+                          title="Add a valid phone number to message on WhatsApp"
+                          className="py-2 px-2.5 rounded-[4px] border border-[#E8E3DA] bg-[#FAF8F4] text-[#969087] text-xs font-medium flex items-center justify-center gap-1.5 cursor-not-allowed"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          No WhatsApp
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowVisitModal(true)}
+                        className="lux-btn-ghost py-2 px-2.5 rounded-[4px] text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <CalendarPlus className="w-3.5 h-3.5 text-[#B06E08] shrink-0" aria-hidden="true" />
+                        Book Visit
+                      </button>
+                    </div>
+                  );
+                })()}
 
                 {/* Pipeline Cycle Stepper */}
                 <div

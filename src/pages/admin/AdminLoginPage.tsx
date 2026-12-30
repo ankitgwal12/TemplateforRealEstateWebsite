@@ -286,7 +286,7 @@ export const AdminLoginPage: React.FC = () => {
       />
 
       {/* Top Header Bar */}
-      <header className="relative z-10 min-h-16 px-6 lg:px-14 py-3 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 bg-[#171717]/80 backdrop-blur-md">
+      <header className="relative z-10 min-h-16 px-4 sm:px-6 lg:px-14 py-3 flex flex-wrap items-center justify-between gap-3 sm:gap-4 border-b border-white/10 bg-[#171717]/80 backdrop-blur-md">
         <button
           type="button"
           onClick={() => navigate('/')}
@@ -318,7 +318,7 @@ export const AdminLoginPage: React.FC = () => {
       </header>
 
       {/* Main Two-Column Console Core */}
-      <main className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-6 lg:px-14 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <main className="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-14 py-6 lg:py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
         {/* Left Presentation Side */}
         <section
           ref={leftCopyRef}
@@ -331,7 +331,7 @@ export const AdminLoginPage: React.FC = () => {
               <span>Private Brokerage Hub</span>
             </div>
 
-            <h1 className="console-reveal font-display text-5xl sm:text-6xl xl:text-[60px] font-medium leading-[1.06] tracking-[-0.025em] text-white text-balance">
+            <h1 className="console-reveal font-display text-4xl sm:text-5xl xl:text-[60px] font-medium leading-[1.06] tracking-[-0.025em] text-white text-balance">
               Command Your Real Estate Practice.
             </h1>
 
@@ -419,7 +419,7 @@ export const AdminLoginPage: React.FC = () => {
                       setMode(tab.id);
                       setActivationError(null);
                     }}
-                    className={`relative py-2 px-3 text-[13px] font-medium rounded-[3px] transition-colors whitespace-nowrap ${
+                    className={`relative py-2 px-2 sm:px-3 text-xs sm:text-[13px] font-medium rounded-[3px] transition-colors whitespace-nowrap ${
                       active ? 'text-[#171717]' : 'text-[#A39E95] hover:text-white'
                     }`}
                   >

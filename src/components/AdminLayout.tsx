@@ -289,7 +289,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
       </AnimatePresence>
 
       <div className="flex-1 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-[#F7F5F0]/95 backdrop-blur-md border-b border-[#E8E3DA] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+        <header className="sticky top-0 z-30 h-16 bg-[#F7F5F0]/95 backdrop-blur-md border-b border-[#E8E3DA] px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
           <div
             ref={progressBarRef}
             aria-hidden="true"
@@ -330,13 +330,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             </form>
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             {user && isAdmin && !hasDatabaseSeeded && !adminLoading && (
               <button
                 type="button"
                 onClick={handleSeed}
                 disabled={seeding}
-                className="px-3 py-2 rounded-[4px] border border-[#B99A68] bg-[#F7F0E2] text-[#755928] text-xs font-medium hover:bg-[#EFE2C6] transition-colors whitespace-nowrap disabled:opacity-60"
+                className="hidden sm:inline-flex px-3 py-2 rounded-[4px] border border-[#B99A68] bg-[#F7F0E2] text-[#755928] text-xs font-medium hover:bg-[#EFE2C6] transition-colors whitespace-nowrap disabled:opacity-60"
               >
                 {seeding ? 'Syncing...' : 'Sync Starter Data'}
               </button>
@@ -345,10 +345,12 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
             <button
               type="button"
               onClick={() => navigate('/admin/properties/new')}
-              className="lux-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium tracking-[0.02em] whitespace-nowrap shrink-0"
+              aria-label="Add Property"
+              className="lux-btn-primary inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 text-xs font-medium tracking-[0.02em] whitespace-nowrap shrink-0 cursor-pointer"
             >
               <span className="material-symbols-outlined text-[16px]">add</span>
-              Add Property
+              <span className="hidden sm:inline">Add Property</span>
+              <span className="sm:hidden">Add</span>
             </button>
           </div>
         </header>
@@ -366,7 +368,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                   Verifying Agency Console Session
                 </p>
                 <p className="text-xs text-[#77736D] mt-0.5">
-                  Checking your Google authentication and CMS permissions...
+                  Checking your Supabase authentication and CMS permissions...
                 </p>
               </div>
             </div>
@@ -446,10 +448,10 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
         ) : (
           <div
             ref={crmContentRef}
-            className="p-6 lg:p-8 max-w-[1400px] w-full mx-auto flex flex-col gap-6"
+            className="p-4 sm:p-6 lg:p-8 max-w-[1400px] w-full mx-auto flex flex-col gap-6"
           >
             <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5">
-              <div>
+              <div className="min-w-0">
                 <h1
                   data-crm-title
                   className="font-display text-2xl lg:text-[32px] leading-tight font-medium text-[#171717] tracking-[-0.015em]"
@@ -463,7 +465,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 )}
               </div>
               {actions && (
-                <div data-crm-actions className="flex items-center gap-2.5 shrink-0">
+                <div data-crm-actions className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto sm:shrink-0">
                   {actions}
                 </div>
               )}

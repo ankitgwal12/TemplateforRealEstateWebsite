@@ -5,7 +5,7 @@ import { PublicLayout } from '../../components/PublicLayout';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
 import { LUXURY_IMAGES } from '../../assets/luxuryImages';
-import { formatWhatsAppUrl } from '../../lib/utils';
+import { buildContactWhatsAppMessage, buildWhatsAppUrl } from '../../lib/whatsappHelpers';
 import {
   useParallax,
   useStaggeredText,
@@ -167,10 +167,68 @@ export const ContactPage: React.FC = () => {
     }
   };
 
-  const whatsappHref = formatWhatsAppUrl(
-    settings.whatsapp,
-    `Hi ${settings.companyName}, I would like to ${mode === 'list' ? 'list my property' : 'arrange a private consultation'}.`
-  );
+  const whatsappHref =
+    buildWhatsAppUrl(
+      settings.whatsapp,
+      buildContactWhatsAppMessage({
+        companyName: settings.companyName,
+        mode,
+        propertyType,
+        locality,
+        budget,
+        name,
+        phone,
+        preferredDate: mode === 'visit' ? preferredDate : undefined,
+        tourFormat: mode === 'visit' ? tourFormat : undefined,
+        message,
+      }),
+      '919820011223'
+    ) || '#';
+
+  const handleWhatsAppClick = () => {
+    if (submitted) return;
+    const cleanName = name.trim();
+    const cleanPhone = phone.trim();
+    if (cleanName.length < 2 || !isValidPhoneNumber(cleanPhone)) return;
+    const resolvedPurpose =
+      mode === 'list'
+        ? 'List Property'
+        : mode === 'visit'
+        ? 'Private Consultation'
+        : mapCanonicalPropertyPurpose(propertyType);
+    const title =
+      mode === 'list'
+        ? `WhatsApp Mandate: ${propertyType} in ${locality.trim() || 'MMR'}`
+        : mode === 'visit'
+        ? `WhatsApp Consultation: ${propertyType}`
+        : `WhatsApp Enquiry: ${propertyType}`;
+    const details = [
+      mode === 'visit' ? `Format: ${tourFormat}.` : '',
+      mode === 'visit' && preferredDate ? `Preferred date: ${preferredDate}.` : '',
+      message.trim(),
+    ]
+      .filter(Boolean)
+      .join(' ');
+    void submitEnquiry({
+      name: cleanName,
+      phone: cleanPhone,
+      email: email.trim() || undefined,
+      propertyTitle: title,
+      propertyCode: mode === 'list' ? 'MANDATE' : mode === 'visit' ? 'BRIEFING' : 'WHATSAPP',
+      locality: locality.trim() || 'Vashi',
+      budget: budget.trim() || undefined,
+      purpose: resolvedPurpose,
+      source: 'WhatsApp',
+      message: details || `Initiated via WhatsApp from Contact page (${mode}).`,
+    }).catch(() => {
+      // Non-blocking: WhatsApp handoff still proceeds smoothly
+    });
+    saveLocalEnquirySummary({
+      title,
+      locality: locality.trim() || 'Vashi',
+      purpose: resolvedPurpose,
+    });
+  };
 
   return (
     <PublicLayout transparentHero>
@@ -188,22 +246,22 @@ export const ContactPage: React.FC = () => {
         <div className="absolute inset-0 bg-gradient-to-t from-[#171717] via-[#171717]/40 to-black/30" />
         <div
           ref={heroTextRef}
-          className="relative z-10 max-w-[1380px] mx-auto w-full px-6 lg:px-10 pb-14"
+          className="relative z-10 max-w-[1380px] mx-auto w-full px-4 sm:px-6 lg:px-10 pb-12 sm:pb-14"
         >
           <p className="reveal-line text-[11px] uppercase tracking-[0.22em] text-[#B99A68] mb-3">
             Concierge & Private Desk
           </p>
-          <h1 className="reveal-line font-display text-4xl sm:text-5xl lg:text-[3.5rem] text-white font-normal tracking-[-0.02em]">
+          <h1 className="reveal-line font-display text-3xl sm:text-5xl lg:text-[3.5rem] text-white font-normal tracking-[-0.02em]">
             Contact {settings.companyName}
           </h1>
         </div>
       </section>
 
       {/* Main Split Section */}
-      <section className="py-20 px-6 lg:px-10">
-        <div className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+      <section className="py-12 sm:py-20 px-4 sm:px-6 lg:px-10">
+        <div className="max-w-[1380px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
           {/* Left: Form Panel */}
-          <div className="lg:col-span-7 space-y-8">
+          <div className="lg:col-span-7 space-y-8 min-w-0">
             <div className="flex flex-wrap gap-2 border-b border-[#E8E3DA] pb-4">
               {(['enquiry', 'list', 'visit'] as ContactMode[]).map((key) => {
                 const active = mode === key;
@@ -216,7 +274,7 @@ export const ContactPage: React.FC = () => {
                       setSubmitted(false);
                       setErrorMsg(null);
                     }}
-                    className={`px-5 py-2.5 text-xs uppercase tracking-[0.14em] font-medium transition-colors cursor-pointer ${
+                    className={`px-3.5 sm:px-5 py-2.5 text-[11px] sm:text-xs uppercase tracking-[0.12em] sm:tracking-[0.14em] font-medium transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#171717] text-white'
                         : 'text-[#77736D] hover:text-[#171717] hover:bg-white'
@@ -269,7 +327,7 @@ export const ContactPage: React.FC = () => {
             ) : (
               <form
                 onSubmit={handleSubmit}
-                className="bg-white border border-[#E8E3DA] p-8 sm:p-10 space-y-6"
+                className="bg-white border border-[#E8E3DA] p-5 sm:p-8 lg:p-10 space-y-6"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
@@ -413,11 +471,11 @@ export const ContactPage: React.FC = () => {
 
                 {errorMsg && <p className="text-xs text-red-700">{errorMsg}</p>}
 
-                <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="bg-[#171717] text-white px-8 py-3.5 text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
+                    className="w-full sm:w-auto bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     {submitting
                       ? 'Submitting...'
@@ -427,17 +485,27 @@ export const ContactPage: React.FC = () => {
                       ? 'Book Consultation'
                       : 'Send Enquiry'}
                   </button>
-                  <span className="text-xs text-[#77736D]">
-                    100% confidential · No third-party spam
-                  </span>
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noreferrer"
+                    onClick={handleWhatsAppClick}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 border border-[#E8E3DA] px-5 py-3.5 text-xs uppercase tracking-[0.14em] font-medium text-[#171717] hover:border-[#216E4E] hover:text-[#216E4E] transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#216E4E] shrink-0" />
+                    Send via WhatsApp
+                  </a>
                 </div>
+                <p className="text-xs text-[#77736D]">
+                  100% confidential · No third-party spam
+                </p>
               </form>
             )}
           </div>
 
           {/* Right: Direct Advisory Channels */}
-          <aside className="lg:col-span-5 space-y-6">
-            <div ref={officeMaskRef} className="bg-[#171717] text-white p-8 sm:p-10 space-y-7">
+          <aside className="lg:col-span-5 space-y-6 min-w-0">
+            <div ref={officeMaskRef} className="bg-[#171717] text-white p-6 sm:p-8 lg:p-10 space-y-7">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.2em] text-[#B99A68] mb-2">
                   Direct Office Details
@@ -448,15 +516,15 @@ export const ContactPage: React.FC = () => {
               <div className="space-y-5 text-sm">
                 <div className="flex items-start gap-3.5">
                   <MapPin className="w-4 h-4 text-[#B99A68] shrink-0 mt-1" />
-                  <p className="text-white/80 leading-relaxed">{settings.officeAddress}</p>
+                  <p className="text-white/80 leading-relaxed min-w-0">{settings.officeAddress}</p>
                 </div>
                 <div className="flex items-center gap-3.5">
                   <Phone className="w-4 h-4 text-[#B99A68] shrink-0" />
-                  <p className="text-white/80 font-mono text-xs">{settings.phone}</p>
+                  <p className="text-white/80 font-mono text-xs break-words">{settings.phone}</p>
                 </div>
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <Mail className="w-4 h-4 text-[#B99A68] shrink-0" />
-                  <p className="text-white/80">{settings.email}</p>
+                  <p className="text-white/80 break-all min-w-0">{settings.email}</p>
                 </div>
                 <div className="flex items-center gap-3.5">
                   <Clock className="w-4 h-4 text-[#B99A68] shrink-0" />
@@ -465,18 +533,19 @@ export const ContactPage: React.FC = () => {
               </div>
 
               <div className="pt-4 border-t border-white/10">
-                <p className="font-mono text-[11px] text-white/50 tracking-wider uppercase mb-4">
+                <p className="font-mono text-[11px] text-white/50 tracking-wider uppercase mb-4 break-words">
                   MahaRERA Reg · {settings.mahareraId}
                 </p>
                 <a
                   href={whatsappHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="w-full inline-flex items-center justify-center gap-2 bg-[#B99A68] text-[#171717] py-3.5 px-6 text-xs uppercase tracking-[0.16em] font-semibold hover:bg-white transition-colors"
+                  onClick={handleWhatsAppClick}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-[#B99A68] text-[#171717] py-3.5 px-4 sm:px-6 text-xs uppercase tracking-[0.14em] font-semibold hover:bg-white transition-colors text-center"
                 >
-                  <MessageCircle className="w-4 h-4" />
-                  Instant WhatsApp Desk
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <MessageCircle className="w-4 h-4 shrink-0" />
+                  <span>Instant WhatsApp Desk</span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                 </a>
               </div>
             </div>

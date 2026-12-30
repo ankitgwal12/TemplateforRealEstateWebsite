@@ -113,12 +113,12 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
             : 'bg-[#F7F5F0]/95 backdrop-blur-md border-b border-[#E8E3DA] text-[#222222]'
         }`}
       >
-        <div className="max-w-[1380px] mx-auto px-6 lg:px-10 h-20 flex items-center justify-between gap-8">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 h-20 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Single-line Serif Wordmark */}
           <button
             type="button"
             onClick={() => navigate('/')}
-            className={`font-display text-xl sm:text-2xl font-medium tracking-[-0.02em] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#B99A68] rounded ${
+            className={`font-display text-lg sm:text-2xl font-medium tracking-[-0.02em] whitespace-nowrap truncate max-w-[210px] sm:max-w-none shrink min-w-0 focus-visible:outline-2 focus-visible:outline-[#B99A68] rounded ${
               useLightText ? 'text-white' : 'text-[#171717]'
             }`}
           >
@@ -265,7 +265,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
       <footer className="bg-[#171717] text-[#F7F5F0] mt-auto">
         <div
           ref={footerRevealRef}
-          className="max-w-[1380px] mx-auto px-6 lg:px-10 py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12"
+          className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-20 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 sm:gap-12"
         >
           <div className="lg:col-span-4 flex flex-col gap-5">
             <span className="font-display text-2xl font-medium tracking-[-0.02em] text-white">
@@ -325,7 +325,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
             <p className="text-sm text-[#B8B3AA] leading-relaxed">
               Receive quiet notifications on off-market residences and architectural launches.
             </p>
-            <form onSubmit={handleNewsletter} className="flex gap-2">
+            <form onSubmit={handleNewsletter} className="flex flex-col sm:flex-row gap-2 w-full min-w-0">
               <input
                 type="email"
                 required
@@ -333,27 +333,31 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Enter your email address"
-                className="flex-1 h-11 px-4 rounded-[4px] bg-white/5 border border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#B99A68]"
+                className="w-full min-w-0 sm:flex-1 h-11 px-4 rounded-[4px] bg-white/5 border border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#B99A68]"
               />
               <button
                 type="submit"
                 disabled={submittingNews}
-                className="px-5 h-11 rounded-[4px] bg-[#B99A68] text-[#171717] text-xs font-semibold hover:bg-[#cbb081] transition-colors whitespace-nowrap disabled:opacity-60"
+                className="w-full sm:w-auto shrink-0 px-5 h-11 rounded-[4px] bg-[#B99A68] text-[#171717] text-xs font-semibold hover:bg-[#cbb081] transition-colors whitespace-nowrap disabled:opacity-60 cursor-pointer"
               >
                 {submittingNews ? 'Saving...' : 'Subscribe'}
               </button>
             </form>
-            <div className="pt-2 text-xs text-[#A39E95] flex flex-col gap-1">
-              <span>{settings.officeAddress}</span>
-              <span className="tabular-nums text-[#E8E3DA]">{settings.whatsapp} · {settings.email}</span>
+            <div className="pt-2 text-xs text-[#A39E95] flex flex-col gap-1 min-w-0">
+              <span className="break-words">{settings.officeAddress}</span>
+              <span className="tabular-nums text-[#E8E3DA] break-words">
+                {settings.whatsapp} · {settings.email}
+              </span>
             </div>
           </div>
         </div>
 
         <div ref={footerRuleRef} className="border-t border-white/10">
-          <div className="max-w-[1380px] mx-auto px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9C968C]">
-            <span>© 2026 {settings.companyName}. Sample demonstration data included.</span>
-            <div className="flex flex-wrap items-center gap-6">
+          <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#9C968C]">
+            <span className="text-center sm:text-left">
+              © 2026 {settings.companyName}. Sample demonstration data included.
+            </span>
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-5 gap-y-2.5">
               <button
                 type="button"
                 onClick={() => navigate('/about')}

@@ -1,6 +1,14 @@
-export function formatWhatsAppUrl(phone: string, message: string): string {
-  const digits = phone.replace(/\D/g, '');
-  const normalized = digits.length === 10 ? `91${digits}` : digits || '919820011223';
+import { normalizeWhatsAppPhone } from './whatsappHelpers';
+
+export function formatWhatsAppUrl(
+  phone: string | null | undefined,
+  message: string,
+  fallbackPhone?: string | null
+): string {
+  const normalized =
+    normalizeWhatsAppPhone(phone) ||
+    (fallbackPhone ? normalizeWhatsAppPhone(fallbackPhone) : '') ||
+    '919820011223';
   return `https://wa.me/${normalized}?text=${encodeURIComponent(message)}`;
 }
 

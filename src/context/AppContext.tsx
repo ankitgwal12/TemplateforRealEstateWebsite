@@ -344,8 +344,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       const [settingsRes, propsRes, testRes] = await Promise.all([
         supabase.from(SUPABASE_TABLES.siteSettings).select('*').eq('id', 'brand').maybeSingle(),
-        supabase.from(SUPABASE_TABLES.properties).select('*').eq('status', 'Published').limit(50),
-        supabase.from(SUPABASE_TABLES.testimonials).select('*').eq('status', 'Published').limit(20),
+        supabase
+          .from(SUPABASE_TABLES.properties)
+          .select('*')
+          .eq('status', 'Published')
+          .order('created_at', { ascending: false })
+          .limit(50),
+        supabase
+          .from(SUPABASE_TABLES.testimonials)
+          .select('*')
+          .eq('status', 'Published')
+          .order('created_at', { ascending: false })
+          .limit(20),
       ]);
 
       if (settingsRes.data) {
@@ -506,15 +516,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         adminsRes,
         invitesRes,
       ] = await Promise.all([
-        supabase.from(SUPABASE_TABLES.properties).select('*').limit(100),
-        supabase.from(SUPABASE_TABLES.enquiries).select('*').limit(100),
-        supabase.from(SUPABASE_TABLES.leads).select('*').limit(100),
-        supabase.from(SUPABASE_TABLES.siteVisits).select('*').limit(100),
-        supabase.from(SUPABASE_TABLES.agents).select('*').limit(50),
-        supabase.from(SUPABASE_TABLES.testimonials).select('*').limit(50),
+        supabase.from(SUPABASE_TABLES.properties).select('*').order('created_at', { ascending: false }).limit(100),
+        supabase.from(SUPABASE_TABLES.enquiries).select('*').order('created_at', { ascending: false }).limit(100),
+        supabase.from(SUPABASE_TABLES.leads).select('*').order('created_at', { ascending: false }).limit(100),
+        supabase.from(SUPABASE_TABLES.siteVisits).select('*').order('created_at', { ascending: false }).limit(100),
+        supabase.from(SUPABASE_TABLES.agents).select('*').order('created_at', { ascending: false }).limit(50),
+        supabase.from(SUPABASE_TABLES.testimonials).select('*').order('created_at', { ascending: false }).limit(50),
         supabase.from(SUPABASE_TABLES.siteSettings).select('*').eq('id', 'brand').maybeSingle(),
-        supabase.from(SUPABASE_TABLES.admins).select('*').limit(50),
-        supabase.from(SUPABASE_TABLES.adminInvites).select('*').limit(50),
+        supabase.from(SUPABASE_TABLES.admins).select('*').order('created_at', { ascending: false }).limit(50),
+        supabase.from(SUPABASE_TABLES.adminInvites).select('*').order('created_at', { ascending: false }).limit(50),
       ]);
 
       const firstError =
@@ -555,24 +565,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       if (anySeeded) {
         setDataSource('supabase');
-        if (propsData.length > 0) {
-          setProperties(propsData.map((r) => hydratePropertyMedia(mapPropertyFromDb(r as DbRow))));
-        }
-        if (enqData.length > 0) {
-          setEnquiries(enqData.map((r) => mapEnquiryFromDb(r as DbRow)));
-        }
-        if (leadsData.length > 0) {
-          setLeads(leadsData.map((r) => mapLeadFromDb(r as DbRow)));
-        }
-        if (visitsData.length > 0) {
-          setSiteVisits(visitsData.map((r) => mapSiteVisitFromDb(r as DbRow)));
-        }
-        if (agentsData.length > 0) {
-          setAgents(agentsData.map((r) => mapAgentFromDb(r as DbRow)));
-        }
-        if (testData.length > 0) {
-          setTestimonials(testData.map((r) => mapTestimonialFromDb(r as DbRow)));
-        }
+        setProperties(propsData.map((r) => hydratePropertyMedia(mapPropertyFromDb(r as DbRow))));
+        setEnquiries(enqData.map((r) => mapEnquiryFromDb(r as DbRow)));
+        setLeads(leadsData.map((r) => mapLeadFromDb(r as DbRow)));
+        setSiteVisits(visitsData.map((r) => mapSiteVisitFromDb(r as DbRow)));
+        setAgents(agentsData.map((r) => mapAgentFromDb(r as DbRow)));
+        setTestimonials(testData.map((r) => mapTestimonialFromDb(r as DbRow)));
         if (settingsData) {
           const data = mapSettingsFromDb(settingsData as DbRow);
           setSettings((prev) => ({
@@ -1520,7 +1518,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         if (options?.syncPropertyStatus) {
           const linkedProperty = findMatchingProperty(properties, {
-            propertyId: options.propertyId,
+            propertyId: options.propertyId || linkedEnquiry?.propertyId,
+            propertyCode: linkedEnquiry?.propertyCode,
+            propertyTitle: linkedEnquiry?.propertyTitle,
             notes: current.notes,
           });
           if (linkedProperty) {
@@ -1585,24 +1585,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         agents[0]?.name ||
         'Rohan Kulkarni';
 
+      const linkedProperty = findMatchingProperty(properties, {
+        propertyId: enquiry.propertyId,
+        propertyCode: enquiry.propertyCode,
+        propertyTitle: enquiry.propertyTitle,
+      });
+
       const id = safeId('lead');
       const codePrefix = enquiry.propertyCode ? `[${enquiry.propertyCode}] ` : '';
       const rawNotes = `${codePrefix}Enquiry: ${enquiry.propertyTitle}${
         enquiry.message ? `\n${enquiry.message}` : ''
       }`;
       const seededNotes = appendStageLogNote(rawNotes, 'Enquiry', 'Contacted', actorLabel, `From ${enquiry.source}`);
+      const resolvedPurpose = linkedProperty
+        ? normalizeLeadPurpose(enquiry.purpose || linkedProperty.purpose)
+        : normalizeLeadPurpose(enquiry.purpose);
       const newLead: Omit<LeadRecord, 'id' | 'createdAt' | 'updatedAt'> = {
         name: enquiry.name.slice(0, 120),
         phone: (enquiry.phone || '').slice(0, 40),
         email: (enquiry.email || '').slice(0, 160),
-        purpose: normalizeLeadPurpose(enquiry.purpose),
-        configuration: 'Standard',
-        locality: (enquiry.locality || 'Vashi').slice(0, 120),
-        budget: (enquiry.budget || 'On Request').slice(0, 60),
+        purpose: resolvedPurpose,
+        configuration: (linkedProperty?.configuration || 'Standard').slice(0, 60),
+        locality: (enquiry.locality || linkedProperty?.locality || 'Vashi').slice(0, 120),
+        budget: (enquiry.budget || linkedProperty?.priceDisplay || 'On Request').slice(0, 60),
         source: enquiry.source.slice(0, 60),
         agentName: assignedAgent.slice(0, 80),
         stage: 'Contacted',
-        highlightTag: enquiry.propertyCode ? enquiry.propertyCode.slice(0, 60) : 'From Enquiry',
+        highlightTag: enquiry.propertyCode
+          ? enquiry.propertyCode.slice(0, 60)
+          : linkedProperty?.code
+          ? linkedProperty.code.slice(0, 60)
+          : 'From Enquiry',
         nextFollowUp: 'Today, qualify budget',
         notes: seededNotes.slice(0, MAX_NOTES_LENGTH),
         createdBy: uid,
@@ -1636,7 +1649,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         handleSupabaseError(error, 'create', `leads/${id}`);
       }
     },
-    [actorLabel, agents, enquiries, isAdmin, leads, showToast, upsertAdminRow]
+    [actorLabel, agents, enquiries, isAdmin, leads, properties, showToast, upsertAdminRow]
   );
 
   const scheduleVisitWithSync = useCallback<AppContextValue['scheduleVisitWithSync']>(
@@ -1676,6 +1689,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           (options?.leadId ? leads.find((l) => l.id === options.leadId) : undefined) ||
           findMatchingLead(leads, {
             phone: payload.prospectPhone,
+            email: enquiry?.email,
             name: payload.prospectName,
           });
 
@@ -1716,10 +1730,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           const createdLead: Omit<LeadRecord, 'id' | 'createdAt' | 'updatedAt'> = {
             name: payload.prospectName.slice(0, 120),
             phone: (payload.prospectPhone || '').slice(0, 40),
+            email: (enquiry?.email || '').slice(0, 160),
             purpose: prop ? normalizeLeadPurpose(prop.purpose) : 'Buy',
             configuration: prop?.configuration || 'Standard',
             locality: (payload.locality || prop?.locality || 'Vashi').slice(0, 120),
-            budget: prop?.priceDisplay || 'On Request',
+            budget: enquiry?.budget || prop?.priceDisplay || 'On Request',
             source: enquiry?.source || 'Website',
             agentName: payload.agentName,
             stage: 'Site Visit',

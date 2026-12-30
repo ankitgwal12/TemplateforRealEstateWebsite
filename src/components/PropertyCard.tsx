@@ -20,7 +20,7 @@ import { PropertyRecord } from '../types';
 import { SafeImage } from './SafeImage';
 import { TiltCard, TiltLayer } from './TiltCard';
 import { useApp } from '../context/AppContext';
-import { formatWhatsAppUrl } from '../lib/utils';
+import { buildPropertyWhatsAppMessage, buildWhatsAppUrl } from '../lib/whatsappHelpers';
 import { resolvePropertyMedia } from '../lib/propertyMediaCatalog';
 import { computeCarpetEfficiency, computePricePerSqFtDisplay } from '../lib/propertyWizard';
 
@@ -66,10 +66,20 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, layout = '
     setPhotoIdx((i) => (i + delta + gallery.length) % gallery.length);
   };
 
-  const waUrl = formatWhatsAppUrl(
-    settings.whatsapp,
-    `Hi ${settings.companyName}, I am interested in ${property.title} (ID: ${property.code}) in ${property.locality} listed at ${property.priceDisplay}.`
-  );
+  const waUrl =
+    buildWhatsAppUrl(
+      settings.whatsapp,
+      buildPropertyWhatsAppMessage({
+        companyName: settings.companyName,
+        title: property.title,
+        code: property.code,
+        locality: property.locality,
+        priceDisplay: property.priceDisplay,
+        purpose: property.purpose,
+        configuration: property.configuration,
+      }),
+      '919820011223'
+    ) || '#';
 
   const renderPhotoControls = () => {
     if (gallery.length <= 1) return null;
@@ -215,14 +225,14 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, layout = '
                 return (
                   <div
                     key={spec.label}
-                    className="flex items-center gap-2 px-3 py-2 bg-[#FAF8F4] border border-[#EFECE6] rounded-[4px] flex-1 min-w-[116px]"
+                    className="flex items-center gap-2 px-3 py-2 bg-[#FAF8F4] border border-[#EFECE6] rounded-[4px] flex-1 min-w-0 sm:min-w-[116px]"
                   >
                     <Icon className="w-3.5 h-3.5 text-[#967641] shrink-0" aria-hidden="true" />
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[10px] uppercase tracking-[0.06em] text-[#77736D] leading-none">
                         {spec.label}
                       </p>
-                      <p className="text-xs font-medium text-[#171717] mt-1 whitespace-nowrap tabular-nums">
+                      <p className="text-xs font-medium text-[#171717] mt-1 truncate sm:whitespace-nowrap tabular-nums">
                         {spec.value}
                       </p>
                     </div>
@@ -251,7 +261,7 @@ export const PropertyCard: React.FC<PropertyCardProps> = ({ property, layout = '
             depth={12}
             className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#EFECE6]"
           >
-            <div className="flex items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 onClick={() => navigate(`/properties/${property.id}`)}

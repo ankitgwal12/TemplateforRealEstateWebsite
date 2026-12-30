@@ -4,9 +4,10 @@ import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
 import { DEFAULT_SITE_SETTINGS, STITCH_IMAGES, THEME_PRESETS } from '../../data/seedData';
 import { applyBrandCssVariables } from '../../lib/utils';
+import { isValidPhoneNumber } from '../../lib/enquiryHelpers';
 
 export const BrandSettingsPage: React.FC = () => {
-  const { settings, saveSettings } = useApp();
+  const { settings, saveSettings, showToast } = useApp();
   const [draft, setDraft] = useState(settings);
   const [saving, setSaving] = useState(false);
 
@@ -24,9 +25,14 @@ export const BrandSettingsPage: React.FC = () => {
   };
 
   const handleSave = async () => {
+    const wa = draft.whatsapp.trim();
+    if (wa && !isValidPhoneNumber(wa)) {
+      showToast('Please enter a valid 8–15 digit WhatsApp number (including country code).', 'error');
+      return;
+    }
     setSaving(true);
     try {
-      await saveSettings(draft);
+      await saveSettings({ ...draft, whatsapp: wa });
     } finally {
       setSaving(false);
     }
@@ -42,7 +48,7 @@ export const BrandSettingsPage: React.FC = () => {
       title="Brand & Website Settings"
       subtitle="Live white-label brand configuration inherited across every public page and CRM console."
       actions={
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleReset}
@@ -122,7 +128,7 @@ export const BrandSettingsPage: React.FC = () => {
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 pt-2">
               {(
                 [
                   ['primaryColor', 'Primary Color'],

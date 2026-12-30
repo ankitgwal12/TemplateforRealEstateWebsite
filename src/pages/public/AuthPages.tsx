@@ -34,7 +34,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
 
   return (
     <PublicLayout>
-      <section className="pt-28 pb-20 lg:pt-32 lg:pb-24 px-6 lg:px-10 min-h-[82vh] flex items-center">
+      <section className="pt-28 pb-16 sm:pb-20 lg:pt-32 lg:pb-24 px-4 sm:px-6 lg:px-10 min-h-[82vh] flex items-center">
         <div className="max-w-[1160px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#E8E3DA] overflow-hidden">
           <div
             ref={photoMaskRef}
@@ -60,7 +60,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
 
           <div
             ref={formCopyRef}
-            className="lg:col-span-7 p-8 sm:p-12 lg:p-14 flex flex-col justify-center space-y-7"
+            className="lg:col-span-7 p-6 sm:p-12 lg:p-14 flex flex-col justify-center space-y-7"
           >
             <button
               type="button"

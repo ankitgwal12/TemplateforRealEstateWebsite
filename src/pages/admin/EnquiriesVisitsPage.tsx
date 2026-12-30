@@ -32,7 +32,8 @@ import { AdminLayout } from '../../components/AdminLayout';
 import { CrmKpiCard } from '../../components/CrmKpiCard';
 import { StatusTag } from '../../components/StatusTag';
 import { useApp } from '../../context/AppContext';
-import { formatWhatsAppUrl, getInitials } from '../../lib/utils';
+import { getInitials } from '../../lib/utils';
+import { buildWhatsAppUrl } from '../../lib/whatsappHelpers';
 import {
   findMatchingLead,
   isBrokerageRegistrationEnquiry,
@@ -105,7 +106,12 @@ export const EnquiriesVisitsPage: React.FC = () => {
   const filteredEnquiries = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return enquiries.filter((e) => {
-      if (sourceFilter !== 'All' && e.source !== sourceFilter) return false;
+      if (
+        sourceFilter !== 'All' &&
+        (e.source || '').trim().toLowerCase() !== sourceFilter.trim().toLowerCase()
+      ) {
+        return false;
+      }
       if (statusFilter !== 'All' && e.status !== statusFilter) return false;
       if (q) {
         return (
@@ -298,8 +304,8 @@ export const EnquiriesVisitsPage: React.FC = () => {
       {/* Main Card */}
       <div className="bg-white border border-[#E8E3DA] rounded-[6px] overflow-hidden">
         {/* Tabs Header */}
-        <div className="px-5 pt-2.5 border-b border-[#E8E3DA] flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1">
+        <div className="px-4 sm:px-5 pt-2.5 border-b border-[#E8E3DA] flex items-center justify-between gap-3 overflow-x-auto max-w-full">
+          <div className="flex items-center gap-1 min-w-max">
             {(
               [
                 { id: 'enquiries', label: 'Enquiries Inbox', count: enquiries.length, Icon: Inbox },
@@ -340,7 +346,7 @@ export const EnquiriesVisitsPage: React.FC = () => {
 
         {/* Unified Search & Filter Bar */}
         <div className="p-4 border-b border-[#EFECE6] bg-[#FAF8F4] flex flex-wrap items-center gap-2.5">
-          <div className="relative flex-1 min-w-[220px]">
+          <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px]">
             <Search
               className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
@@ -545,7 +551,7 @@ export const EnquiriesVisitsPage: React.FC = () => {
                           <div className="flex flex-wrap items-center justify-end gap-1.5">
                             {hasRealPhone && !isNewsletter && (
                               <a
-                                href={formatWhatsAppUrl(
+                                href={buildWhatsAppUrl(
                                   e.phone,
                                   `Hi ${e.name}, thank you for contacting Aurelia Estates regarding ${e.propertyTitle}. How can we assist you today?`
                                 )}
@@ -732,7 +738,7 @@ export const EnquiriesVisitsPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 shrink-0 pl-13 lg:pl-0">
+                    <div className="flex flex-wrap items-center gap-2 shrink-0 pl-0 lg:pl-0">
                       {(v.status === 'Confirmed' || v.status === 'Pending') && (
                         <>
                           <button
@@ -772,19 +778,34 @@ export const EnquiriesVisitsPage: React.FC = () => {
                           Restore Visit
                         </button>
                       )}
-                      <a
-                        href={formatWhatsAppUrl(
-                          v.prospectPhone || '919820011223',
-                          `Reminder: Your ${v.tourType} for ${v.propertyTitle} is scheduled for ${v.dateLabel} at ${v.timeSlot} with ${v.agentName}.`
-                        )}
-                        target="_blank"
-                        rel="noreferrer"
-                        onClick={() => showToast('WhatsApp reminder opened.', 'info')}
-                        className="lux-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-medium whitespace-nowrap shrink-0"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5 text-[#216E4E]" aria-hidden="true" />
-                        Send Reminder
-                      </a>
+                      {(() => {
+                        const reminderUrl = isRealPhone(v.prospectPhone)
+                          ? buildWhatsAppUrl(
+                              v.prospectPhone,
+                              `Reminder: Your ${v.tourType} for ${v.propertyTitle} is scheduled for ${v.dateLabel} at ${v.timeSlot} with ${v.agentName}.`
+                            )
+                          : '';
+                        return reminderUrl ? (
+                          <a
+                            href={reminderUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            onClick={() => showToast('WhatsApp reminder opened.', 'info')}
+                            className="lux-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-xs font-medium whitespace-nowrap shrink-0"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5 text-[#216E4E]" aria-hidden="true" />
+                            Send Reminder
+                          </a>
+                        ) : (
+                          <span
+                            title="No valid phone number on file for WhatsApp reminder"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] border border-[#E8E3DA] bg-[#FAF8F4] text-[#969087] text-xs font-medium whitespace-nowrap shrink-0 cursor-not-allowed"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                            No WhatsApp
+                          </span>
+                        );
+                      })()}
                     </div>
                   </div>
                 );

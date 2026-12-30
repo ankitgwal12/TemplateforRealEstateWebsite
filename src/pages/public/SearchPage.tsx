@@ -362,7 +362,7 @@ export const SearchPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="search-reveal flex items-center gap-6 border-t md:border-t-0 md:border-l border-white/15 pt-4 md:pt-0 md:pl-6 shrink-0">
+          <div className="search-reveal flex flex-wrap items-center gap-5 sm:gap-6 border-t md:border-t-0 md:border-l border-white/15 pt-4 md:pt-0 md:pl-6 shrink-0">
             <div>
               <p className="font-display text-2xl font-medium text-white leading-none tabular-nums">
                 {filtered.length}
@@ -391,7 +391,7 @@ export const SearchPage: React.FC = () => {
         </div>
       </section>
 
-      <div className="max-w-[1380px] mx-auto px-6 lg:px-10 py-10 lg:py-12 flex flex-col lg:flex-row gap-8 items-start">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-8 sm:py-10 lg:py-12 flex flex-col lg:flex-row gap-8 items-start">
         {/* Desktop Filter Sidebar */}
         <aside
           ref={sidebarRef}
@@ -448,7 +448,7 @@ export const SearchPage: React.FC = () => {
 
           {/* Search & View Toolbar */}
           <div className="bg-white border border-[#E8E3DA] rounded-[6px] p-3.5 flex flex-wrap items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-[220px]">
+            <div className="relative flex-1 min-w-0 w-full sm:min-w-[220px]">
               <Search
                 className="w-4 h-4 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
                 aria-hidden="true"

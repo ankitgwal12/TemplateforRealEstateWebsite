@@ -21,7 +21,7 @@ import {
   useParallax,
 } from '../../hooks/useAnimations';
 import { gsap, useGSAP } from '../../hooks/useScrollAnimation';
-import { formatWhatsAppUrl } from '../../lib/utils';
+import { buildWhatsAppUrl, resolveCallablePhone } from '../../lib/whatsappHelpers';
 import {
   EMAIL_REGEX,
   ENQUIRY_FIELD_LIMITS,
@@ -230,14 +230,14 @@ export const AboutPage: React.FC = () => {
                 Kharghar, Powai, and Thane. Every residence is personally inspected, title-checked,
                 and MahaRERA-verified before entering our collection.
               </p>
-              <div className="reveal-line grid grid-cols-3 gap-6 pt-4 border-t border-[#E8E3DA]">
+              <div className="reveal-line grid grid-cols-3 gap-3 sm:gap-6 pt-4 border-t border-[#E8E3DA]">
                 {[
                   { value: 12, prefix: '', suffix: '+', label: 'Years in MMR' },
                   { value: 850, prefix: '₹', suffix: ' Cr', label: 'Sample Volume' },
                   { value: 100, prefix: '', suffix: '%', label: 'RERA Verified' },
                 ].map((stat, idx) => (
-                  <div key={stat.label}>
-                    <p className="font-mono text-2xl sm:text-3xl font-medium text-[#171717] tabular-nums">
+                  <div key={stat.label} className="min-w-0">
+                    <p className="font-mono text-xl sm:text-3xl font-medium text-[#171717] tabular-nums">
                       <AnimatedCounter
                         value={stat.value}
                         prefix={stat.prefix}
@@ -398,10 +398,13 @@ export const AboutPage: React.FC = () => {
 
                   <TiltLayer depth={16} className="relative z-30">
                     <a
-                      href={formatWhatsAppUrl(
-                        advisor.phone,
-                        `Hi ${advisor.name}, I would like to discuss properties with ${settings.companyName}.`
-                      )}
+                      href={
+                        buildWhatsAppUrl(
+                          resolveCallablePhone(advisor.phone, settings.whatsapp),
+                          `Hi ${advisor.name}, I would like to discuss properties with ${settings.companyName}.`,
+                          '919820011223'
+                        ) || '#'
+                      }
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.14em] text-[#171717] hover:text-[#B99A68] transition-colors font-medium pt-3 border-t border-[#E8E3DA] w-full"
@@ -440,7 +443,7 @@ export const AboutPage: React.FC = () => {
 
           <div
             ref={consultMaskRef}
-            className="lg:col-span-7 bg-[#F7F5F0] border border-[#E8E3DA] p-8 sm:p-10"
+            className="lg:col-span-7 bg-[#F7F5F0] border border-[#E8E3DA] p-5 sm:p-8 lg:p-10"
           >
             {submitted ? (
               <div className="py-10 text-center space-y-4">

@@ -43,7 +43,12 @@ import { VirtualTourViewer } from '../../components/VirtualTourViewer';
 import { InteractiveMap } from '../../components/InteractiveMap';
 import { LightboxModal } from '../../components/LightboxModal';
 import { useApp } from '../../context/AppContext';
-import { formatWhatsAppUrl } from '../../lib/utils';
+import {
+  buildPropertyWhatsAppMessage,
+  buildTelHref,
+  buildWhatsAppUrl,
+  resolveCallablePhone,
+} from '../../lib/whatsappHelpers';
 import { resolvePropertyMedia } from '../../lib/propertyMediaCatalog';
 import { resolveAmenityIcon } from '../../lib/amenityIcons';
 import { computeCarpetEfficiency, computePricePerSqFtDisplay } from '../../lib/propertyWizard';
@@ -196,13 +201,56 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ property
       .toUpperCase();
   const advisorRole = leadAdvisor?.role || 'Principal Broker';
   const advisorRera = leadAdvisor?.reraId || settings.mahareraId;
-  const advisorPhone = leadAdvisor?.phone || settings.whatsapp;
-  const advisorCleanTel = advisorPhone.replace(/[^\d+]/g, '');
+  const advisorPhone = resolveCallablePhone(leadAdvisor?.phone, settings.whatsapp);
+  const advisorCleanTel = buildTelHref(advisorPhone);
 
-  const waUrl = formatWhatsAppUrl(
-    advisorPhone || settings.whatsapp,
-    `Hi ${settings.companyName}, I would like to arrange a viewing for ${property.title} (ID: ${property.code}) listed at ${property.priceDisplay}.`
-  );
+  const waUrl =
+    buildWhatsAppUrl(
+      advisorPhone,
+      buildPropertyWhatsAppMessage({
+        companyName: settings.companyName,
+        title: property.title,
+        code: property.code,
+        locality: property.locality,
+        priceDisplay: property.priceDisplay,
+        purpose: property.purpose,
+        configuration: property.configuration,
+        name,
+        phone,
+        message,
+      }),
+      settings.whatsapp || '919820011223'
+    ) || '#';
+
+  const handleWhatsAppEnquiryClick = () => {
+    if (submitted) return;
+    const cleanName = name.trim();
+    const cleanPhone = phone.trim();
+    if (cleanName.length < 2 || !isValidPhoneNumber(cleanPhone)) return;
+    const resolvedPurpose = mapCanonicalPropertyPurpose(property.purpose);
+    void submitEnquiry({
+      name: cleanName,
+      phone: cleanPhone,
+      email: email.trim().toLowerCase() || undefined,
+      propertyId: property.id,
+      propertyTitle: property.title,
+      propertyCode: property.code,
+      locality: property.locality,
+      budget: property.priceDisplay,
+      purpose: resolvedPurpose,
+      source: 'WhatsApp',
+      message:
+        message.trim() ||
+        `Initiated via WhatsApp for ${property.title} (${property.code}).`,
+    }).catch(() => {
+      // Non-blocking: WhatsApp handoff proceeds smoothly
+    });
+    saveLocalEnquirySummary({
+      title: property.title,
+      locality: property.locality,
+      purpose: resolvedPurpose,
+    });
+  };
 
   const stepHeroPhoto = (e: React.MouseEvent, delta: number) => {
     e.stopPropagation();
@@ -353,7 +401,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ property
 
   return (
     <PublicLayout>
-      <div className="pt-28 pb-20 max-w-[1380px] mx-auto px-6 lg:px-10 flex flex-col gap-8">
+      <div className="pt-28 pb-20 max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 flex flex-col gap-8">
         {/* Breadcrumb & Actions */}
         <div className="flex flex-wrap items-center justify-between gap-4 pb-5 relative">
           <div
@@ -568,7 +616,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ property
                   </div>
                 </div>
 
-                <div className="text-left sm:text-right shrink-0 bg-[#FAF8F4] border border-[#E8E3DA] rounded-[6px] px-5 py-3.5">
+                <div className="w-full sm:w-auto text-left sm:text-right shrink-0 bg-[#FAF8F4] border border-[#E8E3DA] rounded-[6px] px-5 py-3.5">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-[#77736D]">
                     Asking Price
                   </p>
@@ -857,7 +905,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ property
           <aside className="lg:col-span-4 lg:sticky lg:top-28 flex flex-col gap-5">
             <form
               onSubmit={handleEnquiry}
-              className="bg-white border border-[#E8E3DA] rounded-[6px] p-6 lg:p-7 flex flex-col gap-4"
+              className="bg-white border border-[#E8E3DA] rounded-[6px] p-5 sm:p-6 lg:p-7 flex flex-col gap-4"
             >
               <div className="pb-3 border-b border-[#EFECE6]">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#967641]">
@@ -993,6 +1041,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ property
                 href={waUrl}
                 target="_blank"
                 rel="noreferrer"
+                onClick={handleWhatsAppEnquiryClick}
                 className="h-11 border border-[#E8E3DA] text-center flex items-center justify-center gap-2 text-xs font-medium text-[#171717] hover:border-[#171717] transition-colors rounded-[4px]"
               >
                 <MessageCircle className="w-4 h-4 text-[#216E4E]" aria-hidden="true" />
@@ -1001,7 +1050,7 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ property
             </form>
 
             {/* Lead Advisor Card */}
-            <div className="bg-[#171717] text-white rounded-[6px] p-6 flex flex-col gap-4">
+            <div className="bg-[#171717] text-white rounded-[6px] p-5 sm:p-6 flex flex-col gap-4">
               <div className="flex items-center gap-3.5">
                 <span className="w-12 h-12 rounded-[4px] bg-[#B99A68] text-[#171717] font-display text-lg font-semibold flex items-center justify-center shrink-0">
                   {advisorInitials}
@@ -1031,20 +1080,28 @@ export const PropertyDetailPage: React.FC<PropertyDetailPageProps> = ({ property
               </div>
 
               <div className="grid grid-cols-2 gap-2.5 pt-1">
-                <a
-                  href={`tel:${advisorCleanTel}`}
-                  className="h-10 rounded-[4px] border border-white/20 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:border-[#D4BE98] hover:text-[#D4BE98] transition-colors tabular-nums"
-                >
-                  <Phone className="w-3.5 h-3.5" aria-hidden="true" />
-                  Call Desk
-                </a>
+                {advisorCleanTel ? (
+                  <a
+                    href={advisorCleanTel}
+                    className="h-10 rounded-[4px] border border-white/20 text-white text-xs font-medium inline-flex items-center justify-center gap-1.5 hover:border-[#D4BE98] hover:text-[#D4BE98] transition-colors tabular-nums"
+                  >
+                    <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    Call Desk
+                  </a>
+                ) : (
+                  <span className="h-10 rounded-[4px] border border-white/10 text-white/40 text-xs font-medium inline-flex items-center justify-center gap-1.5 cursor-not-allowed">
+                    <Phone className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    Call Desk
+                  </span>
+                )}
                 <a
                   href={waUrl}
                   target="_blank"
                   rel="noreferrer"
+                  onClick={handleWhatsAppEnquiryClick}
                   className="h-10 rounded-[4px] bg-[#B99A68] text-[#171717] text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#D4BE98] transition-colors"
                 >
-                  <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   WhatsApp
                 </a>
               </div>

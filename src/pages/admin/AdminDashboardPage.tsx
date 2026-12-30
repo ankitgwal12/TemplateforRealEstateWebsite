@@ -40,11 +40,14 @@ import { AdminLayout } from '../../components/AdminLayout';
 import { CrmKpiCard } from '../../components/CrmKpiCard';
 import { StatusTag } from '../../components/StatusTag';
 import { useApp } from '../../context/AppContext';
-import { formatWhatsAppUrl, getInitials } from '../../lib/utils';
+import { getInitials } from '../../lib/utils';
+import { buildWhatsAppUrl } from '../../lib/whatsappHelpers';
+import { isRealPhone } from '../../lib/enquiryHelpers';
 import { useBarSweep } from '../../hooks/useAnimations';
 import {
   ACTIVE_PIPELINE_STAGES,
   computePipelineMetrics,
+  isNewsletterEnquiry,
 } from '../../lib/pipelineCycle';
 import {
   CRM_CHART_COLORS,
@@ -255,7 +258,7 @@ export const AdminDashboardPage: React.FC = () => {
       title="Dashboard Overview"
       subtitle={`Executive command center for ${settings.companyName} — inventory, enquiries, pipeline, and tours.`}
       actions={
-        <div className="inline-flex p-1 rounded-[4px] bg-[#EFECE6] border border-[#E8E3DA] text-xs">
+        <div className="inline-flex flex-wrap max-w-full p-1 rounded-[4px] bg-[#EFECE6] border border-[#E8E3DA] text-xs">
           {(
             [
               { id: '30d', label: 'Last 30 Days' },
@@ -269,7 +272,7 @@ export const AdminDashboardPage: React.FC = () => {
                 key={item.id}
                 type="button"
                 onClick={() => setRange(item.id)}
-                className={`relative px-3 py-1.5 rounded-[3px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
+                className={`relative px-2.5 sm:px-3 py-1.5 rounded-[3px] font-medium transition-colors whitespace-nowrap cursor-pointer ${
                   active ? 'text-[#F7F5F0]' : 'text-[#57534E] hover:text-[#171717]'
                 }`}
               >
@@ -335,7 +338,7 @@ export const AdminDashboardPage: React.FC = () => {
       </div>
 
       {/* 8 Interactive KPI Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {kpis.map((kpi) => (
           <CrmKpiCard key={kpi.label} {...kpi} />
         ))}
@@ -655,7 +658,7 @@ export const AdminDashboardPage: React.FC = () => {
             </button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[640px] text-left text-xs">
               <thead className="border-b border-[#E8E3DA] text-[#77736D] uppercase tracking-[0.05em] text-[10px]">
                 <tr>
                   <th className="py-2.5 pr-4 font-semibold">Customer</th>
@@ -666,47 +669,64 @@ export const AdminDashboardPage: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EFECE6]">
-                {enquiries.slice(0, 5).map((enq) => (
-                  <tr key={enq.id} className="lux-row-interactive">
-                    <td className="py-3 pr-4">
-                      <div className="flex items-center gap-2.5">
-                        <span className="w-8 h-8 rounded-[4px] bg-[#171717] text-[#D4BE98] text-[10px] font-semibold flex items-center justify-center shrink-0">
-                          {getInitials(enq.name)}
-                        </span>
-                        <div className="min-w-0">
-                          <p className="font-semibold text-[#171717] truncate">{enq.name}</p>
-                          <p className="text-[#77736D] tabular-nums truncate">{enq.phone}</p>
+                {enquiries.slice(0, 5).map((enq) => {
+                  const canWhatsApp = isRealPhone(enq.phone) && !isNewsletterEnquiry(enq);
+                  const replyHref = canWhatsApp
+                    ? buildWhatsAppUrl(
+                        enq.phone,
+                        `Hi ${enq.name}, following up on your enquiry for ${enq.propertyTitle}.`
+                      )
+                    : '';
+                  return (
+                    <tr key={enq.id} className="lux-row-interactive">
+                      <td className="py-3 pr-4">
+                        <div className="flex items-center gap-2.5">
+                          <span className="w-8 h-8 rounded-[4px] bg-[#171717] text-[#D4BE98] text-[10px] font-semibold flex items-center justify-center shrink-0">
+                            {getInitials(enq.name)}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#171717] truncate">{enq.name}</p>
+                            <p className="text-[#77736D] tabular-nums truncate">{enq.phone}</p>
+                          </div>
                         </div>
-                      </div>
-                    </td>
-                    <td className="py-3 pr-4">
-                      <p className="font-medium text-[#171717] truncate max-w-[210px]">
-                        {enq.propertyTitle}
-                      </p>
-                      <p className="text-[#77736D] truncate">{enq.locality}</p>
-                    </td>
-                    <td className="py-3 pr-4">
-                      <StatusTag tone={getSourceTone(enq.source)} compact />
-                    </td>
-                    <td className="py-3 pr-4">
-                      <StatusTag tone={ENQUIRY_STATUS_TONE[enq.status]} showDot compact />
-                    </td>
-                    <td className="py-3 text-right">
-                      <a
-                        href={formatWhatsAppUrl(
-                          enq.phone,
-                          `Hi ${enq.name}, following up on your enquiry for ${enq.propertyTitle}.`
+                      </td>
+                      <td className="py-3 pr-4">
+                        <p className="font-medium text-[#171717] truncate max-w-[210px]">
+                          {enq.propertyTitle}
+                        </p>
+                        <p className="text-[#77736D] truncate">{enq.locality}</p>
+                      </td>
+                      <td className="py-3 pr-4">
+                        <StatusTag tone={getSourceTone(enq.source)} compact />
+                      </td>
+                      <td className="py-3 pr-4">
+                        <StatusTag tone={ENQUIRY_STATUS_TONE[enq.status]} showDot compact />
+                      </td>
+                      <td className="py-3 text-right">
+                        {replyHref ? (
+                          <a
+                            href={replyHref}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="lux-btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] whitespace-nowrap font-medium"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5 text-[#216E4E]" aria-hidden="true" />
+                            Reply
+                          </a>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => navigate('/admin/enquiries')}
+                            className="lux-btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] whitespace-nowrap font-medium text-[#77736D] cursor-pointer"
+                            title="No valid WhatsApp number — view enquiry details"
+                          >
+                            View
+                          </button>
                         )}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="lux-btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] whitespace-nowrap font-medium"
-                      >
-                        <MessageCircle className="w-3.5 h-3.5 text-[#216E4E]" aria-hidden="true" />
-                        Reply
-                      </a>
-                    </td>
-                  </tr>
-                ))}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
