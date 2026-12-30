@@ -14,40 +14,36 @@ import {
   usePanelTransition,
 } from '../../hooks/useAnimations';
 
+import {
+  ENQUIRY_FIELD_LIMITS,
+  isValidPhoneNumber,
+  mapCanonicalPropertyPurpose,
+  saveLocalEnquirySummary,
+  todayIsoDate,
+} from '../../lib/enquiryHelpers';
+
 type ContactMode = 'enquiry' | 'list' | 'visit';
 
 const contactSchema = z.object({
-  name: z.string().trim().min(2, 'Please enter your full name.'),
-  phone: z.string().trim().min(8, 'Please enter a valid phone number.'),
-  email: z.string().trim().email('Please enter a valid email address.').or(z.literal('')).optional(),
-  locality: z.string().trim().min(2, 'Please select or enter a locality.'),
-  budget: z.string().trim().optional(),
-  message: z.string().trim().max(1200).optional(),
+  name: z.string().trim().min(2, 'Please enter your full name.').max(ENQUIRY_FIELD_LIMITS.name),
+  phone: z
+    .string()
+    .trim()
+    .refine(isValidPhoneNumber, 'Please enter a valid 8–15 digit phone or WhatsApp number.'),
+  email: z
+    .string()
+    .trim()
+    .max(ENQUIRY_FIELD_LIMITS.email)
+    .email('Please enter a valid email address.')
+    .or(z.literal(''))
+    .optional(),
+  locality: z.string().trim().min(2, 'Please select or enter a locality.').max(ENQUIRY_FIELD_LIMITS.locality),
+  budget: z.string().trim().max(ENQUIRY_FIELD_LIMITS.budget).optional(),
+  message: z.string().trim().max(1000).optional(),
 });
 
-const MY_ENQUIRIES_KEY = 'aurelia_my_enquiries_v1';
-
-function saveLocalEnquirySummary(entry: {
-  title: string;
-  locality: string;
-  purpose: string;
-  date: string;
-}) {
-  try {
-    const existing = JSON.parse(localStorage.getItem(MY_ENQUIRIES_KEY) || '[]') as {
-      title: string;
-      locality: string;
-      purpose: string;
-      date: string;
-    }[];
-    localStorage.setItem(MY_ENQUIRIES_KEY, JSON.stringify([entry, ...existing].slice(0, 20)));
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export const ContactPage: React.FC = () => {
-  const { settings, route, submitEnquiry, showToast } = useApp();
+  const { settings, route, user, submitEnquiry, showToast } = useApp();
   const [mode, setMode] = useState<ContactMode>('enquiry');
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -55,10 +51,20 @@ export const ContactPage: React.FC = () => {
   const [locality, setLocality] = useState('Vashi');
   const [budget, setBudget] = useState('');
   const [propertyType, setPropertyType] = useState('3 BHK Residence');
+  const [preferredDate, setPreferredDate] = useState('');
+  const [tourFormat, setTourFormat] = useState<'In-Person Office' | 'Video Walkthrough'>(
+    'In-Person Office'
+  );
   const [message, setMessage] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    if (user.displayName) setName((prev) => prev || user.displayName || '');
+    if (user.email) setEmail((prev) => prev || user.email || '');
+  }, [user]);
   const bannerParallaxRef = useParallax<HTMLDivElement>(48);
   const bannerZoomRef = useSlowZoomMount<HTMLDivElement>(1.08, 1.25);
   const heroTextRef = useStaggeredText<HTMLDivElement>('.reveal-line', 0.05);
@@ -104,13 +110,27 @@ export const ContactPage: React.FC = () => {
       return;
     }
 
-    const active = modeConfig[mode];
+    const resolvedPurpose =
+      mode === 'list'
+        ? 'List Property'
+        : mode === 'visit'
+        ? 'Private Consultation'
+        : mapCanonicalPropertyPurpose(propertyType);
+
     const title =
       mode === 'list'
         ? `Owner Mandate: ${propertyType} in ${parsed.data.locality}`
         : mode === 'visit'
         ? `Private Consultation: ${propertyType}`
         : `General Enquiry: ${propertyType}`;
+
+    const details = [
+      mode === 'visit' ? `Format: ${tourFormat}.` : '',
+      mode === 'visit' && preferredDate ? `Preferred date: ${preferredDate}.` : '',
+      parsed.data.message || '',
+    ]
+      .filter(Boolean)
+      .join(' ');
 
     setSubmitting(true);
     try {
@@ -122,21 +142,23 @@ export const ContactPage: React.FC = () => {
         propertyCode: mode === 'list' ? 'MANDATE' : mode === 'visit' ? 'BRIEFING' : 'CONTACT',
         locality: parsed.data.locality,
         budget: parsed.data.budget || undefined,
-        purpose: active.purpose,
+        purpose: resolvedPurpose,
         source: mode === 'list' ? 'Owner' : 'Website',
-        message: parsed.data.message || '',
+        message: details,
       });
       saveLocalEnquirySummary({
         title,
         locality: parsed.data.locality,
-        purpose: active.purpose,
-        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+        purpose: resolvedPurpose,
       });
       setSubmitted(true);
-      setName('');
+      if (!user) {
+        setName('');
+        setEmail('');
+      }
       setPhone('');
-      setEmail('');
       setBudget('');
+      setPreferredDate('');
       setMessage('');
     } catch {
       showToast('Unable to send enquiry right now. Please try WhatsApp instead.', 'error');
@@ -256,6 +278,7 @@ export const ContactPage: React.FC = () => {
                     </label>
                     <input
                       type="text"
+                      maxLength={ENQUIRY_FIELD_LIMITS.name}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Your full name"
@@ -268,6 +291,7 @@ export const ContactPage: React.FC = () => {
                     </label>
                     <input
                       type="tel"
+                      maxLength={ENQUIRY_FIELD_LIMITS.phone}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98200 00000"
@@ -283,6 +307,7 @@ export const ContactPage: React.FC = () => {
                     </label>
                     <input
                       type="email"
+                      maxLength={ENQUIRY_FIELD_LIMITS.email}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="name@example.com"
@@ -314,6 +339,7 @@ export const ContactPage: React.FC = () => {
                     </label>
                     <input
                       type="text"
+                      maxLength={ENQUIRY_FIELD_LIMITS.locality}
                       value={locality}
                       onChange={(e) => setLocality(e.target.value)}
                       placeholder="e.g. Vashi Sector 14, Powai"
@@ -326,6 +352,7 @@ export const ContactPage: React.FC = () => {
                     </label>
                     <input
                       type="text"
+                      maxLength={ENQUIRY_FIELD_LIMITS.budget}
                       value={budget}
                       onChange={(e) => setBudget(e.target.value)}
                       placeholder={mode === 'list' ? 'e.g. ₹3.50 Cr' : 'e.g. ₹2 Cr – ₹4 Cr'}
@@ -334,12 +361,49 @@ export const ContactPage: React.FC = () => {
                   </div>
                 </div>
 
+                {mode === 'visit' && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                    <div>
+                      <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
+                        Preferred Date
+                      </label>
+                      <input
+                        type="date"
+                        min={todayIsoDate()}
+                        value={preferredDate}
+                        onChange={(e) => setPreferredDate(e.target.value)}
+                        className="w-full bg-[#F7F5F0] border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
+                        Consultation Format
+                      </label>
+                      <select
+                        value={tourFormat}
+                        onChange={(e) =>
+                          setTourFormat(
+                            e.target.value === 'Video Walkthrough'
+                              ? 'Video Walkthrough'
+                              : 'In-Person Office'
+                          )
+                        }
+                        className="w-full bg-[#F7F5F0] border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68]"
+                      >
+                        <option value="In-Person Office">In-Person Office</option>
+                        <option value="Video Walkthrough">Video Walkthrough</option>
+                      </select>
+                    </div>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
                     Message & Preferred Timing
                   </label>
                   <textarea
                     rows={4}
+                    maxLength={1000}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
                     placeholder="Tell us about your timeline, view preferences, parking needs, or society questions..."
@@ -355,7 +419,13 @@ export const ContactPage: React.FC = () => {
                     disabled={submitting}
                     className="bg-[#171717] text-white px-8 py-3.5 text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
                   >
-                    {submitting ? 'Submitting...' : mode === 'list' ? 'Submit Mandate' : 'Send Enquiry'}
+                    {submitting
+                      ? 'Submitting...'
+                      : mode === 'list'
+                      ? 'Submit Mandate'
+                      : mode === 'visit'
+                      ? 'Book Consultation'
+                      : 'Send Enquiry'}
                   </button>
                   <span className="text-xs text-[#77736D]">
                     100% confidential · No third-party spam

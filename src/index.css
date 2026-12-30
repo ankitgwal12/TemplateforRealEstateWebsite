@@ -225,44 +225,6 @@ input[type="range"].lux-slider::-moz-range-thumb {
   }
 }
 
-/* Dark studio range slider for 3D architectural dock */
-input[type="range"].studio-slider {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 9999px;
-  outline: none;
-}
-input[type="range"].studio-slider::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #B99A68;
-  border: 2px solid #171717;
-  cursor: pointer;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-input[type="range"].studio-slider::-webkit-slider-thumb:hover {
-  transform: scale(1.2);
-}
-input[type="range"].studio-slider::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 9999px;
-  background: #B99A68;
-  border: 2px solid #171717;
-  cursor: pointer;
-}
-
-.studio-radial-bg {
-  background:
-    radial-gradient(ellipse 70% 55% at 50% 42%, rgba(185, 154, 104, 0.14) 0%, rgba(11, 11, 13, 0) 68%),
-    linear-gradient(180deg, #0b0b0d 0%, #121215 55%, #0b0b0d 100%);
-}
-
 /* Unified Luxury CRM Micro-Interactions (compositor-only, <=200ms) */
 .lux-card-interactive {
   transition:

@@ -92,10 +92,10 @@ export const LEAD_STAGE_TONE: Record<LeadStage, CrmTone> = {
 };
 
 export const ENQUIRY_STATUS_TONE: Record<EnquiryStatus, CrmTone> = {
-  New: LEAD_STAGE_TONE.New,
-  Contacted: LEAD_STAGE_TONE.Contacted,
-  'Visit Scheduled': LEAD_STAGE_TONE['Site Visit'],
-  Converted: LEAD_STAGE_TONE.Converted,
+  New: { ...LEAD_STAGE_TONE.New, label: 'New' },
+  Contacted: { ...LEAD_STAGE_TONE.Contacted, label: 'Contacted' },
+  'Visit Scheduled': { ...LEAD_STAGE_TONE['Site Visit'], label: 'Visit Scheduled' },
+  Converted: { ...LEAD_STAGE_TONE.Converted, label: 'Converted' },
   Closed: {
     label: 'Closed',
     text: '#6E3B3B',
@@ -106,16 +106,16 @@ export const ENQUIRY_STATUS_TONE: Record<EnquiryStatus, CrmTone> = {
 };
 
 export const VISIT_STATUS_TONE: Record<VisitStatus, CrmTone> = {
-  Pending: LEAD_STAGE_TONE['Site Visit'],
-  Confirmed: LEAD_STAGE_TONE.Contacted,
-  Completed: LEAD_STAGE_TONE.Converted,
-  Cancelled: LEAD_STAGE_TONE.Lost,
+  Pending: { ...LEAD_STAGE_TONE['Site Visit'], label: 'Pending' },
+  Confirmed: { ...LEAD_STAGE_TONE.Contacted, label: 'Confirmed' },
+  Completed: { ...LEAD_STAGE_TONE.Converted, label: 'Completed' },
+  Cancelled: { ...LEAD_STAGE_TONE.Lost, label: 'Cancelled' },
 };
 
 export const LISTING_STATUS_TONE: Record<ListingStatus, CrmTone> = {
-  Published: LEAD_STAGE_TONE.Converted,
-  Draft: LEAD_STAGE_TONE.New,
-  'Under Negotiation': LEAD_STAGE_TONE.Negotiation,
+  Published: { ...LEAD_STAGE_TONE.Converted, label: 'Published' },
+  Draft: { ...LEAD_STAGE_TONE.New, label: 'Draft' },
+  'Under Negotiation': { ...LEAD_STAGE_TONE.Negotiation, label: 'Under Negotiation' },
   Sold: {
     label: 'Sold',
     text: '#F7F5F0',
@@ -123,7 +123,7 @@ export const LISTING_STATUS_TONE: Record<ListingStatus, CrmTone> = {
     border: '#171717',
     accent: '#B99A68',
   },
-  Rented: LEAD_STAGE_TONE.Qualified,
+  Rented: { ...LEAD_STAGE_TONE.Qualified, label: 'Rented' },
   Archived: {
     label: 'Archived',
     text: '#645F58',
@@ -133,16 +133,73 @@ export const LISTING_STATUS_TONE: Record<ListingStatus, CrmTone> = {
   },
 };
 
+export interface ListingStatusMeta {
+  value: ListingStatus;
+  label: string;
+  description: string;
+  tabDot: string;
+}
+
+export const LISTING_STATUS_OPTIONS: ListingStatusMeta[] = [
+  {
+    value: 'Published',
+    label: 'Published',
+    description: 'Live on storefront',
+    tabDot: '#216E4E',
+  },
+  {
+    value: 'Draft',
+    label: 'Draft',
+    description: 'Hidden work in progress',
+    tabDot: '#8A847A',
+  },
+  {
+    value: 'Under Negotiation',
+    label: 'Under Negotiation',
+    description: 'Active offer discussion',
+    tabDot: '#B99A68',
+  },
+  {
+    value: 'Sold',
+    label: 'Sold',
+    description: 'Closed sale mandate',
+    tabDot: '#171717',
+  },
+  {
+    value: 'Rented',
+    label: 'Rented',
+    description: 'Leased to tenant',
+    tabDot: '#5C549F',
+  },
+  {
+    value: 'Archived',
+    label: 'Archived',
+    description: 'Stored off-market',
+    tabDot: '#A8A29E',
+  },
+];
+
+export function getListingStatusTone(status?: string): CrmTone {
+  if (!status) return LISTING_STATUS_TONE.Draft;
+  const direct = LISTING_STATUS_TONE[status as ListingStatus];
+  if (direct) return direct;
+  const lower = status.trim().toLowerCase();
+  const match = (Object.keys(LISTING_STATUS_TONE) as ListingStatus[]).find(
+    (k) => k.toLowerCase() === lower
+  );
+  return match ? LISTING_STATUS_TONE[match] : LISTING_STATUS_TONE.Draft;
+}
+
 export const TESTIMONIAL_STATUS_TONE: Record<TestimonialStatus, CrmTone> = {
-  Published: LEAD_STAGE_TONE.Converted,
-  Draft: LEAD_STAGE_TONE.New,
-  Hidden: LISTING_STATUS_TONE.Archived,
+  Published: { ...LEAD_STAGE_TONE.Converted, label: 'Published' },
+  Draft: { ...LEAD_STAGE_TONE.New, label: 'Draft' },
+  Hidden: { ...LISTING_STATUS_TONE.Archived, label: 'Hidden' },
 };
 
 export const INVITE_STATUS_TONE: Record<AdminInviteStatus, CrmTone> = {
-  Pending: LEAD_STAGE_TONE['Site Visit'],
-  Accepted: LEAD_STAGE_TONE.Converted,
-  Revoked: LEAD_STAGE_TONE.Lost,
+  Pending: { ...LEAD_STAGE_TONE['Site Visit'], label: 'Pending' },
+  Accepted: { ...LEAD_STAGE_TONE.Converted, label: 'Accepted' },
+  Revoked: { ...LEAD_STAGE_TONE.Lost, label: 'Revoked' },
 };
 
 export const AGENT_ROLE_TONE: Record<AgentRole, CrmTone> = {

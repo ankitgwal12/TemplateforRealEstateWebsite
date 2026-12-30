@@ -31,7 +31,7 @@ export function validateBrokerAccessRequest(
     return { ok: false, error: 'Please enter your full name (at least 2 characters).' };
   }
   if (!EMAIL_REGEX.test(email)) {
-    return { ok: false, error: 'Please enter a valid Google email address that you will sign in with.' };
+    return { ok: false, error: 'Please enter a valid email address that you will sign in with.' };
   }
   const phoneDigits = phone.replace(/\D/g, '');
   if (phoneDigits.length < 7 || phone.length < 6) {
@@ -51,7 +51,7 @@ export function buildBrokerAccessEnquiryPayload(input: BrokerAccessRequestInput)
   const details = [
     input.agencyName ? `Agency: ${input.agencyName}` : 'Agency: Independent / Internal Team',
     `MahaRERA: ${input.reraId || 'Pending'}`,
-    `Google Email: ${input.email}`,
+    `Sign-In Email: ${input.email}`,
     input.notes ? `Note: ${input.notes}` : '',
   ]
     .filter(Boolean)

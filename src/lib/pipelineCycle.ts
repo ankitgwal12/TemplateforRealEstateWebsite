@@ -236,6 +236,16 @@ export function isBrokerageRegistrationEnquiry(
   );
 }
 
+/** Check whether an enquiry is a footer journal/newsletter subscription */
+export function isNewsletterEnquiry(
+  enquiry: Pick<EnquiryRecord, 'purpose' | 'propertyCode'>
+): boolean {
+  return (
+    enquiry.purpose.trim().toLowerCase() === 'newsletter' ||
+    (enquiry.propertyCode || '').trim().toUpperCase() === 'JOURNAL'
+  );
+}
+
 /** Normalize phone numbers to last 10 digits for reliable cross-entity matching */
 export function normalizePhoneKey(phone?: string): string {
   const digits = (phone || '').replace(/\D/g, '');

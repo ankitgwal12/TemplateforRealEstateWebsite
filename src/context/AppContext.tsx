@@ -1,35 +1,36 @@
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import {
-  User,
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut as firebaseSignOut,
-} from 'firebase/auth';
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  getDocs,
-  limit,
-  query,
-  serverTimestamp,
-  setDoc,
-  updateDoc,
-  where,
-  writeBatch,
-} from 'firebase/firestore';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BOOTSTRAPPED_ADMIN_EMAIL,
-  OperationType,
-  auth,
-  db,
-  googleProvider,
-  handleFirestoreError,
-  testConnection,
-} from '../lib/firebase';
-import { applyBrandCssVariables, safeId } from '../lib/utils';
-import { prepareDocForCreate, prepareDocForUpdate } from '../lib/firestoreSanitize';
+  type AppUser,
+  checkSupabaseConnection,
+  getSupabaseClient,
+  handleSupabaseError,
+  isSupabaseConfigured,
+  supabase,
+  toAppUser,
+} from '../lib/supabase';
+import {
+  SUPABASE_TABLES,
+  type DbRow,
+  mapAdminFromDb,
+  mapAdminInviteFromDb,
+  mapAdminInviteToDb,
+  mapAgentFromDb,
+  mapAgentToDb,
+  mapEnquiryFromDb,
+  mapEnquiryToDb,
+  mapLeadFromDb,
+  mapLeadToDb,
+  mapPropertyFromDb,
+  mapPropertyToDb,
+  mapSettingsFromDb,
+  mapSettingsToDb,
+  mapSiteVisitFromDb,
+  mapSiteVisitToDb,
+  mapTestimonialFromDb,
+  mapTestimonialToDb,
+} from '../lib/supabaseMappers';
+import { applyBrandCssVariables, getInitials, safeId } from '../lib/utils';
 import {
   DEFAULT_SITE_SETTINGS,
   INITIAL_AGENTS,
@@ -40,6 +41,7 @@ import {
   INITIAL_VISITS,
 } from '../data/seedData';
 import { hydratePropertyMedia, isLegacyStitchUrl } from '../lib/propertyMediaCatalog';
+import { getEnquiryConfirmationMessage } from '../lib/enquiryHelpers';
 import {
   MAX_NEXT_FOLLOWUP_LENGTH,
   MAX_NOTES_LENGTH,
@@ -53,8 +55,7 @@ import {
   getPropertyStatusForConvertedLead,
   normalizeLeadPurpose,
 } from '../lib/pipelineCycle';
-import { getInitials } from '../lib/utils';
-import {
+import type {
   AdminAccessRole,
   AdminInviteRecord,
   AdminInviteStatus,
@@ -84,15 +85,31 @@ export interface ToastMessage {
 interface AppContextValue {
   route: string;
   navigate: (path: string) => void;
-  user: User | null;
+  user: AppUser | null;
   authReady: boolean;
   isAdmin: boolean;
   adminRole: AdminAccessRole | null;
   checkingAdmin: boolean;
   lastInviteStatus: AdminInviteStatus | 'None';
-  signInWithGoogle: () => Promise<boolean>;
+  isPasswordRecovery: boolean;
+  signInWithEmail: (
+    email: string,
+    password: string
+  ) => Promise<{ ok: boolean; isAdmin?: boolean; needsConfirmation?: boolean; error?: string }>;
+  signUpWithEmail: (
+    email: string,
+    password: string,
+    fullName?: string,
+    redirectHash?: string
+  ) => Promise<{ ok: boolean; needsConfirmation?: boolean; error?: string }>;
+  sendPasswordResetEmail: (email: string) => Promise<{ ok: boolean; error?: string }>;
+  updatePassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
+  resendConfirmationEmail: (
+    email: string,
+    redirectHash?: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   recheckAdminAccess: () => Promise<boolean>;
-  signOut: () => Promise<void>;
+  signOut: (redirectTo?: string) => Promise<void>;
 
   properties: PropertyRecord[];
   publishedProperties: PropertyRecord[];
@@ -106,9 +123,9 @@ interface AppContextValue {
   adminInvites: AdminInviteRecord[];
   pendingInvite: AdminInviteRecord | null;
   settings: SiteSettings;
-  dataSource: 'seed' | 'firestore';
+  dataSource: 'seed' | 'supabase';
   adminLoading: boolean;
-  hasFirestoreSeeded: boolean;
+  hasDatabaseSeeded: boolean;
 
   favorites: string[];
   toggleFavorite: (id: string) => void;
@@ -209,16 +226,6 @@ function readHashRoute(): string {
   return raw.startsWith('/') ? raw : `/${raw}`;
 }
 
-function stripUndefined<T extends Record<string, unknown>>(obj: T): Record<string, unknown> {
-  const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(obj)) {
-    if (v !== undefined && k !== 'id') {
-      out[k] = v;
-    }
-  }
-  return out;
-}
-
 function generateInviteCode(): string {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = new Uint8Array(6);
@@ -236,12 +243,16 @@ function generateInviteCode(): string {
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [route, setRoute] = useState<string>(() => readHashRoute());
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<AppUser | null>(null);
+  const userRef = useRef<AppUser | null>(null);
+  userRef.current = user;
+
   const [authReady, setAuthReady] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminRole, setAdminRole] = useState<AdminAccessRole | null>(null);
   const [checkingAdmin, setCheckingAdmin] = useState(false);
   const [lastInviteStatus, setLastInviteStatus] = useState<AdminInviteStatus | 'None'>('None');
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false);
 
   const [properties, setProperties] = useState<PropertyRecord[]>(INITIAL_PROPERTIES);
   const [testimonials, setTestimonials] = useState<TestimonialRecord[]>(INITIAL_TESTIMONIALS);
@@ -253,9 +264,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [adminInvites, setAdminInvites] = useState<AdminInviteRecord[]>([]);
   const [pendingInvite, setPendingInvite] = useState<AdminInviteRecord | null>(null);
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
-  const [dataSource, setDataSource] = useState<'seed' | 'firestore'>('seed');
+  const [dataSource, setDataSource] = useState<'seed' | 'supabase'>('seed');
   const [adminLoading, setAdminLoading] = useState(false);
-  const [hasFirestoreSeeded, setHasFirestoreSeeded] = useState(false);
+  const [hasDatabaseSeeded, setHasDatabaseSeeded] = useState(false);
 
   const [favorites, setFavorites] = useState<string[]>(() => {
     try {
@@ -317,23 +328,34 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [showToast]
   );
 
-  // Startup connection check
+  // Quiet startup connectivity check
   useEffect(() => {
-    void testConnection();
+    if (!isSupabaseConfigured) return;
+    void checkSupabaseConnection().then((res) => {
+      if (!res.ok && res.message) {
+        console.warn('Supabase connection check:', res.message);
+      }
+    });
   }, []);
 
-  // Load public catalog & settings from Firestore
+  // Load public catalog & settings from Supabase (graceful fallback to starter catalog if schema not yet applied)
   const refreshPublicData = useCallback(async () => {
+    if (!supabase) return;
     try {
-      const settingsSnap = await getDoc(doc(db, 'siteSettings', 'brand'));
-      if (settingsSnap.exists()) {
-        const data = settingsSnap.data() as Partial<SiteSettings>;
+      const [settingsRes, propsRes, testRes] = await Promise.all([
+        supabase.from(SUPABASE_TABLES.siteSettings).select('*').eq('id', 'brand').maybeSingle(),
+        supabase.from(SUPABASE_TABLES.properties).select('*').eq('status', 'Published').limit(50),
+        supabase.from(SUPABASE_TABLES.testimonials).select('*').eq('status', 'Published').limit(20),
+      ]);
+
+      if (settingsRes.data) {
+        const data = mapSettingsFromDb(settingsRes.data as DbRow);
         setSettings((prev) => ({
           ...prev,
           ...data,
           heroBackgroundUrl: isLegacyStitchUrl(data.heroBackgroundUrl)
             ? prev.heroBackgroundUrl
-            : data.heroBackgroundUrl!,
+            : data.heroBackgroundUrl || prev.heroBackgroundUrl,
           sectionsEnabled: {
             ...prev.sectionsEnabled,
             ...(data.sectionsEnabled || {}),
@@ -345,40 +367,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }));
       }
 
-      const propsQ = query(
-        collection(db, 'properties'),
-        where('status', '==', 'Published'),
-        limit(50)
-      );
-      const propsSnap = await getDocs(propsQ);
-      if (!propsSnap.empty) {
-        const list = propsSnap.docs.map((d) =>
-          hydratePropertyMedia({
-            id: d.id,
-            ...(d.data() as Omit<PropertyRecord, 'id'>),
-          })
-        );
+      if (propsRes.data && propsRes.data.length > 0) {
+        const list = propsRes.data.map((row) => hydratePropertyMedia(mapPropertyFromDb(row as DbRow)));
         setProperties(list);
-        setDataSource('firestore');
-        setHasFirestoreSeeded(true);
+        setDataSource('supabase');
+        setHasDatabaseSeeded(true);
       }
 
-      const testQ = query(
-        collection(db, 'testimonials'),
-        where('status', '==', 'Published'),
-        limit(20)
-      );
-      const testSnap = await getDocs(testQ);
-      if (!testSnap.empty) {
-        const list = testSnap.docs.map((d) => ({
-          id: d.id,
-          ...(d.data() as Omit<TestimonialRecord, 'id'>),
-        }));
-        setTestimonials(list);
+      if (testRes.data && testRes.data.length > 0) {
+        setTestimonials(testRes.data.map((row) => mapTestimonialFromDb(row as DbRow)));
       }
     } catch (error) {
-      // Keep graceful starter catalog visible for public storefront if rules deny or offline
-      console.warn('Public Firestore fetch fallback active:', error);
+      console.warn('Public Supabase fetch fallback active:', error);
     }
   }, []);
 
@@ -386,9 +386,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     void refreshPublicData();
   }, [refreshPublicData]);
 
-  // Unified admin access resolver shared by auth listener, sign-in, and manual refresh
-  const resolveAdminAccessForUser = useCallback(async (targetUser: User | null): Promise<boolean> => {
-    if (!targetUser) {
+  // Unified admin RBAC resolver
+  const resolveAdminAccessForUser = useCallback(async (targetUser: AppUser | null): Promise<boolean> => {
+    if (!targetUser || !supabase) {
       setIsAdmin(false);
       setAdminRole(null);
       setPendingInvite(null);
@@ -410,11 +410,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return true;
       }
 
-      const adminDoc = await getDoc(doc(db, 'admins', targetUser.uid));
-      if (adminDoc.exists()) {
-        const data = adminDoc.data() as Partial<AdminUserRecord>;
+      const { data: adminRow } = await supabase
+        .from(SUPABASE_TABLES.admins)
+        .select('uid, email, role, added_by, created_at')
+        .eq('uid', targetUser.uid)
+        .maybeSingle();
+
+      if (adminRow) {
+        const mapped = mapAdminFromDb(adminRow as DbRow);
         setIsAdmin(true);
-        setAdminRole(data.role === 'Principal Broker' ? 'Principal Broker' : 'Admin');
+        setAdminRole(mapped.role === 'Principal Broker' ? 'Principal Broker' : 'Admin');
         setPendingInvite(null);
         setLastInviteStatus('Accepted');
         return true;
@@ -424,18 +429,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setAdminRole(null);
 
       if (targetUser.emailVerified && targetUser.email) {
-        const emailKey = targetUser.email.trim().toLowerCase();
-        try {
-          const inviteSnap = await getDoc(doc(db, 'adminInvites', emailKey));
-          if (inviteSnap.exists()) {
-            const inviteData = inviteSnap.data() as AdminInviteRecord;
-            setLastInviteStatus(inviteData.status);
-            setPendingInvite(inviteData.status === 'Pending' ? inviteData : null);
-          } else {
-            setLastInviteStatus('None');
-            setPendingInvite(null);
-          }
-        } catch {
+        // Use RPC so non-admins never read public.admin_invites directly or see invite_code
+        const { data: inviteRows } = await supabase.rpc('get_my_invite_status');
+        const inviteRow = Array.isArray(inviteRows) ? inviteRows[0] : inviteRows;
+
+        if (inviteRow) {
+          const inviteData = mapAdminInviteFromDb({ ...(inviteRow as DbRow), invite_code: '' });
+          setLastInviteStatus(inviteData.status);
+          setPendingInvite(inviteData.status === 'Pending' ? inviteData : null);
+        } else {
           setLastInviteStatus('None');
           setPendingInvite(null);
         }
@@ -455,123 +457,137 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, []);
 
-  // Auth listener & admin role check
+  // Auth listener & initial session hydration
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser);
-      await resolveAdminAccessForUser(nextUser);
+    if (!supabase) {
       setAuthReady(true);
+      return;
+    }
+    let active = true;
+
+    void supabase.auth.getSession().then(async ({ data }) => {
+      if (!active) return;
+      const appUser = toAppUser(data.session?.user ?? null);
+      setUser(appUser);
+      await resolveAdminAccessForUser(appUser);
+      if (active) setAuthReady(true);
     });
-    return () => unsub();
-  }, [resolveAdminAccessForUser]);
+
+    const { data: authSub } = supabase.auth.onAuthStateChange((event, session) => {
+      const appUser = toAppUser(session?.user ?? null);
+      setUser(appUser);
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true);
+        navigate('/reset-password');
+      }
+      void resolveAdminAccessForUser(appUser).finally(() => {
+        if (active) setAuthReady(true);
+      });
+    });
+
+    return () => {
+      active = false;
+      authSub.subscription.unsubscribe();
+    };
+  }, [navigate, resolveAdminAccessForUser]);
 
   const refreshAdminData = useCallback(async () => {
-    if (!auth.currentUser || !isAdmin) return;
+    if (!supabase || !userRef.current || !isAdmin) return;
     setAdminLoading(true);
     try {
       const [
-        propsSnap,
-        enqSnap,
-        leadsSnap,
-        visitsSnap,
-        agentsSnap,
-        testSnap,
-        settingsSnap,
-        adminsSnap,
-        invitesSnap,
+        propsRes,
+        enqRes,
+        leadsRes,
+        visitsRes,
+        agentsRes,
+        testRes,
+        settingsRes,
+        adminsRes,
+        invitesRes,
       ] = await Promise.all([
-        getDocs(query(collection(db, 'properties'), limit(100))),
-        getDocs(query(collection(db, 'enquiries'), limit(100))),
-        getDocs(query(collection(db, 'leads'), limit(100))),
-        getDocs(query(collection(db, 'siteVisits'), limit(100))),
-        getDocs(query(collection(db, 'agents'), limit(50))),
-        getDocs(query(collection(db, 'testimonials'), limit(50))),
-        getDoc(doc(db, 'siteSettings', 'brand')),
-        getDocs(query(collection(db, 'admins'), limit(50))),
-        getDocs(query(collection(db, 'adminInvites'), limit(50))),
+        supabase.from(SUPABASE_TABLES.properties).select('*').limit(100),
+        supabase.from(SUPABASE_TABLES.enquiries).select('*').limit(100),
+        supabase.from(SUPABASE_TABLES.leads).select('*').limit(100),
+        supabase.from(SUPABASE_TABLES.siteVisits).select('*').limit(100),
+        supabase.from(SUPABASE_TABLES.agents).select('*').limit(50),
+        supabase.from(SUPABASE_TABLES.testimonials).select('*').limit(50),
+        supabase.from(SUPABASE_TABLES.siteSettings).select('*').eq('id', 'brand').maybeSingle(),
+        supabase.from(SUPABASE_TABLES.admins).select('*').limit(50),
+        supabase.from(SUPABASE_TABLES.adminInvites).select('*').limit(50),
       ]);
 
-      setAdminUsers(
-        adminsSnap.docs.map((d) => ({
-          uid: d.id,
-          ...(d.data() as Omit<AdminUserRecord, 'uid'>),
-        }))
-      );
-      setAdminInvites(
-        invitesSnap.docs.map((d) => ({
-          ...(d.data() as AdminInviteRecord),
-          email: d.id,
-        }))
-      );
+      const firstError =
+        propsRes.error ||
+        enqRes.error ||
+        leadsRes.error ||
+        visitsRes.error ||
+        agentsRes.error ||
+        testRes.error ||
+        settingsRes.error ||
+        adminsRes.error ||
+        invitesRes.error;
+      if (firstError) throw firstError;
+
+      setAdminUsers((adminsRes.data || []).map((r) => mapAdminFromDb(r as DbRow)));
+      setAdminInvites((invitesRes.data || []).map((r) => mapAdminInviteFromDb(r as DbRow)));
+
+      const propsData = propsRes.data || [];
+      const enqData = enqRes.data || [];
+      const leadsData = leadsRes.data || [];
+      const visitsData = visitsRes.data || [];
+      const agentsData = agentsRes.data || [];
+      const testData = testRes.data || [];
+      const settingsData = settingsRes.data;
 
       const coreSeeded =
-        !propsSnap.empty && !agentsSnap.empty && !leadsSnap.empty && settingsSnap.exists();
+        propsData.length > 0 && agentsData.length > 0 && leadsData.length > 0 && Boolean(settingsData);
       const anySeeded =
-        !propsSnap.empty ||
-        !enqSnap.empty ||
-        !leadsSnap.empty ||
-        !visitsSnap.empty ||
-        !agentsSnap.empty ||
-        !testSnap.empty ||
-        settingsSnap.exists();
+        propsData.length > 0 ||
+        enqData.length > 0 ||
+        leadsData.length > 0 ||
+        visitsData.length > 0 ||
+        agentsData.length > 0 ||
+        testData.length > 0 ||
+        Boolean(settingsData);
 
-      setHasFirestoreSeeded(coreSeeded);
+      setHasDatabaseSeeded(coreSeeded);
 
       if (anySeeded) {
-        setDataSource('firestore');
-        if (!propsSnap.empty) {
-          setProperties(
-            propsSnap.docs.map((d) =>
-              hydratePropertyMedia({ id: d.id, ...(d.data() as Omit<PropertyRecord, 'id'>) })
-            )
-          );
+        setDataSource('supabase');
+        if (propsData.length > 0) {
+          setProperties(propsData.map((r) => hydratePropertyMedia(mapPropertyFromDb(r as DbRow))));
         }
-        if (!enqSnap.empty) {
-          setEnquiries(
-            enqSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<EnquiryRecord, 'id'>) }))
-          );
+        if (enqData.length > 0) {
+          setEnquiries(enqData.map((r) => mapEnquiryFromDb(r as DbRow)));
         }
-        if (!leadsSnap.empty) {
-          setLeads(
-            leadsSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<LeadRecord, 'id'>) }))
-          );
+        if (leadsData.length > 0) {
+          setLeads(leadsData.map((r) => mapLeadFromDb(r as DbRow)));
         }
-        if (!visitsSnap.empty) {
-          setSiteVisits(
-            visitsSnap.docs.map((d) => ({
-              id: d.id,
-              ...(d.data() as Omit<SiteVisitRecord, 'id'>),
-            }))
-          );
+        if (visitsData.length > 0) {
+          setSiteVisits(visitsData.map((r) => mapSiteVisitFromDb(r as DbRow)));
         }
-        if (!agentsSnap.empty) {
-          setAgents(
-            agentsSnap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<AgentRecord, 'id'>) }))
-          );
+        if (agentsData.length > 0) {
+          setAgents(agentsData.map((r) => mapAgentFromDb(r as DbRow)));
         }
-        if (!testSnap.empty) {
-          setTestimonials(
-            testSnap.docs.map((d) => ({
-              id: d.id,
-              ...(d.data() as Omit<TestimonialRecord, 'id'>),
-            }))
-          );
+        if (testData.length > 0) {
+          setTestimonials(testData.map((r) => mapTestimonialFromDb(r as DbRow)));
         }
-        if (settingsSnap.exists()) {
-          const data = settingsSnap.data() as Partial<SiteSettings>;
+        if (settingsData) {
+          const data = mapSettingsFromDb(settingsData as DbRow);
           setSettings((prev) => ({
             ...prev,
             ...data,
             heroBackgroundUrl: isLegacyStitchUrl(data.heroBackgroundUrl)
               ? prev.heroBackgroundUrl
-              : data.heroBackgroundUrl!,
+              : data.heroBackgroundUrl || prev.heroBackgroundUrl,
             sectionsEnabled: { ...prev.sectionsEnabled, ...(data.sectionsEnabled || {}) },
             routingRules: { ...prev.routingRules, ...(data.routingRules || {}) },
           }));
         }
       }
     } catch (error) {
-      handleFirestoreError(error, OperationType.LIST, 'admin_dashboard');
+      handleSupabaseError(error, 'list', 'admin_dashboard');
     } finally {
       setAdminLoading(false);
     }
@@ -580,46 +596,166 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     if (authReady && user && isAdmin) {
       void refreshAdminData().catch(() => {
-        showToast('Unable to load live admin data. Please check permissions.', 'error');
+        showToast('Unable to load live admin data. Please check Supabase schema and RLS.', 'error');
       });
     }
   }, [authReady, user, isAdmin, refreshAdminData, showToast]);
 
-  const signInWithGoogle = useCallback(async () => {
-    try {
-      const result = await signInWithPopup(auth, googleProvider);
-      const signedIn = result.user;
-      setUser(signedIn);
-      const granted = await resolveAdminAccessForUser(signedIn);
-      if (granted) {
-        showToast(`Welcome back, ${signedIn.displayName || 'Advisor'}.`);
-        return true;
+  const signInWithEmail = useCallback(
+    async (email: string, password: string) => {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!cleanEmail || !password) {
+        return { ok: false, error: 'Enter both your email address and password.' };
       }
-      if (signedIn.emailVerified && signedIn.email) {
-        const emailKey = signedIn.email.trim().toLowerCase();
-        try {
-          const inviteSnap = await getDoc(doc(db, 'adminInvites', emailKey));
-          if (inviteSnap.exists() && (inviteSnap.data() as AdminInviteRecord).status === 'Pending') {
-            showToast('Invite found! Enter your one-time access code to activate CRM access.', 'info');
-            return false;
-          }
-        } catch {
-          // fall through to standard notice
+      try {
+        const client = getSupabaseClient();
+        const { data, error } = await client.auth.signInWithPassword({
+          email: cleanEmail,
+          password,
+        });
+        if (error) {
+          const msg = error.message || 'Unable to sign in.';
+          const needsConfirmation = /email not confirmed|confirm your email/i.test(msg);
+          return {
+            ok: false,
+            needsConfirmation,
+            error: needsConfirmation
+              ? 'Please verify your email address using the confirmation link sent to your inbox before signing in.'
+              : /invalid login credentials/i.test(msg)
+              ? 'Incorrect email or password. Please try again or reset your password.'
+              : msg,
+          };
         }
+        const appUser = toAppUser(data.user ?? data.session?.user ?? null);
+        setUser(appUser);
+        userRef.current = appUser;
+        const granted = await resolveAdminAccessForUser(appUser);
+        showToast(granted ? 'Signed in to Agency CRM.' : 'Welcome back.');
+        return { ok: true, isAdmin: granted };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Unable to sign in.';
+        return { ok: false, error: msg };
       }
-      showToast('Signed in, but this Google account does not yet have an active broker invite.', 'info');
-      return false;
-    } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Sign-in cancelled.';
-      showToast(msg, 'error');
-      return false;
-    }
-  }, [resolveAdminAccessForUser, showToast]);
+    },
+    [resolveAdminAccessForUser, showToast]
+  );
+
+  const signUpWithEmail = useCallback(
+    async (email: string, password: string, fullName?: string, redirectHash = '#/login') => {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!cleanEmail) {
+        return { ok: false, error: 'Please enter a valid email address.' };
+      }
+      if (password.length < 8) {
+        return { ok: false, error: 'Password must be at least 8 characters long.' };
+      }
+      try {
+        const client = getSupabaseClient();
+        const emailRedirectTo = `${window.location.origin}/${redirectHash}`;
+        const { data, error } = await client.auth.signUp({
+          email: cleanEmail,
+          password,
+          options: {
+            emailRedirectTo,
+            data: fullName?.trim() ? { full_name: fullName.trim() } : undefined,
+          },
+        });
+        if (error) {
+          return { ok: false, error: error.message || 'Could not create account.' };
+        }
+        if (data.session) {
+          const appUser = toAppUser(data.session.user);
+          setUser(appUser);
+          userRef.current = appUser;
+          await resolveAdminAccessForUser(appUser);
+          showToast('Account created and signed in.');
+          return { ok: true, needsConfirmation: false };
+        }
+        showToast('Verification link sent to your email inbox.', 'info');
+        return { ok: true, needsConfirmation: true };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Could not create account.';
+        return { ok: false, error: msg };
+      }
+    },
+    [resolveAdminAccessForUser, showToast]
+  );
+
+  const sendPasswordResetEmail = useCallback(
+    async (email: string) => {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!cleanEmail) {
+        return { ok: false, error: 'Please enter your email address.' };
+      }
+      try {
+        const client = getSupabaseClient();
+        const redirectTo = `${window.location.origin}/#/reset-password`;
+        const { error } = await client.auth.resetPasswordForEmail(cleanEmail, { redirectTo });
+        if (error) {
+          return { ok: false, error: error.message || 'Could not send reset email.' };
+        }
+        showToast('Password reset link sent if an account exists for this email.', 'info');
+        return { ok: true };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Could not send reset email.';
+        return { ok: false, error: msg };
+      }
+    },
+    [showToast]
+  );
+
+  const updatePassword = useCallback(
+    async (newPassword: string) => {
+      if (newPassword.length < 8) {
+        return { ok: false, error: 'Password must be at least 8 characters long.' };
+      }
+      try {
+        const client = getSupabaseClient();
+        const { error } = await client.auth.updateUser({ password: newPassword });
+        if (error) {
+          return { ok: false, error: error.message || 'Could not update password.' };
+        }
+        setIsPasswordRecovery(false);
+        showToast('Password updated successfully.');
+        return { ok: true };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Could not update password.';
+        return { ok: false, error: msg };
+      }
+    },
+    [showToast]
+  );
+
+  const resendConfirmationEmail = useCallback(
+    async (email: string, redirectHash = '#/login') => {
+      const cleanEmail = email.trim().toLowerCase();
+      if (!cleanEmail) {
+        return { ok: false, error: 'Please enter your email address.' };
+      }
+      try {
+        const client = getSupabaseClient();
+        const { error } = await client.auth.resend({
+          type: 'signup',
+          email: cleanEmail,
+          options: { emailRedirectTo: `${window.location.origin}/${redirectHash}` },
+        });
+        if (error) {
+          return { ok: false, error: error.message || 'Could not resend verification email.' };
+        }
+        showToast('Confirmation email sent. Check your inbox and spam folder.', 'info');
+        return { ok: true };
+      } catch (error) {
+        const msg = error instanceof Error ? error.message : 'Could not resend verification email.';
+        return { ok: false, error: msg };
+      }
+    },
+    [showToast]
+  );
 
   const recheckAdminAccess = useCallback(async () => {
-    const current = auth.currentUser;
+    const current = userRef.current;
     if (!current) {
-      showToast('Sign in with Google first to check access.', 'info');
+      showToast('Sign in with your email and password first to check access.', 'info');
       return false;
     }
     const granted = await resolveAdminAccessForUser(current);
@@ -631,122 +767,77 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return granted;
   }, [resolveAdminAccessForUser, showToast]);
 
-  const signOut = useCallback(async () => {
-    await firebaseSignOut(auth);
-    setUser(null);
-    setIsAdmin(false);
-    setAdminRole(null);
-    setPendingInvite(null);
-    setLastInviteStatus('None');
-    // Clear sensitive CRM records from memory on sign-out
-    setEnquiries([]);
-    setLeads([]);
-    setSiteVisits([]);
-    setAdminUsers([]);
-    setAdminInvites([]);
-    showToast('Signed out of Agency CRM.', 'info');
-    navigate('/admin/login');
-  }, [navigate, showToast]);
+  const signOut = useCallback(
+    async (redirectTo = '/admin/login') => {
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+      setUser(null);
+      setIsAdmin(false);
+      setAdminRole(null);
+      setPendingInvite(null);
+      setLastInviteStatus('None');
+      setIsPasswordRecovery(false);
+      setEnquiries([]);
+      setLeads([]);
+      setSiteVisits([]);
+      setAdminUsers([]);
+      setAdminInvites([]);
+      showToast('Signed out successfully.', 'info');
+      navigate(redirectTo);
+    },
+    [navigate, showToast]
+  );
 
-  // Explicit admin starter seed action (idempotent: only creates missing documents so existing edits & immutable createdAt/createdBy are preserved)
+  // Explicit admin starter seed action (idempotent: ignoreDuplicates preserves existing edits)
   const seedStarterData = useCallback(async () => {
-    const uid = auth.currentUser?.uid;
+    const uid = userRef.current?.uid;
     if (!uid || !isAdmin) {
       showToast('Admin authentication required to sync starter data.', 'error');
       return;
     }
     try {
-      const [propsSnap, testSnap, enqSnap, leadsSnap, visitsSnap, agentsSnap, settingsSnap] =
-        await Promise.all([
-          getDocs(query(collection(db, 'properties'), limit(100))),
-          getDocs(query(collection(db, 'testimonials'), limit(100))),
-          getDocs(query(collection(db, 'enquiries'), limit(100))),
-          getDocs(query(collection(db, 'leads'), limit(100))),
-          getDocs(query(collection(db, 'siteVisits'), limit(100))),
-          getDocs(query(collection(db, 'agents'), limit(100))),
-          getDoc(doc(db, 'siteSettings', 'brand')),
-        ]);
+      const client = getSupabaseClient();
+      let synced = 0;
 
-      const existingPropIds = new Set(propsSnap.docs.map((d) => d.id));
-      const existingTestIds = new Set(testSnap.docs.map((d) => d.id));
-      const existingEnqIds = new Set(enqSnap.docs.map((d) => d.id));
-      const existingLeadIds = new Set(leadsSnap.docs.map((d) => d.id));
-      const existingVisitIds = new Set(visitsSnap.docs.map((d) => d.id));
-      const existingAgentIds = new Set(agentsSnap.docs.map((d) => d.id));
+      const propsRows = INITIAL_PROPERTIES.map((p) =>
+        mapPropertyToDb({ ...p, createdBy: uid })
+      );
+      const testRows = INITIAL_TESTIMONIALS.map((t) =>
+        mapTestimonialToDb({ ...t, createdBy: uid })
+      );
+      const enqRows = INITIAL_ENQUIRIES.map((e) => mapEnquiryToDb(e));
+      const leadRows = INITIAL_LEADS.map((l) => mapLeadToDb({ ...l, createdBy: uid }));
+      const visitRows = INITIAL_VISITS.map((v) => mapSiteVisitToDb({ ...v, createdBy: uid }));
+      const agentRows = INITIAL_AGENTS.map((a) => mapAgentToDb({ ...a, createdBy: uid }));
+      const settingsRow = mapSettingsToDb({ ...DEFAULT_SITE_SETTINGS, updatedBy: uid });
 
-      const batch = writeBatch(db);
-      let writeCount = 0;
+      const ops = await Promise.all([
+        client.from(SUPABASE_TABLES.properties).upsert(propsRows, { onConflict: 'id', ignoreDuplicates: true }),
+        client.from(SUPABASE_TABLES.testimonials).upsert(testRows, { onConflict: 'id', ignoreDuplicates: true }),
+        client.from(SUPABASE_TABLES.enquiries).upsert(enqRows, { onConflict: 'id', ignoreDuplicates: true }),
+        client.from(SUPABASE_TABLES.leads).upsert(leadRows, { onConflict: 'id', ignoreDuplicates: true }),
+        client.from(SUPABASE_TABLES.siteVisits).upsert(visitRows, { onConflict: 'id', ignoreDuplicates: true }),
+        client.from(SUPABASE_TABLES.agents).upsert(agentRows, { onConflict: 'id', ignoreDuplicates: true }),
+        client.from(SUPABASE_TABLES.siteSettings).upsert(settingsRow, { onConflict: 'id', ignoreDuplicates: true }),
+      ]);
 
-      const queueCreate = (
-        collectionName: string,
-        id: string,
-        data: Record<string, unknown>,
-        includeCreatedBy: boolean
-      ) => {
-        const clean = prepareDocForCreate(data, uid, includeCreatedBy);
-        batch.set(doc(db, collectionName, id), {
-          ...clean,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-        writeCount += 1;
-      };
-
-      for (const p of INITIAL_PROPERTIES) {
-        if (!existingPropIds.has(p.id)) {
-          queueCreate('properties', p.id, p as unknown as Record<string, unknown>, true);
-        }
-      }
-      for (const t of INITIAL_TESTIMONIALS) {
-        if (!existingTestIds.has(t.id)) {
-          queueCreate('testimonials', t.id, t as unknown as Record<string, unknown>, true);
-        }
-      }
-      for (const e of INITIAL_ENQUIRIES) {
-        if (!existingEnqIds.has(e.id)) {
-          queueCreate('enquiries', e.id, e as unknown as Record<string, unknown>, false);
-        }
-      }
-      for (const l of INITIAL_LEADS) {
-        if (!existingLeadIds.has(l.id)) {
-          queueCreate('leads', l.id, l as unknown as Record<string, unknown>, true);
-        }
-      }
-      for (const v of INITIAL_VISITS) {
-        if (!existingVisitIds.has(v.id)) {
-          queueCreate('siteVisits', v.id, v as unknown as Record<string, unknown>, true);
-        }
-      }
-      for (const a of INITIAL_AGENTS) {
-        if (!existingAgentIds.has(a.id)) {
-          queueCreate('agents', a.id, a as unknown as Record<string, unknown>, true);
-        }
-      }
-      if (!settingsSnap.exists()) {
-        batch.set(doc(db, 'siteSettings', 'brand'), {
-          ...stripUndefined(DEFAULT_SITE_SETTINGS as unknown as Record<string, unknown>),
-          updatedBy: uid,
-          updatedAt: serverTimestamp(),
-        });
-        writeCount += 1;
+      for (const res of ops) {
+        if (res.error) throw res.error;
+        synced += 1;
       }
 
-      if (writeCount > 0) {
-        await batch.commit();
-        showToast(
-          writeCount === 1
-            ? 'Synced 1 missing starter record to Firestore.'
-            : `Synced ${writeCount} missing starter records to Firestore.`
-        );
-      } else {
-        showToast('Starter agency database is already synced to Firestore.', 'info');
-      }
-
-      setHasFirestoreSeeded(true);
-      setDataSource('firestore');
+      setHasDatabaseSeeded(true);
+      setDataSource('supabase');
+      showToast(
+        synced > 0
+          ? 'Starter agency records synced to Supabase.'
+          : 'Starter agency database is already synced.',
+        'success'
+      );
       await refreshAdminData();
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, 'seed_batch');
+      handleSupabaseError(error, 'seed', 'starter_data');
     }
   }, [isAdmin, refreshAdminData, showToast]);
 
@@ -769,81 +860,90 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         status: 'New' as EnquiryStatus,
       };
       try {
-        await setDoc(doc(db, 'enquiries', id), {
-          ...cleanPayload,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.enquiries)
+          .insert(mapEnquiryToDb({ id, ...cleanPayload }));
+        if (error) throw error;
         setEnquiries((prev) => [{ id, ...cleanPayload, receivedLabel: 'Just now' }, ...prev]);
-        if (cleanPayload.purpose.toLowerCase().includes('brokerage registration')) {
-          showToast('Broker access request sent to the Principal Broker for approval.');
-        } else {
-          showToast('Thank you! Our advisor will reach out within 15 minutes.');
-        }
+        showToast(getEnquiryConfirmationMessage(cleanPayload.purpose));
         return id;
       } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, `enquiries/${id}`);
+        handleSupabaseError(error, 'create', `enquiries/${id}`);
       }
     },
     [showToast]
   );
 
-  // Helper: update existing Firestore doc, or create it cleanly if it only existed in starter fallback state
-  const upsertAdminDoc = useCallback(
+  // Helper: update existing row, or insert full row if it only existed in starter fallback state
+  const upsertAdminRow = useCallback(
     async (
-      collectionName: string,
+      table: string,
       id: string,
-      fullRecord: Record<string, unknown>,
-      partialUpdates: Record<string, unknown>,
+      fullRow: DbRow,
+      partialUpdates: DbRow,
       includeCreatedBy = true
     ): Promise<'created' | 'updated'> => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
-      const docRef = doc(db, collectionName, id);
-      const existingSnap = await getDoc(docRef);
-      if (existingSnap.exists()) {
-        await updateDoc(docRef, {
-          ...prepareDocForUpdate(partialUpdates),
-          updatedAt: serverTimestamp(),
-        });
+      const client = getSupabaseClient();
+      const { data: existingRow, error: readErr } = await client
+        .from(table)
+        .select('id')
+        .eq('id', id)
+        .maybeSingle();
+      if (readErr) throw readErr;
+
+      if (existingRow) {
+        const updatePayload: DbRow = { ...partialUpdates };
+        delete updatePayload.id;
+        delete updatePayload.created_by;
+        delete updatePayload.created_at;
+        delete updatePayload.updated_at;
+        const { error } = await client.from(table).update(updatePayload).eq('id', id);
+        if (error) throw error;
         return 'updated';
       }
-      const cleanFull = prepareDocForCreate(
-        { ...fullRecord, ...partialUpdates },
-        uid,
-        includeCreatedBy
-      );
-      await setDoc(docRef, {
-        ...cleanFull,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
+
+      const insertPayload: DbRow = {
+        ...fullRow,
+        ...partialUpdates,
+        id,
+      };
+      delete insertPayload.created_at;
+      delete insertPayload.updated_at;
+      if (includeCreatedBy) {
+        insertPayload.created_by = uid;
+      } else {
+        delete insertPayload.created_by;
+      }
+      const { error } = await client.from(table).insert(insertPayload);
+      if (error) throw error;
       return 'created';
     },
     [isAdmin]
   );
 
-  // Admin: save/update property
+  // Admin: properties
   const saveProperty = useCallback<AppContextValue['saveProperty']>(
     async (payload, existingId) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
       const id = existingId || safeId('prop');
       try {
+        const client = getSupabaseClient();
         if (existingId) {
-          const cleanPayload = stripUndefined(payload as unknown as Record<string, unknown>);
-          await upsertAdminDoc('properties', id, cleanPayload, cleanPayload, true);
+          const mapped = mapPropertyToDb(payload);
+          await upsertAdminRow(SUPABASE_TABLES.properties, id, mapped, mapped, true);
           setProperties((prev) =>
             prev.map((p) => (p.id === id ? { ...p, ...payload, updatedLabel: 'Just now' } : p))
           );
           showToast('Listing updated successfully.');
         } else {
-          await setDoc(doc(db, 'properties', id), {
-            ...stripUndefined(payload as unknown as Record<string, unknown>),
-            createdBy: uid,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
+          const { error } = await client
+            .from(SUPABASE_TABLES.properties)
+            .insert(mapPropertyToDb({ id, ...payload, createdBy: uid }));
+          if (error) throw error;
           setProperties((prev) => [
             { id, ...payload, createdBy: uid, updatedLabel: 'Just now' },
             ...prev,
@@ -854,14 +954,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
         return id;
       } catch (error) {
-        handleFirestoreError(
-          error,
-          existingId ? OperationType.UPDATE : OperationType.CREATE,
-          `properties/${id}`
-        );
+        handleSupabaseError(error, existingId ? 'update' : 'create', `properties/${id}`);
       }
     },
-    [isAdmin, showToast, upsertAdminDoc]
+    [isAdmin, showToast, upsertAdminRow]
   );
 
   const updatePropertyStatus = useCallback(
@@ -869,10 +965,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!isAdmin) return;
       const current = properties.find((p) => p.id === id);
       try {
-        await upsertAdminDoc(
-          'properties',
+        await upsertAdminRow(
+          SUPABASE_TABLES.properties,
           id,
-          (current || {}) as unknown as Record<string, unknown>,
+          mapPropertyToDb(current || {}),
           { status },
           true
         );
@@ -881,21 +977,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         );
         showToast(`Property marked as ${status}.`);
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `properties/${id}`);
+        handleSupabaseError(error, 'update', `properties/${id}`);
       }
     },
-    [isAdmin, properties, showToast, upsertAdminDoc]
+    [isAdmin, properties, showToast, upsertAdminRow]
   );
 
   const deleteProperty = useCallback(
     async (id: string) => {
       if (!isAdmin) return;
       try {
-        await deleteDoc(doc(db, 'properties', id));
+        const client = getSupabaseClient();
+        const { error } = await client.from(SUPABASE_TABLES.properties).delete().eq('id', id);
+        if (error) throw error;
         setProperties((prev) => prev.filter((p) => p.id !== id));
         showToast('Listing deleted.');
       } catch (error) {
-        handleFirestoreError(error, OperationType.DELETE, `properties/${id}`);
+        handleSupabaseError(error, 'delete', `properties/${id}`);
       }
     },
     [isAdmin, showToast]
@@ -903,40 +1001,42 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const bulkUpdateProperties = useCallback(
     async (ids: string[], status: ListingStatus) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin || ids.length === 0) return;
       try {
-        const snaps = await Promise.all(ids.map((id) => getDoc(doc(db, 'properties', id))));
-        const batch = writeBatch(db);
-        ids.forEach((id, idx) => {
-          const docRef = doc(db, 'properties', id);
-          if (snaps[idx].exists()) {
-            batch.update(docRef, { status, updatedAt: serverTimestamp() });
-          } else {
-            const current = properties.find((p) => p.id === id);
-            if (current) {
-              const clean = stripUndefined({
-                ...(current as unknown as Record<string, unknown>),
-                status,
-              });
-              delete clean.createdAt;
-              delete clean.updatedAt;
-              batch.set(docRef, {
-                ...clean,
-                createdBy: uid,
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp(),
-              });
-            }
+        const client = getSupabaseClient();
+        const { data: existingRows, error: readErr } = await client
+          .from(SUPABASE_TABLES.properties)
+          .select('id')
+          .in('id', ids);
+        if (readErr) throw readErr;
+        const existingSet = new Set((existingRows || []).map((r) => String((r as DbRow).id)));
+        const existingIds = ids.filter((id) => existingSet.has(id));
+        const missingIds = ids.filter((id) => !existingSet.has(id));
+
+        if (existingIds.length > 0) {
+          const { error } = await client
+            .from(SUPABASE_TABLES.properties)
+            .update({ status })
+            .in('id', existingIds);
+          if (error) throw error;
+        }
+        if (missingIds.length > 0) {
+          const toInsert = missingIds
+            .map((id) => properties.find((p) => p.id === id))
+            .filter((p): p is PropertyRecord => Boolean(p))
+            .map((p) => mapPropertyToDb({ ...p, status, createdBy: uid }));
+          if (toInsert.length > 0) {
+            const { error } = await client.from(SUPABASE_TABLES.properties).insert(toInsert);
+            if (error) throw error;
           }
-        });
-        await batch.commit();
+        }
         setProperties((prev) =>
           prev.map((p) => (ids.includes(p.id) ? { ...p, status, updatedLabel: 'Just now' } : p))
         );
         showToast(`Updated ${ids.length} properties to ${status}.`);
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, 'properties_bulk');
+        handleSupabaseError(error, 'update', 'properties_bulk');
       }
     },
     [isAdmin, properties, showToast]
@@ -946,15 +1046,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (ids: string[]) => {
       if (!isAdmin || ids.length === 0) return;
       try {
-        const batch = writeBatch(db);
-        for (const id of ids) {
-          batch.delete(doc(db, 'properties', id));
-        }
-        await batch.commit();
+        const client = getSupabaseClient();
+        const { error } = await client.from(SUPABASE_TABLES.properties).delete().in('id', ids);
+        if (error) throw error;
         setProperties((prev) => prev.filter((p) => !ids.includes(p.id)));
         showToast(`Deleted ${ids.length} properties.`);
       } catch (error) {
-        handleFirestoreError(error, OperationType.DELETE, 'properties_bulk');
+        handleSupabaseError(error, 'delete', 'properties_bulk');
       }
     },
     [isAdmin, showToast]
@@ -963,20 +1061,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Admin: leads
   const createLead = useCallback<AppContextValue['createLead']>(
     async (payload) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
       const id = safeId('lead');
       try {
-        await setDoc(doc(db, 'leads', id), {
-          ...stripUndefined(payload as unknown as Record<string, unknown>),
-          createdBy: uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.leads)
+          .insert(mapLeadToDb({ id, ...payload, createdBy: uid }));
+        if (error) throw error;
         setLeads((prev) => [{ id, ...payload, createdBy: uid }, ...prev]);
         showToast('New lead added to CRM pipeline.');
       } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, `leads/${id}`);
+        handleSupabaseError(error, 'create', `leads/${id}`);
       }
     },
     [isAdmin, showToast]
@@ -987,20 +1084,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!isAdmin) return;
       const current = leads.find((l) => l.id === id);
       try {
-        await upsertAdminDoc(
-          'leads',
+        await upsertAdminRow(
+          SUPABASE_TABLES.leads,
           id,
-          (current || {}) as unknown as Record<string, unknown>,
-          updates as Record<string, unknown>,
+          mapLeadToDb(current || {}),
+          mapLeadToDb(updates),
           true
         );
         setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, ...updates } : l)));
         showToast('Lead updated.');
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `leads/${id}`);
+        handleSupabaseError(error, 'update', `leads/${id}`);
       }
     },
-    [isAdmin, leads, showToast, upsertAdminDoc]
+    [isAdmin, leads, showToast, upsertAdminRow]
   );
 
   const updateLeadStage = useCallback(
@@ -1016,38 +1113,37 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!isAdmin) return;
       const current = enquiries.find((e) => e.id === id);
       try {
-        await upsertAdminDoc(
-          'enquiries',
+        await upsertAdminRow(
+          SUPABASE_TABLES.enquiries,
           id,
-          (current || {}) as unknown as Record<string, unknown>,
+          mapEnquiryToDb(current || {}),
           { status },
           false
         );
         setEnquiries((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)));
         showToast(`Enquiry marked as ${status}.`);
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `enquiries/${id}`);
+        handleSupabaseError(error, 'update', `enquiries/${id}`);
       }
     },
-    [enquiries, isAdmin, showToast, upsertAdminDoc]
+    [enquiries, isAdmin, showToast, upsertAdminRow]
   );
 
   const createSiteVisit = useCallback<AppContextValue['createSiteVisit']>(
     async (payload) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
       const id = safeId('visit');
       try {
-        await setDoc(doc(db, 'siteVisits', id), {
-          ...stripUndefined(payload as unknown as Record<string, unknown>),
-          createdBy: uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.siteVisits)
+          .insert(mapSiteVisitToDb({ id, ...payload, createdBy: uid }));
+        if (error) throw error;
         setSiteVisits((prev) => [{ id, ...payload, createdBy: uid }, ...prev]);
         showToast('Site visit scheduled.');
       } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, `siteVisits/${id}`);
+        handleSupabaseError(error, 'create', `siteVisits/${id}`);
       }
     },
     [isAdmin, showToast]
@@ -1058,40 +1154,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!isAdmin) return;
       const current = siteVisits.find((v) => v.id === id);
       try {
-        await upsertAdminDoc(
-          'siteVisits',
+        await upsertAdminRow(
+          SUPABASE_TABLES.siteVisits,
           id,
-          (current || {}) as unknown as Record<string, unknown>,
+          mapSiteVisitToDb(current || {}),
           { status },
           true
         );
         setSiteVisits((prev) => prev.map((v) => (v.id === id ? { ...v, status } : v)));
         showToast(`Visit status updated to ${status}.`);
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `siteVisits/${id}`);
+        handleSupabaseError(error, 'update', `siteVisits/${id}`);
       }
     },
-    [isAdmin, showToast, siteVisits, upsertAdminDoc]
+    [isAdmin, showToast, siteVisits, upsertAdminRow]
   );
 
   // Admin: agents
   const createAgent = useCallback<AppContextValue['createAgent']>(
     async (payload) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
       const id = safeId('agent');
       try {
-        await setDoc(doc(db, 'agents', id), {
-          ...stripUndefined(payload as unknown as Record<string, unknown>),
-          createdBy: uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.agents)
+          .insert(mapAgentToDb({ id, ...payload, createdBy: uid }));
+        if (error) throw error;
         setAgents((prev) => [{ id, ...payload, createdBy: uid }, ...prev]);
         showToast('Advisor added to team roster.');
         return id;
       } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, `agents/${id}`);
+        handleSupabaseError(error, 'create', `agents/${id}`);
       }
     },
     [isAdmin, showToast]
@@ -1102,29 +1197,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!isAdmin) return;
       const current = agents.find((a) => a.id === id);
       try {
-        await upsertAdminDoc(
-          'agents',
+        await upsertAdminRow(
+          SUPABASE_TABLES.agents,
           id,
-          (current || {}) as unknown as Record<string, unknown>,
-          updates as Record<string, unknown>,
+          mapAgentToDb(current || {}),
+          mapAgentToDb(updates),
           true
         );
         setAgents((prev) => prev.map((a) => (a.id === id ? { ...a, ...updates } : a)));
         showToast('Advisor settings updated.');
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `agents/${id}`);
+        handleSupabaseError(error, 'update', `agents/${id}`);
       }
     },
-    [agents, isAdmin, showToast, upsertAdminDoc]
+    [agents, isAdmin, showToast, upsertAdminRow]
   );
 
   const createBrokerInvite = useCallback<AppContextValue['createBrokerInvite']>(
     async ({ name, email, role, accessRole, agentId }) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
       const emailKey = email.trim().toLowerCase();
       const inviteCode = generateInviteCode();
-      const docRef = doc(db, 'adminInvites', emailKey);
       const record: AdminInviteRecord = {
         email: emailKey,
         name: name.trim().slice(0, 100),
@@ -1136,29 +1230,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         invitedBy: uid,
       };
       try {
-        const existingSnap = await getDoc(docRef);
-        if (existingSnap.exists()) {
-          await updateDoc(docRef, {
-            name: record.name,
-            role: record.role,
-            accessRole: record.accessRole,
-            inviteCode,
-            ...(agentId ? { agentId } : {}),
-            status: 'Pending',
-            updatedAt: serverTimestamp(),
-          });
-        } else {
-          await setDoc(docRef, {
-            ...record,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-        }
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.adminInvites)
+          .upsert(mapAdminInviteToDb(record), { onConflict: 'email' });
+        if (error) throw error;
         setAdminInvites((prev) => [record, ...prev.filter((i) => i.email !== emailKey)]);
         showToast(`Invite code generated for ${emailKey}.`);
         return record;
       } catch (error) {
-        handleFirestoreError(error, OperationType.WRITE, `adminInvites/${emailKey}`);
+        handleSupabaseError(error, 'write', `admin_invites/${emailKey}`);
       }
     },
     [isAdmin, showToast]
@@ -1166,16 +1247,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const regenerateInviteCode = useCallback(
     async (email: string) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
       const emailKey = email.trim().toLowerCase();
       const nextCode = generateInviteCode();
       try {
-        await updateDoc(doc(db, 'adminInvites', emailKey), {
-          inviteCode: nextCode,
-          status: 'Pending',
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.adminInvites)
+          .update({ invite_code: nextCode, status: 'Pending' })
+          .eq('email', emailKey);
+        if (error) throw error;
         setAdminInvites((prev) =>
           prev.map((i) =>
             i.email === emailKey ? { ...i, inviteCode: nextCode, status: 'Pending' } : i
@@ -1184,7 +1266,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast(`New invite code generated for ${emailKey}.`);
         return nextCode;
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `adminInvites/${emailKey}`);
+        handleSupabaseError(error, 'update', `admin_invites/${emailKey}`);
       }
     },
     [isAdmin, showToast]
@@ -1195,16 +1277,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!isAdmin) return;
       const emailKey = email.trim().toLowerCase();
       try {
-        await updateDoc(doc(db, 'adminInvites', emailKey), {
-          status: 'Revoked',
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.adminInvites)
+          .update({ status: 'Revoked' })
+          .eq('email', emailKey);
+        if (error) throw error;
         setAdminInvites((prev) =>
           prev.map((i) => (i.email === emailKey ? { ...i, status: 'Revoked' } : i))
         );
         showToast(`Invite revoked for ${emailKey}.`, 'info');
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `adminInvites/${emailKey}`);
+        handleSupabaseError(error, 'update', `admin_invites/${emailKey}`);
       }
     },
     [isAdmin, showToast]
@@ -1214,22 +1298,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     async (targetUid: string, email?: string) => {
       if (!isAdmin) return;
       try {
-        await deleteDoc(doc(db, 'admins', targetUid));
+        const client = getSupabaseClient();
+        const { error } = await client.from(SUPABASE_TABLES.admins).delete().eq('uid', targetUid);
+        if (error) throw error;
         setAdminUsers((prev) => prev.filter((a) => a.uid !== targetUid));
         if (email) {
           const emailKey = email.trim().toLowerCase();
-          const invRef = doc(db, 'adminInvites', emailKey);
-          const invSnap = await getDoc(invRef);
-          if (invSnap.exists()) {
-            await updateDoc(invRef, { status: 'Revoked', updatedAt: serverTimestamp() });
-            setAdminInvites((prev) =>
-              prev.map((i) => (i.email === emailKey ? { ...i, status: 'Revoked' } : i))
-            );
-          }
+          await client
+            .from(SUPABASE_TABLES.adminInvites)
+            .update({ status: 'Revoked' })
+            .eq('email', emailKey);
+          setAdminInvites((prev) =>
+            prev.map((i) => (i.email === emailKey ? { ...i, status: 'Revoked' } : i))
+          );
         }
         showToast('Console access revoked.', 'info');
       } catch (error) {
-        handleFirestoreError(error, OperationType.DELETE, `admins/${targetUid}`);
+        handleSupabaseError(error, 'delete', `admins/${targetUid}`);
       }
     },
     [isAdmin, showToast]
@@ -1237,52 +1322,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const acceptBrokerInvite = useCallback(
     async (code: string) => {
-      const currentUser = auth.currentUser;
+      const currentUser = userRef.current;
       if (!currentUser || !currentUser.email || !currentUser.emailVerified) {
-        showToast('Please sign in with your verified Google account first.', 'error');
+        showToast('Please sign in with your verified email account first.', 'error');
         return false;
       }
-      const emailKey = currentUser.email.trim().toLowerCase();
-      const normalizedCode = code.trim().toUpperCase();
       try {
-        const inviteRef = doc(db, 'adminInvites', emailKey);
-        const inviteSnap = await getDoc(inviteRef);
-        if (!inviteSnap.exists()) {
-          showToast('No pending invitation found for this Google email.', 'error');
-          setPendingInvite(null);
-          return false;
-        }
-        const inviteData = inviteSnap.data() as AdminInviteRecord;
-        if (inviteData.status !== 'Pending') {
-          showToast(`This invitation is ${inviteData.status.toLowerCase()}.`, 'error');
-          setPendingInvite(null);
-          return false;
-        }
-        if (inviteData.inviteCode.trim().toUpperCase() !== normalizedCode) {
-          showToast('Incorrect access code. Please check with your Principal Broker.', 'error');
-          return false;
-        }
-        const batch = writeBatch(db);
-        batch.set(doc(db, 'admins', currentUser.uid), {
-          email: emailKey,
-          role: inviteData.accessRole,
-          addedBy: inviteData.invitedBy,
-          createdAt: serverTimestamp(),
+        const client = getSupabaseClient();
+        const { data, error } = await client.rpc('claim_admin_invite', {
+          p_invite_code: code.trim().toUpperCase(),
         });
-        batch.update(inviteRef, {
-          status: 'Accepted',
-          acceptedBy: currentUser.uid,
-          updatedAt: serverTimestamp(),
-        });
-        await batch.commit();
+        if (error) {
+          showToast(error.message || 'Invalid or expired invite code.', 'error');
+          return false;
+        }
+        const role =
+          (data as { role?: AdminAccessRole } | null)?.role === 'Principal Broker'
+            ? 'Principal Broker'
+            : 'Admin';
         setPendingInvite(null);
         setIsAdmin(true);
-        setAdminRole(inviteData.accessRole);
+        setAdminRole(role);
         setLastInviteStatus('Accepted');
-        showToast(`Welcome aboard, ${inviteData.name}! Console access activated.`);
+        showToast('Welcome aboard! Console access activated.');
         return true;
       } catch (error) {
-        handleFirestoreError(error, OperationType.WRITE, `admins/${currentUser.uid}`);
+        handleSupabaseError(error, 'rpc', 'claim_admin_invite');
       }
     },
     [showToast]
@@ -1291,20 +1356,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Admin: testimonials
   const createTestimonial = useCallback<AppContextValue['createTestimonial']>(
     async (payload) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
       const id = safeId('test');
       try {
-        await setDoc(doc(db, 'testimonials', id), {
-          ...stripUndefined(payload as unknown as Record<string, unknown>),
-          createdBy: uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.testimonials)
+          .insert(mapTestimonialToDb({ id, ...payload, createdBy: uid }));
+        if (error) throw error;
         setTestimonials((prev) => [{ id, ...payload, createdBy: uid }, ...prev]);
         showToast('Client testimonial added.');
       } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, `testimonials/${id}`);
+        handleSupabaseError(error, 'create', `testimonials/${id}`);
       }
     },
     [isAdmin, showToast]
@@ -1315,31 +1379,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!isAdmin) return;
       const current = testimonials.find((t) => t.id === id);
       try {
-        await upsertAdminDoc(
-          'testimonials',
+        await upsertAdminRow(
+          SUPABASE_TABLES.testimonials,
           id,
-          (current || {}) as unknown as Record<string, unknown>,
+          mapTestimonialToDb(current || {}),
           { status },
           true
         );
         setTestimonials((prev) => prev.map((t) => (t.id === id ? { ...t, status } : t)));
         showToast(`Testimonial marked as ${status}.`);
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `testimonials/${id}`);
+        handleSupabaseError(error, 'update', `testimonials/${id}`);
       }
     },
-    [isAdmin, showToast, testimonials, upsertAdminDoc]
+    [isAdmin, showToast, testimonials, upsertAdminRow]
   );
 
   const deleteTestimonial = useCallback(
     async (id: string) => {
       if (!isAdmin) return;
       try {
-        await deleteDoc(doc(db, 'testimonials', id));
+        const client = getSupabaseClient();
+        const { error } = await client.from(SUPABASE_TABLES.testimonials).delete().eq('id', id);
+        if (error) throw error;
         setTestimonials((prev) => prev.filter((t) => t.id !== id));
         showToast('Testimonial removed.');
       } catch (error) {
-        handleFirestoreError(error, OperationType.DELETE, `testimonials/${id}`);
+        handleSupabaseError(error, 'delete', `testimonials/${id}`);
       }
     },
     [isAdmin, showToast]
@@ -1348,19 +1414,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Admin: brand & website settings
   const saveSettings = useCallback(
     async (updates: SiteSettings) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
       try {
-        await setDoc(doc(db, 'siteSettings', 'brand'), {
-          ...stripUndefined(updates as unknown as Record<string, unknown>),
-          updatedBy: uid,
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.siteSettings)
+          .upsert(mapSettingsToDb({ ...updates, updatedBy: uid }), { onConflict: 'id' });
+        if (error) throw error;
         setSettings(updates);
         applyBrandCssVariables(updates);
         showToast('Brand configuration published across website & CRM.');
       } catch (error) {
-        handleFirestoreError(error, OperationType.WRITE, 'siteSettings/brand');
+        handleSupabaseError(error, 'write', 'site_settings/brand');
       }
     },
     [isAdmin, showToast]
@@ -1409,16 +1475,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
 
       try {
-        await upsertAdminDoc(
-          'leads',
+        await upsertAdminRow(
+          SUPABASE_TABLES.leads,
           id,
-          current as unknown as Record<string, unknown>,
-          updates as Record<string, unknown>,
+          mapLeadToDb(current),
+          mapLeadToDb(updates),
           true
         );
         setLeads((prev) => prev.map((l) => (l.id === id ? { ...l, ...updates } : l)));
 
-        // Sync linked enquiry status when closing or reopening
         const linkedEnquiry = findMatchingEnquiry(enquiries, {
           phone: current.phone,
           email: current.email,
@@ -1440,10 +1505,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             nextEnqStatus = 'Visit Scheduled';
           }
           if (nextEnqStatus) {
-            await upsertAdminDoc(
-              'enquiries',
+            await upsertAdminRow(
+              SUPABASE_TABLES.enquiries,
               linkedEnquiry.id,
-              linkedEnquiry as unknown as Record<string, unknown>,
+              mapEnquiryToDb(linkedEnquiry),
               { status: nextEnqStatus },
               false
             );
@@ -1453,7 +1518,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         }
 
-        // Optionally sync linked property status on Negotiation or Conversion
         if (options?.syncPropertyStatus) {
           const linkedProperty = findMatchingProperty(properties, {
             propertyId: options.propertyId,
@@ -1467,10 +1531,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
                 ? getPropertyStatusForConvertedLead(current.purpose)
                 : null;
             if (targetPropStatus && targetPropStatus !== linkedProperty.status) {
-              await upsertAdminDoc(
-                'properties',
+              await upsertAdminRow(
+                SUPABASE_TABLES.properties,
                 linkedProperty.id,
-                linkedProperty as unknown as Record<string, unknown>,
+                mapPropertyToDb(linkedProperty),
                 { status: targetPropStatus },
                 true
               );
@@ -1488,20 +1552,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast(`Lead moved: ${current.stage} → ${toStage}.`);
         return true;
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `leads/${id}`);
+        handleSupabaseError(error, 'update', `leads/${id}`);
       }
     },
-    [actorLabel, enquiries, isAdmin, leads, properties, showToast, upsertAdminDoc]
+    [actorLabel, enquiries, isAdmin, leads, properties, showToast, upsertAdminRow]
   );
 
   const promoteEnquiryToLead = useCallback<AppContextValue['promoteEnquiryToLead']>(
     async (enquiryId) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) return null;
       const enquiry = enquiries.find((e) => e.id === enquiryId);
       if (!enquiry) return null;
 
-      // Avoid duplicates if the prospect is already in the Leads Pipeline
       const existingLead = findMatchingLead(leads, {
         phone: enquiry.phone,
         email: enquiry.email,
@@ -1546,20 +1609,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       };
 
       try {
-        await setDoc(doc(db, 'leads', id), {
-          ...stripUndefined(newLead as unknown as Record<string, unknown>),
-          createdBy: uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error } = await client
+          .from(SUPABASE_TABLES.leads)
+          .insert(mapLeadToDb({ id, ...newLead }));
+        if (error) throw error;
         const fullLead: LeadRecord = { id, ...newLead };
         setLeads((prev) => [fullLead, ...prev]);
 
         if (enquiry.status === 'New') {
-          await upsertAdminDoc(
-            'enquiries',
+          await upsertAdminRow(
+            SUPABASE_TABLES.enquiries,
             enquiry.id,
-            enquiry as unknown as Record<string, unknown>,
+            mapEnquiryToDb(enquiry),
             { status: 'Contacted' },
             false
           );
@@ -1571,28 +1633,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         showToast(`${enquiry.name} promoted to Leads Pipeline (Contacted).`);
         return fullLead;
       } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, `leads/${id}`);
+        handleSupabaseError(error, 'create', `leads/${id}`);
       }
     },
-    [actorLabel, agents, enquiries, isAdmin, leads, showToast, upsertAdminDoc]
+    [actorLabel, agents, enquiries, isAdmin, leads, showToast, upsertAdminRow]
   );
 
   const scheduleVisitWithSync = useCallback<AppContextValue['scheduleVisitWithSync']>(
     async (payload, options) => {
-      const uid = auth.currentUser?.uid;
+      const uid = userRef.current?.uid;
       if (!uid || !isAdmin) throw new Error('Admin authentication required.');
       const visitId = safeId('visit');
 
       try {
-        await setDoc(doc(db, 'siteVisits', visitId), {
-          ...stripUndefined(payload as unknown as Record<string, unknown>),
-          createdBy: uid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
+        const client = getSupabaseClient();
+        const { error: visitErr } = await client
+          .from(SUPABASE_TABLES.siteVisits)
+          .insert(mapSiteVisitToDb({ id: visitId, ...payload, createdBy: uid }));
+        if (visitErr) throw visitErr;
         setSiteVisits((prev) => [{ id: visitId, ...payload, createdBy: uid }, ...prev]);
 
-        // Update linked enquiry to Visit Scheduled
         const enquiry =
           (options?.enquiryId ? enquiries.find((e) => e.id === options.enquiryId) : undefined) ||
           findMatchingEnquiry(enquiries, {
@@ -1600,10 +1660,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             name: payload.prospectName,
           });
         if (enquiry && enquiry.status !== 'Converted' && enquiry.status !== 'Visit Scheduled') {
-          await upsertAdminDoc(
-            'enquiries',
+          await upsertAdminRow(
+            SUPABASE_TABLES.enquiries,
             enquiry.id,
-            enquiry as unknown as Record<string, unknown>,
+            mapEnquiryToDb(enquiry),
             { status: 'Visit Scheduled' },
             false
           );
@@ -1612,7 +1672,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           );
         }
 
-        // Advance linked lead to Site Visit (or create it directly at Site Visit if missing)
         const existingLead =
           (options?.leadId ? leads.find((l) => l.id === options.leadId) : undefined) ||
           findMatchingLead(leads, {
@@ -1641,11 +1700,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             agentName: payload.agentName || existingLead.agentName,
             ...(payload.propertyCode ? { highlightTag: payload.propertyCode.slice(0, 60) } : {}),
           };
-          await upsertAdminDoc(
-            'leads',
+          await upsertAdminRow(
+            SUPABASE_TABLES.leads,
             existingLead.id,
-            existingLead as unknown as Record<string, unknown>,
-            leadUpdates as Record<string, unknown>,
+            mapLeadToDb(existingLead),
+            mapLeadToDb(leadUpdates),
             true
           );
           setLeads((prev) =>
@@ -1675,21 +1734,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             ),
             createdBy: uid,
           };
-          await setDoc(doc(db, 'leads', newLeadId), {
-            ...stripUndefined(createdLead as unknown as Record<string, unknown>),
-            createdBy: uid,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
+          const { error: leadErr } = await client
+            .from(SUPABASE_TABLES.leads)
+            .insert(mapLeadToDb({ id: newLeadId, ...createdLead }));
+          if (leadErr) throw leadErr;
           setLeads((prev) => [{ id: newLeadId, ...createdLead }, ...prev]);
         }
 
-        showToast(`Site visit booked & pipeline synced to Site Visit.`);
+        showToast('Site visit booked & pipeline synced to Site Visit.');
       } catch (error) {
-        handleFirestoreError(error, OperationType.CREATE, `siteVisits/${visitId}`);
+        handleSupabaseError(error, 'create', `siteVisits/${visitId}`);
       }
     },
-    [actorLabel, enquiries, isAdmin, leads, properties, showToast, upsertAdminDoc]
+    [actorLabel, enquiries, isAdmin, leads, properties, showToast, upsertAdminRow]
   );
 
   const completeVisitWithSync = useCallback<AppContextValue['completeVisitWithSync']>(
@@ -1703,10 +1760,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       try {
-        await upsertAdminDoc(
-          'siteVisits',
+        await upsertAdminRow(
+          SUPABASE_TABLES.siteVisits,
           visit.id,
-          visit as unknown as Record<string, unknown>,
+          mapSiteVisitToDb(visit),
           { status: 'Completed' },
           true
         );
@@ -1735,11 +1792,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             nextFollowUp: canAdvance ? 'Follow up on offer terms' : 'Capture viewing feedback',
             ...(canAdvance ? { highlightTag: 'Offer Active' } : {}),
           };
-          await upsertAdminDoc(
-            'leads',
+          await upsertAdminRow(
+            SUPABASE_TABLES.leads,
             matchedLead.id,
-            matchedLead as unknown as Record<string, unknown>,
-            updates as Record<string, unknown>,
+            mapLeadToDb(matchedLead),
+            mapLeadToDb(updates),
             true
           );
           setLeads((prev) =>
@@ -1749,10 +1806,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           if (canAdvance && visit.propertyId) {
             const prop = properties.find((p) => p.id === visit.propertyId);
             if (prop && prop.status === 'Published') {
-              await upsertAdminDoc(
-                'properties',
+              await upsertAdminRow(
+                SUPABASE_TABLES.properties,
                 prop.id,
-                prop as unknown as Record<string, unknown>,
+                mapPropertyToDb(prop),
                 { status: 'Under Negotiation' },
                 true
               );
@@ -1771,10 +1828,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             : 'Site visit marked as Completed.'
         );
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `siteVisits/${visitId}`);
+        handleSupabaseError(error, 'update', `siteVisits/${visitId}`);
       }
     },
-    [actorLabel, isAdmin, leads, properties, showToast, siteVisits, upsertAdminDoc]
+    [actorLabel, isAdmin, leads, properties, showToast, siteVisits, upsertAdminRow]
   );
 
   const approveBrokerAccessRequest = useCallback<AppContextValue['approveBrokerAccessRequest']>(
@@ -1782,12 +1839,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (!isAdmin) return null;
       const enquiry = enquiries.find((e) => e.id === enquiryId);
       if (!enquiry || !enquiry.email) {
-        showToast('A valid Google email is required to issue an invite.', 'error');
+        showToast('A valid email address is required to issue an invite.', 'error');
         return null;
       }
 
       const emailKey = enquiry.email.trim().toLowerCase();
-      // Reuse existing advisor row if this email is already in the team roster
       const existingAgent = agents.find((a) => (a.email || '').trim().toLowerCase() === emailKey);
       const agentId =
         existingAgent?.id ||
@@ -1817,10 +1873,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         agentId,
       });
 
-      await upsertAdminDoc(
-        'enquiries',
+      await upsertAdminRow(
+        SUPABASE_TABLES.enquiries,
         enquiry.id,
-        enquiry as unknown as Record<string, unknown>,
+        mapEnquiryToDb(enquiry),
         { status: 'Converted' },
         false
       );
@@ -1830,7 +1886,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       return invite;
     },
-    [agents, createAgent, createBrokerInvite, enquiries, isAdmin, showToast, upsertAdminDoc]
+    [agents, createAgent, createBrokerInvite, enquiries, isAdmin, showToast, upsertAdminRow]
   );
 
   const declineBrokerAccessRequest = useCallback<AppContextValue['declineBrokerAccessRequest']>(
@@ -1839,10 +1895,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const enquiry = enquiries.find((e) => e.id === enquiryId);
       if (!enquiry) return;
       try {
-        await upsertAdminDoc(
-          'enquiries',
+        await upsertAdminRow(
+          SUPABASE_TABLES.enquiries,
           enquiry.id,
-          enquiry as unknown as Record<string, unknown>,
+          mapEnquiryToDb(enquiry),
           { status: 'Closed' },
           false
         );
@@ -1851,10 +1907,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         );
         showToast(`Declined access request from ${enquiry.name}.`, 'info');
       } catch (error) {
-        handleFirestoreError(error, OperationType.UPDATE, `enquiries/${enquiry.id}`);
+        handleSupabaseError(error, 'update', `enquiries/${enquiry.id}`);
       }
     },
-    [enquiries, isAdmin, showToast, upsertAdminDoc]
+    [enquiries, isAdmin, showToast, upsertAdminRow]
   );
 
   const publishedProperties = useMemo(
@@ -1876,7 +1932,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     adminRole,
     checkingAdmin,
     lastInviteStatus,
-    signInWithGoogle,
+    isPasswordRecovery,
+    signInWithEmail,
+    signUpWithEmail,
+    sendPasswordResetEmail,
+    updatePassword,
+    resendConfirmationEmail,
     recheckAdminAccess,
     signOut,
     properties,
@@ -1893,7 +1954,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     settings,
     dataSource,
     adminLoading,
-    hasFirestoreSeeded,
+    hasDatabaseSeeded,
     favorites,
     toggleFavorite,
     toast,

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useApp } from '../context/AppContext';
 import { getInitials } from '../lib/utils';
+import { CrmAlertsCenter } from './CrmAlertsCenter';
 import {
   useCrmChoreography,
   useScrollProgressBarRef,
@@ -34,9 +35,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
     adminRole,
     checkingAdmin,
     signOut,
-    signInWithGoogle,
     recheckAdminAccess,
-    hasFirestoreSeeded,
+    hasDatabaseSeeded,
     seedStarterData,
     adminLoading,
   } = useApp();
@@ -331,7 +331,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            {user && isAdmin && !hasFirestoreSeeded && !adminLoading && (
+            {user && isAdmin && !hasDatabaseSeeded && !adminLoading && (
               <button
                 type="button"
                 onClick={handleSeed}
@@ -341,19 +341,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
                 {seeding ? 'Syncing...' : 'Sync Starter Data'}
               </button>
             )}
-            <button
-              type="button"
-              onClick={() => navigate('/admin/enquiries')}
-              aria-label="View enquiries"
-              className="w-9 h-9 rounded-[4px] border border-[#E8E3DA] bg-white hover:border-[#B99A68] hover:bg-[#F2EFE8] flex items-center justify-center text-[#222222] relative transition-colors"
-            >
-              <span className="material-symbols-outlined text-[19px]">notifications</span>
-              {newEnquiriesCount > 0 && (
-                <span className="absolute -top-1.5 -right-1.5 min-w-[17px] h-[17px] px-1 rounded-[4px] bg-[#A62626] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
-                  {newEnquiriesCount}
-                </span>
-              )}
-            </button>
+            <CrmAlertsCenter />
             <button
               type="button"
               onClick={() => navigate('/admin/properties/new')}
@@ -404,28 +392,19 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
               <p className="text-sm text-[#57534E] leading-relaxed max-w-lg">
                 {user
                   ? `Signed in as ${user.email}. If your Principal Broker shared an invite access code with you, open the Console Sign-In screen to activate your account.`
-                  : 'Authenticate with Google using an invited broker account to access live listings, enquiries, CRM leads, and brand settings.'}
+                  : 'Sign in with your invited broker email and password to access live listings, enquiries, CRM leads, and brand settings.'}
               </p>
               <div className="flex flex-wrap items-center gap-2.5 pt-2">
                 {!user && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => void signInWithGoogle()}
-                      className="lux-btn-primary px-5 py-2.5 rounded-[4px] text-xs font-medium tracking-[0.02em]"
-                    >
-                      Sign in with Google
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(`/admin/login?next=${encodeURIComponent(cleanRoute)}`)
-                      }
-                      className="lux-btn-ghost px-5 py-2.5 rounded-[4px] text-xs font-medium"
-                    >
-                      Open Console Login
-                    </button>
-                  </>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(`/admin/login?next=${encodeURIComponent(cleanRoute)}`)
+                    }
+                    className="lux-btn-primary px-5 py-2.5 rounded-[4px] text-xs font-medium tracking-[0.02em]"
+                  >
+                    Open Console Login
+                  </button>
                 )}
                 {user && (
                   <>

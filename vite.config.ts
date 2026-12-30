@@ -45,12 +45,7 @@ export default defineConfig(() => {
         'lenis',
         'recharts',
         'zod',
-        'three',
-        '@react-three/fiber',
-        '@react-three/drei',
-        'firebase/app',
-        'firebase/auth',
-        'firebase/firestore',
+        '@supabase/supabase-js',
       ],
     },
     resolve: {

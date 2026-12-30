@@ -19,6 +19,7 @@ import {
   useKineticRule,
   usePanelTransition,
 } from '../../hooks/useAnimations';
+import { CLIENT_PREFS_KEY, MY_ENQUIRIES_KEY } from '../../lib/enquiryHelpers';
 
 type DashboardTab = 'overview' | 'saved' | 'searches' | 'enquiries' | 'appointments' | 'profile';
 
@@ -36,14 +37,12 @@ interface LocalEnquiry {
 }
 
 const RECENT_SEARCHES_KEY = 'aurelia_recent_searches_v1';
-const MY_ENQUIRIES_KEY = 'aurelia_my_enquiries_v1';
 
 export const CustomerDashboardPage: React.FC = () => {
   const {
     user,
     authReady,
     isAdmin,
-    signInWithGoogle,
     signOut,
     publishedProperties,
     favorites,
@@ -74,6 +73,16 @@ export const CustomerDashboardPage: React.FC = () => {
     } catch {
       setLocalEnquiries([]);
     }
+    try {
+      const prefs = JSON.parse(localStorage.getItem(CLIENT_PREFS_KEY) || 'null') as {
+        preferredCity?: string;
+        preferredBudget?: string;
+      } | null;
+      if (prefs?.preferredCity) setPreferredCity(prefs.preferredCity);
+      if (prefs?.preferredBudget) setPreferredBudget(prefs.preferredBudget);
+    } catch {
+      // ignore invalid saved preferences
+    }
   }, []);
 
   const savedProperties = useMemo(
@@ -100,7 +109,7 @@ export const CustomerDashboardPage: React.FC = () => {
     e.preventDefault();
     try {
       localStorage.setItem(
-        'aurelia_client_prefs_v1',
+        CLIENT_PREFS_KEY,
         JSON.stringify({ preferredCity, preferredBudget })
       );
       showToast('Client preferences saved on this device.');
@@ -128,7 +137,7 @@ export const CustomerDashboardPage: React.FC = () => {
               <p className="acct-reveal text-sm text-[#77736D]">
                 {user
                   ? user.email
-                  : 'Browse your saved homes and recent searches locally, or sign in with Google to sync your profile.'}
+                  : 'Browse your saved homes and recent searches locally, or sign in with your email to sync your profile.'}
               </p>
             </div>
 
@@ -146,18 +155,15 @@ export const CustomerDashboardPage: React.FC = () => {
               {authReady && !user ? (
                 <button
                   type="button"
-                  onClick={() => signInWithGoogle()}
+                  onClick={() => navigate('/login')}
                   className="bg-[#171717] text-white px-6 py-2.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors cursor-pointer"
                 >
-                  Sign In with Google
+                  Sign In
                 </button>
               ) : user ? (
                 <button
                   type="button"
-                  onClick={async () => {
-                    await signOut();
-                    navigate('/');
-                  }}
+                  onClick={() => void signOut('/')}
                   className="inline-flex items-center gap-2 border border-[#E8E3DA] bg-white px-5 py-2.5 text-xs uppercase tracking-[0.14em] text-[#77736D] hover:text-[#171717] hover:border-[#171717] transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />

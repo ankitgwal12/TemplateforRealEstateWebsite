@@ -1,6 +1,6 @@
 /**
  * RESTful API client architecture layer for Aurelia Estates.
- * Active persistence runs through Firebase Firestore in AppContext;
+ * Active persistence runs through Supabase in AppContext;
  * this typed service module defines the canonical REST contract if
  * connecting an external Node.js/Express + MongoDB backend (VITE_API_BASE_URL).
  */

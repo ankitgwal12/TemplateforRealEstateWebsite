@@ -9,6 +9,7 @@ import {
   setSmoothScrollPaused,
 } from '../hooks/useAnimations';
 import { formatWhatsAppUrl } from '../lib/utils';
+import { EMAIL_REGEX, ENQUIRY_FIELD_LIMITS } from '../lib/enquiryHelpers';
 
 interface PublicLayoutProps {
   children: React.ReactNode;
@@ -68,18 +69,18 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
 
   const handleNewsletter = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = newsletterEmail.trim();
-    if (!trimmed || !trimmed.includes('@')) {
+    const trimmed = newsletterEmail.trim().toLowerCase();
+    if (!EMAIL_REGEX.test(trimmed)) {
       showToast('Please enter a valid email address.', 'error');
       return;
     }
     setSubmittingNews(true);
     try {
       await submitEnquiry({
-        name: 'Newsletter Subscriber',
-        phone: '+91 00000 00000',
+        name: 'Journal Subscriber',
+        phone: 'Not provided',
         email: trimmed,
-        propertyTitle: 'Luxury Journal Subscription',
+        propertyTitle: 'Private Journal Subscription',
         propertyCode: 'JOURNAL',
         locality: 'MMR Portfolio',
         purpose: 'Newsletter',
@@ -87,6 +88,8 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
         message: `Subscribed to ${settings.companyName} private market releases.`,
       });
       setNewsletterEmail('');
+    } catch {
+      showToast('Unable to save your subscription right now. Please try again.', 'error');
     } finally {
       setSubmittingNews(false);
     }
@@ -326,6 +329,7 @@ export const PublicLayout: React.FC<PublicLayoutProps> = ({
               <input
                 type="email"
                 required
+                maxLength={ENQUIRY_FIELD_LIMITS.email}
                 value={newsletterEmail}
                 onChange={(e) => setNewsletterEmail(e.target.value)}
                 placeholder="Enter your email address"

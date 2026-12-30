@@ -40,7 +40,9 @@ export const AdminLoginPage: React.FC = () => {
     checkingAdmin,
     pendingInvite,
     lastInviteStatus,
-    signInWithGoogle,
+    signInWithEmail,
+    signUpWithEmail,
+    resendConfirmationEmail,
     recheckAdminAccess,
     signOut,
     acceptBrokerInvite,
@@ -55,6 +57,15 @@ export const AdminLoginPage: React.FC = () => {
   const [rechecking, setRechecking] = useState(false);
   const [activating, setActivating] = useState(false);
   const [mode, setMode] = useState<ConsoleMode>('signin');
+  const [authSubMode, setAuthSubMode] = useState<'login' | 'signup'>('login');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authName, setAuthName] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
+  const [confirmationSentTo, setConfirmationSentTo] = useState<string | null>(null);
+  const [resendingEmail, setResendingEmail] = useState(false);
   const [inviteCode, setInviteCode] = useState<string>(urlInviteCode);
   const [activationError, setActivationError] = useState<string | null>(null);
 
@@ -91,14 +102,56 @@ export const AdminLoginPage: React.FC = () => {
     }
   }, [authReady, checkingAdmin, user, isAdmin, navigate, nextRoute]);
 
-  const handleGoogleSignIn = async () => {
+  const handleEmailAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
     setActivationError(null);
+    setNeedsConfirmation(false);
+    setConfirmationSentTo(null);
     setSigningIn(true);
     try {
-      const ok = await signInWithGoogle();
-      if (ok) navigate(nextRoute);
+      if (authSubMode === 'login') {
+        const result = await signInWithEmail(authEmail, authPassword);
+        if (result.ok) {
+          if (result.isAdmin) navigate(nextRoute);
+        } else {
+          setAuthError(result.error || 'Unable to sign in.');
+          setNeedsConfirmation(Boolean(result.needsConfirmation));
+        }
+      } else {
+        if (authName.trim().length < 2) {
+          setAuthError('Enter your full name to create your broker account.');
+          return;
+        }
+        const redirectHash = urlInviteCode
+          ? `#/admin/login?invite=${encodeURIComponent(urlInviteCode)}`
+          : '#/admin/login';
+        const result = await signUpWithEmail(authEmail, authPassword, authName, redirectHash);
+        if (!result.ok) {
+          setAuthError(result.error || 'Could not create your account.');
+          return;
+        }
+        if (result.needsConfirmation) {
+          setConfirmationSentTo(authEmail.trim().toLowerCase());
+          setAuthPassword('');
+        }
+      }
     } finally {
       setSigningIn(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    const targetEmail = confirmationSentTo || authEmail;
+    if (!targetEmail.trim()) return;
+    setResendingEmail(true);
+    try {
+      const redirectHash = urlInviteCode
+        ? `#/admin/login?invite=${encodeURIComponent(urlInviteCode)}`
+        : '#/admin/login';
+      await resendConfirmationEmail(targetEmail, redirectHash);
+    } finally {
+      setResendingEmail(false);
     }
   };
 
@@ -122,7 +175,7 @@ export const AdminLoginPage: React.FC = () => {
       return;
     }
     if (!user) {
-      showToast('Click "Continue with Google Workspace" first to verify your invited email.', 'info');
+      showToast('Sign in with your invited email and password first.', 'info');
       return;
     }
     setActivating(true);
@@ -132,7 +185,7 @@ export const AdminLoginPage: React.FC = () => {
         navigate(nextRoute);
       } else {
         setActivationError(
-          'Could not verify this code for your signed-in Google account. Double-check the email and code with your Principal Broker.'
+          'Could not verify this code for your signed-in email account. Double-check the email and code with your Principal Broker.'
         );
       }
     } finally {
@@ -209,16 +262,16 @@ export const AdminLoginPage: React.FC = () => {
     {
       step: '01',
       title: 'Principal Broker sends invite',
-      desc: 'Created under Agents & Team with your Google email and a one-time access code.',
+      desc: 'Issued under Agents & Team with your work email and a one-time access code.',
     },
     {
       step: '02',
-      title: 'Sign in with Google Workspace',
-      desc: 'Use the exact Google email address your Principal Broker authorized.',
+      title: 'Sign in or create account',
+      desc: 'Register with the exact email your Principal Broker authorized and confirm your inbox.',
     },
     {
       step: '03',
-      title: 'Activate once — no password needed',
+      title: 'Activate once with your code',
       desc: 'Enter the invite code to unlock your CRM workspace permanently.',
     },
   ];
@@ -256,7 +309,7 @@ export const AdminLoginPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-4 lg:gap-7 font-console-mono text-[11px] text-[#C7C2B9]">
           <span className="inline-flex items-center gap-2 px-3 py-1 rounded-[4px] bg-[#216E4E]/20 border border-[#6EE7B7]/30 text-[#6EE7B7] whitespace-nowrap">
-            Google SSO Active
+            Email Auth Active
           </span>
           <span className="tabular-nums whitespace-nowrap">
             MahaRERA: {settings.mahareraId}
@@ -338,7 +391,7 @@ export const AdminLoginPage: React.FC = () => {
               </h2>
               <p className="text-[13px] text-[#A39E95] mt-0.5">
                 {mode === 'signin'
-                  ? 'Passwordless Google sign-in protected by one-time broker invitations'
+                  ? 'Email & password sign-in protected by one-time broker invitations'
                   : `Submit your advisor details to request an invite to ${settings.companyName}'s CRM console`}
               </p>
             </div>
@@ -405,8 +458,8 @@ export const AdminLoginPage: React.FC = () => {
                         Invite code detected: {urlInviteCode}
                       </p>
                       <p className="text-[rgba(247,245,240,0.75)] mt-0.5 leading-relaxed">
-                        Sign in with Google below using the exact email address your Principal
-                        Broker invited to activate your console.
+                        Sign in or create an account below using the exact email address your
+                        Principal Broker invited to activate your console.
                       </p>
                     </div>
                   </div>
@@ -479,7 +532,7 @@ export const AdminLoginPage: React.FC = () => {
                 {(!authReady || checkingAdmin) && (
                   <div className="p-4 rounded-[4px] bg-[#141413] border border-white/10 text-xs text-[#C7C2B9] flex items-center gap-3">
                     <span className="w-4 h-4 border-2 border-[#B99A68]/30 border-t-[#B99A68] rounded-full animate-spin shrink-0" />
-                    <span>Verifying your Google Workspace session and CRM role...</span>
+                    <span>Verifying your session and CRM role...</span>
                   </div>
                 )}
 
@@ -492,18 +545,22 @@ export const AdminLoginPage: React.FC = () => {
                       </span>
                       <div>
                         <p className="font-semibold text-white">
-                          {lastInviteStatus === 'Revoked'
+                          {!user.emailVerified
+                            ? `Email verification pending for ${user.email}`
+                            : lastInviteStatus === 'Revoked'
                             ? `Console access revoked for ${user.email}`
                             : lastInviteStatus === 'Accepted'
                             ? `Access needs renewal for ${user.email}`
                             : `No pending invite found for ${user.email}`}
                         </p>
                         <p className="text-[#C7C2B9] leading-relaxed mt-1">
-                          {lastInviteStatus === 'Revoked'
+                          {!user.emailVerified
+                            ? 'Confirm your email address using the link sent to your inbox, then check access again.'
+                            : lastInviteStatus === 'Revoked'
                             ? 'Your previous invite or admin session was revoked. Ask your Principal Broker to re-issue an invite under Agents & Team.'
                             : lastInviteStatus === 'Accepted'
                             ? 'Your invite was previously accepted, but this account is no longer on the active admin roster. Ask your Principal Broker to re-invite you.'
-                            : 'Ask your Principal Broker to open Agents & Team and issue an invite to this exact Google email, or approve your Request Access submission in Enquiries.'}
+                            : 'Ask your Principal Broker to open Agents & Team and issue an invite to this exact email, or approve your Request Access submission in Enquiries.'}
                         </p>
                       </div>
                     </div>
@@ -527,38 +584,185 @@ export const AdminLoginPage: React.FC = () => {
                   </div>
                 )}
 
-                {/* Primary Google Workspace SSO Button */}
-                {!pendingInvite && (
-                  <button
-                    type="button"
-                    onClick={() => void handleGoogleSignIn()}
-                    disabled={signingIn}
-                    className="w-full h-12 rounded-[4px] bg-white text-[#171717] text-sm font-semibold flex items-center justify-center gap-3 shadow-sm hover:bg-[#F7F5F0] transition-colors disabled:opacity-60"
-                  >
-                    <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
-                      <path
-                        fill="#4285F4"
-                        d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
-                      />
-                      <path
-                        fill="#EA4335"
-                        d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
-                      />
-                    </svg>
-                    {signingIn
-                      ? 'Authenticating...'
-                      : user
-                      ? 'Sign in with a Different Google Account'
-                      : 'Continue with Google Workspace'}
-                  </button>
+                {/* Email & Password Auth Form */}
+                {!user && !pendingInvite && (
+                  confirmationSentTo ? (
+                    <div className="p-4 rounded-[6px] bg-[#216E4E]/20 border border-[#6EE7B7]/35 flex flex-col gap-3 text-xs">
+                      <div className="flex items-start gap-2.5">
+                        <span className="material-symbols-outlined text-[20px] text-[#6EE7B7] shrink-0">
+                          mark_email_read
+                        </span>
+                        <div>
+                          <p className="font-semibold text-white">Confirm your email address</p>
+                          <p className="text-[#C7C2B9] mt-1 leading-relaxed">
+                            We sent a verification link to{' '}
+                            <strong className="text-white">{confirmationSentTo}</strong>. Open the
+                            link, then return here to sign in and enter your invite code.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setConfirmationSentTo(null);
+                            setAuthSubMode('login');
+                          }}
+                          className="px-3.5 py-2 rounded-[4px] bg-[#B99A68] text-[#171717] font-semibold hover:bg-[#cbb081] transition-colors"
+                        >
+                          Back to Sign In
+                        </button>
+                        <button
+                          type="button"
+                          disabled={resendingEmail}
+                          onClick={() => void handleResendConfirmation()}
+                          className="text-[#6EE7B7] font-semibold hover:underline disabled:opacity-60"
+                        >
+                          {resendingEmail ? 'Sending...' : 'Resend verification email'}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <form onSubmit={handleEmailAuthSubmit} className="flex flex-col gap-3" noValidate>
+                      {authSubMode === 'signup' && (
+                        <label className="flex flex-col gap-1">
+                          <span className="font-console-mono text-[10px] uppercase tracking-[0.08em] text-[#A39E95]">
+                            Full Name
+                          </span>
+                          <input
+                            type="text"
+                            required
+                            autoComplete="name"
+                            value={authName}
+                            onChange={(e) => {
+                              setAuthName(e.target.value);
+                              setAuthError(null);
+                            }}
+                            placeholder="e.g. Ananya Deshmukh"
+                            className="w-full h-11 bg-[#141413] border border-white/12 rounded-[4px] px-3.5 text-[13px] text-white placeholder:text-white/30 focus:outline-none focus:border-[#B99A68] transition-colors"
+                          />
+                        </label>
+                      )}
+
+                      <label className="flex flex-col gap-1">
+                        <span className="font-console-mono text-[10px] uppercase tracking-[0.08em] text-[#A39E95]">
+                          Work Email
+                        </span>
+                        <input
+                          type="email"
+                          required
+                          autoComplete="email"
+                          value={authEmail}
+                          onChange={(e) => {
+                            setAuthEmail(e.target.value);
+                            setAuthError(null);
+                          }}
+                          placeholder="broker@youragency.in"
+                          className="w-full h-11 bg-[#141413] border border-white/12 rounded-[4px] px-3.5 text-[13px] text-white placeholder:text-white/30 focus:outline-none focus:border-[#B99A68] transition-colors"
+                        />
+                      </label>
+
+                      <label className="flex flex-col gap-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-console-mono text-[10px] uppercase tracking-[0.08em] text-[#A39E95]">
+                            Password
+                          </span>
+                          {authSubMode === 'login' && (
+                            <button
+                              type="button"
+                              onClick={() => navigate('/forgot-password')}
+                              className="text-[11px] text-[#B99A68] hover:underline"
+                            >
+                              Forgot password?
+                            </button>
+                          )}
+                        </div>
+                        <div className="relative">
+                          <input
+                            type={showPassword ? 'text' : 'password'}
+                            required
+                            autoComplete={
+                              authSubMode === 'login' ? 'current-password' : 'new-password'
+                            }
+                            value={authPassword}
+                            onChange={(e) => {
+                              setAuthPassword(e.target.value);
+                              setAuthError(null);
+                            }}
+                            placeholder={
+                              authSubMode === 'login' ? 'Enter your password' : 'Min. 8 characters'
+                            }
+                            className="w-full h-11 bg-[#141413] border border-white/12 rounded-[4px] pl-3.5 pr-11 text-[13px] text-white placeholder:text-white/30 focus:outline-none focus:border-[#B99A68] transition-colors"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-[#A39E95] hover:text-white"
+                          >
+                            <span className="material-symbols-outlined text-[18px]">
+                              {showPassword ? 'visibility_off' : 'visibility'}
+                            </span>
+                          </button>
+                        </div>
+                      </label>
+
+                      {authError && (
+                        <div className="px-3 py-2.5 rounded-[4px] bg-[#8C2525]/25 border border-[#E4BBBB]/40 text-xs text-[#FECACA] flex flex-col gap-1.5">
+                          <div className="flex items-start gap-2">
+                            <span className="material-symbols-outlined text-[16px] shrink-0 mt-0.5">
+                              error
+                            </span>
+                            <span className="leading-relaxed">{authError}</span>
+                          </div>
+                          {needsConfirmation && authEmail.trim() && (
+                            <button
+                              type="button"
+                              disabled={resendingEmail}
+                              onClick={() => void handleResendConfirmation()}
+                              className="self-start text-[#FDE68A] font-semibold underline hover:text-white disabled:opacity-60 pl-6"
+                            >
+                              {resendingEmail ? 'Sending...' : 'Resend confirmation email'}
+                            </button>
+                          )}
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={signingIn}
+                        className="w-full h-12 rounded-[4px] bg-[#B99A68] text-[#171717] text-sm font-semibold flex items-center justify-center gap-2 hover:bg-[#cbb081] transition-colors disabled:opacity-60"
+                      >
+                        {signingIn
+                          ? authSubMode === 'login'
+                            ? 'Signing In...'
+                            : 'Creating Account...'
+                          : authSubMode === 'login'
+                          ? 'Sign In to Console'
+                          : 'Create Broker Account'}
+                        <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                      </button>
+
+                      <div className="flex items-center justify-between gap-2 text-[11px] text-[#A39E95]">
+                        <span>
+                          {authSubMode === 'login'
+                            ? 'Have an invite code but no account yet?'
+                            : 'Already registered?'}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAuthSubMode((prev) => (prev === 'login' ? 'signup' : 'login'));
+                            setAuthError(null);
+                            setNeedsConfirmation(false);
+                          }}
+                          className="text-[#B99A68] font-semibold hover:underline"
+                        >
+                          {authSubMode === 'login' ? 'Create Account' : 'Sign In'}
+                        </button>
+                      </div>
+                    </form>
+                  )
                 )}
 
                 <div className="flex items-center gap-3">
@@ -627,7 +831,7 @@ export const AdminLoginPage: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#9C968C]">Google Email</span>
+                    <span className="text-[#9C968C]">Work Email</span>
                     <span className="text-white font-medium truncate">
                       {submittedRequest.email}
                     </span>
@@ -638,7 +842,7 @@ export const AdminLoginPage: React.FC = () => {
                   No account is unlocked yet. Once approved, your Principal Broker will share a
                   one-time invite code (<span className="font-console-mono text-[#B99A68]">AUR-XXXXXX</span>)
                   linked to <strong className="text-white">{submittedRequest.email}</strong>.
-                  Return to <strong>Broker Sign In</strong> with that Google account to activate.
+                  Return to <strong>Broker Sign In</strong> with that email account to activate.
                 </p>
 
                 <div className="flex flex-wrap gap-2.5 pt-1">
@@ -674,7 +878,7 @@ export const AdminLoginPage: React.FC = () => {
               >
                 <div className="px-3 py-2 rounded-[4px] bg-[#141413] border border-white/10 text-[11px] text-[#B8B3AA] leading-snug">
                   For new brokers &amp; advisors without an invite code yet. Approval creates your
-                  team profile and unlocks CRM login with a one-time Google SSO code.
+                  team profile and unlocks CRM login with a one-time invite code.
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -713,7 +917,7 @@ export const AdminLoginPage: React.FC = () => {
 
                 <label className="flex flex-col gap-1">
                   <span className="font-console-mono text-[10px] uppercase tracking-[0.08em] text-[#A39E95]">
-                    Google Email for Sign-In *
+                    Work Email for Sign-In *
                   </span>
                   <input
                     type="email"
@@ -822,10 +1026,10 @@ export const AdminLoginPage: React.FC = () => {
               </span>
               <div>
                 <h3 className="text-[11px] font-semibold text-white">
-                  Zero-Password Google Authentication
+                  Invite-Only Email Authentication
                 </h3>
                 <p className="text-[11px] leading-snug text-[#9C968C] mt-0.5">
-                  No passwords are stored. Every session uses Google SSO bound to an invite
+                  Every CRM session uses verified Supabase email authentication bound to an invite
                   approved by your Principal Broker.
                 </p>
               </div>
@@ -844,8 +1048,8 @@ export const AdminLoginPage: React.FC = () => {
           <span className="material-symbols-outlined text-[16px]">arrow_back</span>
           Return to {settings.companyName} Public Website
         </button>
-        <span className="text-center">Navi Mumbai · Mumbai · Thane — Invite-Only Google SSO</span>
-        <span className="font-console-mono whitespace-nowrap">TLS 1.3 · Firebase Auth</span>
+        <span className="text-center">Navi Mumbai · Mumbai · Thane — Invite-Only Email Access</span>
+        <span className="font-console-mono whitespace-nowrap">TLS 1.3 · Supabase Auth</span>
       </footer>
     </div>
   );

@@ -28,6 +28,9 @@ const RegisterPage = lazy(() =>
 const ForgotPasswordPage = lazy(() =>
   import('./pages/public/AuthPages').then((m) => ({ default: m.ForgotPasswordPage }))
 );
+const ResetPasswordPage = lazy(() =>
+  import('./pages/public/AuthPages').then((m) => ({ default: m.ResetPasswordPage }))
+);
 const CustomerDashboardPage = lazy(() =>
   import('./pages/public/CustomerDashboardPage').then((m) => ({
     default: m.CustomerDashboardPage,
@@ -138,6 +141,7 @@ const RouterView: React.FC = () => {
     if (path === '/login') return <LoginPage />;
     if (path === '/register') return <RegisterPage />;
     if (path === '/forgot-password') return <ForgotPasswordPage />;
+    if (path === '/reset-password') return <ResetPasswordPage />;
     if (path === '/account') return <CustomerDashboardPage />;
 
     if (path === '/admin/login') return <AdminLoginPage />;

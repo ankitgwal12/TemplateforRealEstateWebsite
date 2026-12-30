@@ -15,7 +15,6 @@ import { PropertyCard } from '../../components/PropertyCard';
 import { InteractiveMap } from '../../components/InteractiveMap';
 import { SafeImage } from '../../components/SafeImage';
 import { ApertureInterlude } from '../../components/ApertureInterlude';
-import { ArchitecturalShowcaseSection } from '../../components/three/ArchitecturalShowcaseSection';
 import { HorizontalGallerySection } from '../../components/HorizontalGallerySection';
 import { PinnedStorySection } from '../../components/PinnedStorySection';
 import { ExpandableCraftSection } from '../../components/ExpandableCraftSection';
@@ -542,11 +541,8 @@ export const HomePage: React.FC = () => {
         </div>
       </section>
 
-      {/* SEAMLESS APERTURE FILM TRANSITION (Light Portfolio -> Obsidian 3D Studio) */}
+      {/* SEAMLESS APERTURE FILM TRANSITION */}
       <ApertureInterlude />
-
-      {/* INTERACTIVE 3D ARCHITECTURAL SHOWCASE (Lazy-loaded R3F + Drei + Scroll Explode) */}
-      <ArchitecturalShowcaseSection />
 
       {/* PINNED HORIZONTAL SCROLLING GALLERY */}
       <HorizontalGallerySection properties={publishedProperties} />

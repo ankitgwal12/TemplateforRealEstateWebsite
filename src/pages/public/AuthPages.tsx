@@ -1,5 +1,14 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ArrowLeft, Lock, Mail, Sparkles } from 'lucide-react';
+import {
+  ShieldCheck,
+  ArrowLeft,
+  Lock,
+  Mail,
+  Eye,
+  EyeOff,
+  CheckCircle2,
+  AlertCircle,
+} from 'lucide-react';
 import { PublicLayout } from '../../components/PublicLayout';
 import { SafeImage } from '../../components/SafeImage';
 import { useApp } from '../../context/AppContext';
@@ -29,7 +38,7 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
         <div className="max-w-[1160px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#E8E3DA] overflow-hidden">
           <div
             ref={photoMaskRef}
-            className="hidden lg:block lg:col-span-5 relative bg-[#171717] min-h-[540px] overflow-hidden"
+            className="hidden lg:block lg:col-span-5 relative bg-[#171717] min-h-[560px] overflow-hidden"
           >
             <div ref={photoZoomRef} className="w-full h-full">
               <SafeImage
@@ -63,7 +72,9 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
             </button>
 
             <div className="space-y-2">
-              <p className="auth-reveal text-[11px] uppercase tracking-[0.2em] text-[#B99A68]">{eyebrow}</p>
+              <p className="auth-reveal text-[11px] uppercase tracking-[0.2em] text-[#B99A68]">
+                {eyebrow}
+              </p>
               <h1 className="auth-reveal font-display text-3xl sm:text-4xl font-normal text-[#171717]">
                 {title}
               </h1>
@@ -79,16 +90,46 @@ const AuthShell: React.FC<AuthShellProps> = ({ eyebrow, title, subtitle, childre
 };
 
 export const LoginPage: React.FC = () => {
-  const { user, signInWithGoogle, navigate, isAdmin } = useApp();
+  const {
+    user,
+    signInWithEmail,
+    resendConfirmationEmail,
+    signOut,
+    navigate,
+    isAdmin,
+  } = useApp();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [needsConfirmation, setNeedsConfirmation] = useState(false);
 
-  const handleGoogle = async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setNeedsConfirmation(false);
     setLoading(true);
     try {
-      const ok = await signInWithGoogle();
-      if (ok) navigate('/account');
+      const result = await signInWithEmail(email, password);
+      if (result.ok) {
+        navigate(result.isAdmin ? '/admin' : '/account');
+      } else {
+        setError(result.error || 'Unable to sign in.');
+        setNeedsConfirmation(Boolean(result.needsConfirmation));
+      }
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setResending(true);
+    try {
+      await resendConfirmationEmail(email, '#/login');
+    } finally {
+      setResending(false);
     }
   };
 
@@ -96,7 +137,7 @@ export const LoginPage: React.FC = () => {
     <AuthShell
       eyebrow="Client Sign In"
       title="Welcome Back"
-      subtitle="Sign in with your verified Google account to access your saved residences, search history, and private client dashboard."
+      subtitle="Sign in with your email address and password to access your saved residences, searches, and private client dashboard."
     >
       {user ? (
         <div className="bg-[#F7F5F0] border border-[#E8E3DA] p-6 space-y-4">
@@ -120,48 +161,116 @@ export const LoginPage: React.FC = () => {
                 Agency CRM
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => void signOut('/')}
+              className="border border-[#E8E3DA] text-[#77736D] px-5 py-3 text-xs uppercase tracking-[0.16em] hover:border-[#171717] hover:text-[#171717] transition-colors cursor-pointer"
+            >
+              Sign Out
+            </button>
           </div>
         </div>
       ) : (
-        <div className="space-y-6">
-          <button
-            type="button"
-            disabled={loading}
-            onClick={handleGoogle}
-            className="w-full flex items-center justify-center gap-3 bg-[#171717] text-white py-4 px-6 text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="currentColor"
-                d="M21.35 11.1h-9.18v2.73h5.51c-.24 1.4-1.66 4.1-5.51 4.1-3.32 0-6.03-2.75-6.03-6.13s2.71-6.13 6.03-6.13c1.89 0 3.16.81 3.88 1.5l2.64-2.55C17.01 3.06 14.81 2.1 12.17 2.1 6.72 2.1 2.3 6.52 2.3 11.97s4.42 9.87 9.87 9.87c5.69 0 9.46-4 9.46-9.64 0-.65-.07-1.1-.28-1.1Z"
-              />
-            </svg>
-            {loading ? 'Connecting Google...' : 'Continue with Google'}
-          </button>
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <div className="space-y-4">
+            <label className="block space-y-1.5">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#77736D] font-medium">
+                Email Address
+              </span>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-[#9C968C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError(null);
+                  }}
+                  placeholder="you@example.com"
+                  className="w-full h-12 bg-[#F7F5F0] border border-[#E8E3DA] pl-10 pr-4 text-sm text-[#171717] placeholder:text-[#9C968C] focus:outline-none focus:border-[#B99A68] transition-colors"
+                />
+              </div>
+            </label>
 
-          <div className="bg-[#F7F5F0] border border-[#E8E3DA] p-4 flex items-start gap-3">
-            <ShieldCheck className="w-4 h-4 text-[#B99A68] shrink-0 mt-0.5" />
-            <p className="text-xs text-[#77736D] leading-relaxed">
-              This portal uses Google Sign-In via Firebase Authentication for instant, passwordless
-              security. Direct email/password sign-in is disabled in this environment.
-            </p>
+            <label className="block space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] uppercase tracking-[0.14em] text-[#77736D] font-medium">
+                  Password
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigate('/forgot-password')}
+                  className="text-[11px] text-[#77736D] hover:text-[#171717] underline underline-offset-4 cursor-pointer"
+                >
+                  Forgot password?
+                </button>
+              </div>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-[#9C968C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError(null);
+                  }}
+                  placeholder="Enter your password"
+                  className="w-full h-12 bg-[#F7F5F0] border border-[#E8E3DA] pl-10 pr-11 text-sm text-[#171717] placeholder:text-[#9C968C] focus:outline-none focus:border-[#B99A68] transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77736D] hover:text-[#171717] cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </label>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E8E3DA] text-xs text-[#77736D]">
-            <button
-              type="button"
-              onClick={() => navigate('/register')}
-              className="hover:text-[#171717] underline underline-offset-4 cursor-pointer"
-            >
-              Create a client account
-            </button>
-            <button
-              type="button"
-              onClick={() => navigate('/forgot-password')}
-              className="hover:text-[#171717] underline underline-offset-4 cursor-pointer"
-            >
-              Password & access help
-            </button>
+          {error && (
+            <div className="bg-[#FDF2F2] border border-[#E4BBBB] p-3.5 flex items-start gap-2.5 text-xs text-[#8C2525]">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="space-y-2 flex-1">
+                <p className="leading-relaxed">{error}</p>
+                {needsConfirmation && email.trim() && (
+                  <button
+                    type="button"
+                    disabled={resending}
+                    onClick={() => void handleResend()}
+                    className="font-semibold underline underline-offset-4 hover:text-[#171717] disabled:opacity-60 cursor-pointer"
+                  >
+                    {resending ? 'Sending verification link...' : 'Resend confirmation email'}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full flex items-center justify-center gap-3 bg-[#171717] text-white py-4 px-6 text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? 'Signing In...' : 'Sign In'}
+          </button>
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#E8E3DA] text-xs text-[#77736D]">
+            <span>
+              New to Aurelia Estates?{' '}
+              <button
+                type="button"
+                onClick={() => navigate('/register')}
+                className="text-[#171717] font-medium hover:text-[#B99A68] underline underline-offset-4 cursor-pointer"
+              >
+                Create an account
+              </button>
+            </span>
           </div>
 
           <div className="text-xs text-[#77736D]">
@@ -174,21 +283,238 @@ export const LoginPage: React.FC = () => {
               Open Agency Console Login
             </button>
           </div>
-        </div>
+        </form>
       )}
     </AuthShell>
   );
 };
 
 export const RegisterPage: React.FC = () => {
-  const { signInWithGoogle, navigate } = useApp();
+  const { signUpWithEmail, resendConfirmationEmail, navigate } = useApp();
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [confirmationEmail, setConfirmationEmail] = useState<string | null>(null);
 
-  const handleJoin = async () => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (fullName.trim().length < 2) {
+      setError('Please enter your full name.');
+      return;
+    }
+    if (password.length < 8) {
+      setError('Password must be at least 8 characters long.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
     setLoading(true);
     try {
-      const ok = await signInWithGoogle();
-      if (ok) navigate('/account');
+      const result = await signUpWithEmail(email, password, fullName, '#/login');
+      if (!result.ok) {
+        setError(result.error || 'Could not create your account.');
+        return;
+      }
+      if (result.needsConfirmation) {
+        setConfirmationEmail(email.trim().toLowerCase());
+      } else {
+        navigate('/account');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResend = async () => {
+    if (!confirmationEmail) return;
+    setResending(true);
+    try {
+      await resendConfirmationEmail(confirmationEmail, '#/login');
+    } finally {
+      setResending(false);
+    }
+  };
+
+  return (
+    <AuthShell
+      eyebrow="New Client Membership"
+      title="Create Your Account"
+      subtitle="Register with your email and password to save residences, revisit searches, and manage your advisory enquiries."
+    >
+      {confirmationEmail ? (
+        <div className="space-y-6">
+          <div className="bg-[#F2F7F4] border border-[#BFD8C8] p-6 space-y-3">
+            <div className="flex items-center gap-2.5 text-[#216E4E]">
+              <CheckCircle2 className="w-5 h-5 shrink-0" />
+              <p className="text-sm font-medium">Check your email to confirm your account</p>
+            </div>
+            <p className="text-xs text-[#4F5B54] leading-relaxed">
+              We sent a verification link to <strong className="text-[#171717]">{confirmationEmail}</strong>.
+              Open the link to activate your account, then return here to sign in.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors cursor-pointer"
+            >
+              Go to Sign In
+            </button>
+            <button
+              type="button"
+              disabled={resending}
+              onClick={() => void handleResend()}
+              className="border border-[#E8E3DA] text-[#171717] px-6 py-3.5 text-xs uppercase tracking-[0.16em] hover:border-[#171717] transition-colors disabled:opacity-60 cursor-pointer"
+            >
+              {resending ? 'Sending...' : 'Resend Link'}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <label className="block space-y-1.5">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-[#77736D] font-medium">
+              Full Name
+            </span>
+            <input
+              type="text"
+              required
+              autoComplete="name"
+              value={fullName}
+              onChange={(e) => {
+                setFullName(e.target.value);
+                setError(null);
+              }}
+              placeholder="e.g. Rohan Kulkarni"
+              className="w-full h-11 bg-[#F7F5F0] border border-[#E8E3DA] px-4 text-sm text-[#171717] placeholder:text-[#9C968C] focus:outline-none focus:border-[#B99A68] transition-colors"
+            />
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-[#77736D] font-medium">
+              Email Address
+            </span>
+            <input
+              type="email"
+              required
+              autoComplete="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setError(null);
+              }}
+              placeholder="you@example.com"
+              className="w-full h-11 bg-[#F7F5F0] border border-[#E8E3DA] px-4 text-sm text-[#171717] placeholder:text-[#9C968C] focus:outline-none focus:border-[#B99A68] transition-colors"
+            />
+          </label>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <label className="block space-y-1.5">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#77736D] font-medium">
+                Password
+              </span>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError(null);
+                  }}
+                  placeholder="Min. 8 characters"
+                  className="w-full h-11 bg-[#F7F5F0] border border-[#E8E3DA] pl-4 pr-10 text-sm text-[#171717] placeholder:text-[#9C968C] focus:outline-none focus:border-[#B99A68] transition-colors"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77736D] hover:text-[#171717] cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </label>
+
+            <label className="block space-y-1.5">
+              <span className="text-[11px] uppercase tracking-[0.14em] text-[#77736D] font-medium">
+                Confirm Password
+              </span>
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => {
+                  setConfirmPassword(e.target.value);
+                  setError(null);
+                }}
+                placeholder="Re-enter password"
+                className="w-full h-11 bg-[#F7F5F0] border border-[#E8E3DA] px-4 text-sm text-[#171717] placeholder:text-[#9C968C] focus:outline-none focus:border-[#B99A68] transition-colors"
+              />
+            </label>
+          </div>
+
+          {error && (
+            <div className="bg-[#FDF2F2] border border-[#E4BBBB] p-3.5 flex items-start gap-2.5 text-xs text-[#8C2525]">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full flex items-center justify-center gap-3 bg-[#171717] text-white py-4 px-6 text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? 'Creating Account...' : 'Create Account'}
+          </button>
+
+          <p className="text-xs text-[#77736D] pt-2 border-t border-[#E8E3DA]">
+            Already registered?{' '}
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="text-[#171717] font-medium underline underline-offset-4 hover:text-[#B99A68] cursor-pointer"
+            >
+              Sign in here
+            </button>
+          </p>
+        </form>
+      )}
+    </AuthShell>
+  );
+};
+
+export const ForgotPasswordPage: React.FC = () => {
+  const { sendPasswordResetEmail, navigate } = useApp();
+  const [email, setEmail] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      const result = await sendPasswordResetEmail(email);
+      if (result.ok) {
+        setSentTo(email.trim().toLowerCase());
+      } else {
+        setError(result.error || 'Could not send reset email.');
+      }
     } finally {
       setLoading(false);
     }
@@ -196,98 +522,246 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <AuthShell
-      eyebrow="New Client Membership"
-      title="Create Your Portfolio Account"
-      subtitle="Join Aurelia Estates in seconds with your verified Google account — no passwords to manage."
+      eyebrow="Account Recovery"
+      title="Reset Your Password"
+      subtitle="Enter the email address associated with your account and we will send you a secure link to choose a new password."
     >
-      <div className="space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-[#222222]">
-          {[
-            'Save favorite residences across sessions',
-            'Revisit recent locality & budget searches',
-            'Track enquiries sent from your device',
-            'Direct priority access to private tours',
-          ].map((perk) => (
-            <div key={perk} className="flex items-start gap-2.5 bg-[#F7F5F0] border border-[#E8E3DA] p-3.5">
-              <Sparkles className="w-3.5 h-3.5 text-[#B99A68] shrink-0 mt-0.5" />
-              <span>{perk}</span>
+      {sentTo ? (
+        <div className="space-y-6">
+          <div className="bg-[#F2F7F4] border border-[#BFD8C8] p-6 space-y-3">
+            <div className="flex items-center gap-2.5 text-[#216E4E]">
+              <CheckCircle2 className="w-5 h-5 shrink-0" />
+              <p className="text-sm font-medium">Password reset link sent</p>
             </div>
-          ))}
+            <p className="text-xs text-[#4F5B54] leading-relaxed">
+              If an account exists for <strong className="text-[#171717]">{sentTo}</strong>, you
+              will receive an email with a link to reset your password shortly. Check your spam
+              folder if it does not arrive within a minute.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors cursor-pointer"
+            >
+              Return to Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => setSentTo(null)}
+              className="border border-[#E8E3DA] text-[#171717] px-6 py-3.5 text-xs uppercase tracking-[0.16em] hover:border-[#171717] transition-colors cursor-pointer"
+            >
+              Send Again
+            </button>
+          </div>
         </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          <label className="block space-y-1.5">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-[#77736D] font-medium">
+              Email Address
+            </span>
+            <div className="relative">
+              <Mail className="w-4 h-4 text-[#9C968C] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  setError(null);
+                }}
+                placeholder="you@example.com"
+                className="w-full h-12 bg-[#F7F5F0] border border-[#E8E3DA] pl-10 pr-4 text-sm text-[#171717] placeholder:text-[#9C968C] focus:outline-none focus:border-[#B99A68] transition-colors"
+              />
+            </div>
+          </label>
 
-        <button
-          type="button"
-          disabled={loading}
-          onClick={handleJoin}
-          className="w-full flex items-center justify-center gap-3 bg-[#171717] text-white py-4 px-6 text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
-        >
-          {loading ? 'Creating Account...' : 'Register with Google'}
-        </button>
+          {error && (
+            <div className="bg-[#FDF2F2] border border-[#E4BBBB] p-3.5 flex items-start gap-2.5 text-xs text-[#8C2525]">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
 
-        <p className="text-xs text-[#77736D] pt-2 border-t border-[#E8E3DA]">
-          Already registered?{' '}
-          <button
-            type="button"
-            onClick={() => navigate('/login')}
-            className="text-[#171717] font-medium underline underline-offset-4 hover:text-[#B99A68] cursor-pointer"
-          >
-            Sign in here
-          </button>
-        </p>
-      </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-[#171717] text-white px-8 py-3.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              {loading ? 'Sending Link...' : 'Send Reset Link'}
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate('/login')}
+              className="border border-[#E8E3DA] text-[#171717] px-7 py-3.5 text-xs uppercase tracking-[0.16em] hover:border-[#171717] transition-colors cursor-pointer"
+            >
+              Back to Sign In
+            </button>
+          </div>
+
+          <div className="bg-[#F7F5F0] border border-[#E8E3DA] p-4 flex items-start gap-3">
+            <ShieldCheck className="w-4 h-4 text-[#B99A68] shrink-0 mt-0.5" />
+            <p className="text-xs text-[#77736D] leading-relaxed">
+              Brokers needing a fresh CRM invite code should contact the Principal Broker via the{' '}
+              <button
+                type="button"
+                onClick={() => navigate('/contact')}
+                className="text-[#171717] underline underline-offset-4 cursor-pointer"
+              >
+                Advisory Desk
+              </button>
+              .
+            </p>
+          </div>
+        </form>
+      )}
     </AuthShell>
   );
 };
 
-export const ForgotPasswordPage: React.FC = () => {
-  const { navigate } = useApp();
+export const ResetPasswordPage: React.FC = () => {
+  const { user, authReady, isAdmin, updatePassword, navigate } = useApp();
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [updated, setUpdated] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (newPassword.length < 8) {
+      setError('Password must be at least 8 characters long.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const result = await updatePassword(newPassword);
+      if (result.ok) {
+        setUpdated(true);
+      } else {
+        setError(result.error || 'Could not update password.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <AuthShell
-      eyebrow="Account Recovery"
-      title="Password & Access Help"
-      subtitle="Client and advisor access is protected through Google Sign-In rather than locally stored passwords."
+      eyebrow="Security Update"
+      title="Set a New Password"
+      subtitle="Choose a strong password (at least 8 characters) to secure your Aurelia Estates account."
     >
-      <div className="space-y-6">
-        <div className="bg-[#F7F5F0] border border-[#E8E3DA] p-6 space-y-3">
-          <div className="flex items-center gap-2.5 text-[#171717]">
-            <Lock className="w-4 h-4 text-[#B99A68]" />
-            <p className="text-sm font-medium">No Separate App Password Required</p>
+      {updated ? (
+        <div className="space-y-6">
+          <div className="bg-[#F2F7F4] border border-[#BFD8C8] p-6 space-y-2">
+            <div className="flex items-center gap-2.5 text-[#216E4E]">
+              <CheckCircle2 className="w-5 h-5 shrink-0" />
+              <p className="text-sm font-medium">Password updated</p>
+            </div>
+            <p className="text-xs text-[#4F5B54] leading-relaxed">
+              Your new password is active immediately. Continue to your portal below.
+            </p>
           </div>
-          <p className="text-xs text-[#77736D] leading-relaxed">
-            If you cannot access your Google account, reset your password directly via Google Account
-            Recovery (myaccount.google.com). Once restored, return here to sign in immediately.
-          </p>
-        </div>
-
-        <div className="bg-[#F7F5F0] border border-[#E8E3DA] p-6 space-y-3">
-          <div className="flex items-center gap-2.5 text-[#171717]">
-            <Mail className="w-4 h-4 text-[#B99A68]" />
-            <p className="text-sm font-medium">Broker Invite Code Issue?</p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => navigate(isAdmin ? '/admin' : '/account')}
+              className="bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors cursor-pointer"
+            >
+              {isAdmin ? 'Open Agency CRM' : 'Open Client Dashboard'}
+            </button>
           </div>
-          <p className="text-xs text-[#77736D] leading-relaxed">
-            New brokers activate CRM access using a one-time invite code issued by an administrator
-            in the Agents & Team screen, paired with their invited Google email.
-          </p>
         </div>
-
-        <div className="flex flex-wrap gap-3">
+      ) : authReady && !user ? (
+        <div className="space-y-5">
+          <div className="bg-[#F7F5F0] border border-[#E8E3DA] p-5 text-xs text-[#77736D] leading-relaxed">
+            This password reset link is missing or has expired. Request a fresh link to set a new
+            password.
+          </div>
           <button
             type="button"
-            onClick={() => navigate('/login')}
+            onClick={() => navigate('/forgot-password')}
             className="bg-[#171717] text-white px-7 py-3.5 text-xs uppercase tracking-[0.16em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors cursor-pointer"
           >
-            Return to Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate('/contact')}
-            className="border border-[#E8E3DA] text-[#171717] px-7 py-3.5 text-xs uppercase tracking-[0.16em] hover:border-[#171717] transition-colors cursor-pointer"
-          >
-            Contact Advisory Desk
+            Request New Reset Link
           </button>
         </div>
-      </div>
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+          <label className="block space-y-1.5">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-[#77736D] font-medium">
+              New Password
+            </span>
+            <div className="relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                required
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  setError(null);
+                }}
+                placeholder="Min. 8 characters"
+                className="w-full h-12 bg-[#F7F5F0] border border-[#E8E3DA] pl-4 pr-11 text-sm text-[#171717] placeholder:text-[#9C968C] focus:outline-none focus:border-[#B99A68] transition-colors"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#77736D] hover:text-[#171717] cursor-pointer"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </label>
+
+          <label className="block space-y-1.5">
+            <span className="text-[11px] uppercase tracking-[0.14em] text-[#77736D] font-medium">
+              Confirm New Password
+            </span>
+            <input
+              type={showPassword ? 'text' : 'password'}
+              required
+              autoComplete="new-password"
+              value={confirmPassword}
+              onChange={(e) => {
+                setConfirmPassword(e.target.value);
+                setError(null);
+              }}
+              placeholder="Re-enter new password"
+              className="w-full h-12 bg-[#F7F5F0] border border-[#E8E3DA] px-4 text-sm text-[#171717] placeholder:text-[#9C968C] focus:outline-none focus:border-[#B99A68] transition-colors"
+            />
+          </label>
+
+          {error && (
+            <div className="bg-[#FDF2F2] border border-[#E4BBBB] p-3.5 flex items-start gap-2.5 text-xs text-[#8C2525]">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{error}</span>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full bg-[#171717] text-white py-4 px-6 text-xs uppercase tracking-[0.18em] font-medium hover:bg-[#B99A68] hover:text-[#171717] transition-colors disabled:opacity-50 cursor-pointer"
+          >
+            {loading ? 'Updating Password...' : 'Update Password'}
+          </button>
+        </form>
+      )}
     </AuthShell>
   );
 };

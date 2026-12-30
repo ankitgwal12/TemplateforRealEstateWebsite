@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { z } from 'zod';
 import { ArrowUpRight, ShieldCheck, Building2, Compass, CheckCircle2, Phone } from 'lucide-react';
 import { PublicLayout } from '../../components/PublicLayout';
@@ -22,46 +22,54 @@ import {
 } from '../../hooks/useAnimations';
 import { gsap, useGSAP } from '../../hooks/useScrollAnimation';
 import { formatWhatsAppUrl } from '../../lib/utils';
+import {
+  EMAIL_REGEX,
+  ENQUIRY_FIELD_LIMITS,
+  isValidPhoneNumber,
+  mapCanonicalPropertyPurpose,
+  saveLocalEnquirySummary,
+} from '../../lib/enquiryHelpers';
 
 const consultationSchema = z.object({
-  name: z.string().trim().min(2, 'Please enter your full name.'),
-  phone: z.string().trim().min(8, 'Please enter a valid contact number.'),
+  name: z
+    .string()
+    .trim()
+    .min(2, 'Please enter your full name.')
+    .max(ENQUIRY_FIELD_LIMITS.name),
+  phone: z
+    .string()
+    .trim()
+    .refine(isValidPhoneNumber, 'Please enter a valid 8–15 digit phone or WhatsApp number.'),
+  email: z
+    .string()
+    .trim()
+    .max(ENQUIRY_FIELD_LIMITS.email)
+    .refine((val) => !val || EMAIL_REGEX.test(val), 'Please enter a valid email address.')
+    .optional(),
+  budget: z.string().trim().max(ENQUIRY_FIELD_LIMITS.budget).optional(),
   purpose: z.string().min(1),
-  locality: z.string().min(1),
+  locality: z.string().min(1).max(ENQUIRY_FIELD_LIMITS.locality),
   message: z.string().trim().max(800).optional(),
 });
 
-const MY_ENQUIRIES_KEY = 'aurelia_my_enquiries_v1';
-
-function saveLocalEnquirySummary(entry: {
-  title: string;
-  locality: string;
-  purpose: string;
-  date: string;
-}) {
-  try {
-    const existing = JSON.parse(localStorage.getItem(MY_ENQUIRIES_KEY) || '[]') as {
-      title: string;
-      locality: string;
-      purpose: string;
-      date: string;
-    }[];
-    localStorage.setItem(MY_ENQUIRIES_KEY, JSON.stringify([entry, ...existing].slice(0, 20)));
-  } catch {
-    // ignore storage errors
-  }
-}
-
 export const AboutPage: React.FC = () => {
-  const { settings, agents, navigate, submitEnquiry, showToast } = useApp();
+  const { settings, agents, user, navigate, submitEnquiry, showToast } = useApp();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
+  const [budget, setBudget] = useState('');
   const [purpose, setPurpose] = useState('Buy a Residential Property');
   const [locality, setLocality] = useState('Vashi');
   const [message, setMessage] = useState('');
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    if (user.displayName) setName((prev) => prev || user.displayName || '');
+    if (user.email) setEmail((prev) => prev || user.email || '');
+  }, [user]);
 
   const heroSectionRef = React.useRef<HTMLElement | null>(null);
   const heroScrollCopyRef = React.useRef<HTMLDivElement | null>(null);
@@ -149,34 +157,52 @@ export const AboutPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFieldError(null);
-    const parsed = consultationSchema.safeParse({ name, phone, purpose, locality, message });
+    const parsed = consultationSchema.safeParse({
+      name,
+      phone,
+      email,
+      budget,
+      purpose,
+      locality,
+      message,
+    });
     if (!parsed.success) {
       setFieldError(parsed.error.issues[0]?.message || 'Please check your details.');
       return;
     }
+    const isListMandate = parsed.data.purpose.toLowerCase().includes('list my property');
+    const canonicalPurpose = isListMandate
+      ? 'List Property'
+      : mapCanonicalPropertyPurpose(parsed.data.purpose);
+    const requestTitle = `Consultation: ${parsed.data.purpose}`;
+
     setSubmitting(true);
     try {
       await submitEnquiry({
         name: parsed.data.name,
         phone: parsed.data.phone,
-        propertyTitle: `Consultation: ${parsed.data.purpose}`,
+        email: parsed.data.email || undefined,
+        budget: parsed.data.budget || undefined,
+        propertyCode: 'CONSULT',
+        propertyTitle: requestTitle,
         locality: parsed.data.locality,
-        purpose: parsed.data.purpose,
-        source: 'Website',
+        purpose: canonicalPurpose,
+        source: isListMandate ? 'Owner' : 'Website',
         message: parsed.data.message || '',
       });
       saveLocalEnquirySummary({
-        title: `Consultation: ${parsed.data.purpose}`,
+        title: requestTitle,
         locality: parsed.data.locality,
-        purpose: parsed.data.purpose,
-        date: new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }),
+        purpose: canonicalPurpose,
       });
       setSubmitted(true);
-      setName('');
+      setName(user?.displayName || '');
       setPhone('');
+      setEmail(user?.email || '');
+      setBudget('');
       setMessage('');
     } catch {
-      showToast('Could not submit request right now. Please try again.', 'error');
+      showToast('Could not submit your request right now. Please try again.', 'error');
     } finally {
       setSubmitting(false);
     }
@@ -438,10 +464,12 @@ export const AboutPage: React.FC = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   <div>
                     <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
-                      Full Name
+                      Full Name *
                     </label>
                     <input
                       type="text"
+                      required
+                      maxLength={ENQUIRY_FIELD_LIMITS.name}
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g. Aarav Deshmukh"
@@ -450,13 +478,44 @@ export const AboutPage: React.FC = () => {
                   </div>
                   <div>
                     <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
-                      Phone / WhatsApp
+                      Phone / WhatsApp *
                     </label>
                     <input
                       type="tel"
+                      required
+                      maxLength={ENQUIRY_FIELD_LIMITS.phone}
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98200 00000"
+                      className="w-full bg-white border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68]"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
+                      Email (Optional)
+                    </label>
+                    <input
+                      type="email"
+                      maxLength={ENQUIRY_FIELD_LIMITS.email}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@domain.com"
+                      className="w-full bg-white border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] uppercase tracking-[0.14em] text-[#77736D] mb-2">
+                      Target Budget (Optional)
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={ENQUIRY_FIELD_LIMITS.budget}
+                      value={budget}
+                      onChange={(e) => setBudget(e.target.value)}
+                      placeholder="e.g. ₹2.5 Cr – ₹4 Cr"
                       className="w-full bg-white border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68]"
                     />
                   </div>
@@ -503,9 +562,10 @@ export const AboutPage: React.FC = () => {
                   </label>
                   <textarea
                     rows={3}
+                    maxLength={800}
                     value={message}
                     onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Share configuration, budget range, or possession timeline..."
+                    placeholder="Share configuration, possession timeline, or specific requirements..."
                     className="w-full bg-white border border-[#E8E3DA] px-4 py-3 text-sm text-[#222222] focus:outline-none focus:border-[#B99A68] resize-none"
                   />
                 </div>

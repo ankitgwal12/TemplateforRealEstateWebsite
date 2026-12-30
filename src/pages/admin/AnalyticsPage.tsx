@@ -10,10 +10,28 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import {
+  Award,
+  CalendarCheck,
+  Clock,
+  Download,
+  Eye,
+  Footprints,
+  Handshake,
+  Inbox,
+  IndianRupee,
+  MapPin,
+  Percent,
+  TrendingUp,
+  Trophy,
+  Users,
+} from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
+import { CrmKpiCard } from '../../components/CrmKpiCard';
+import { SafeImage } from '../../components/SafeImage';
 import { StatusTag } from '../../components/StatusTag';
 import { useApp } from '../../context/AppContext';
-import { exportToCsv } from '../../lib/utils';
+import { exportToCsv, getInitials } from '../../lib/utils';
 import { useBarSweep } from '../../hooks/useAnimations';
 import {
   CRM_CHART_COLORS,
@@ -23,51 +41,61 @@ import {
 } from '../../lib/crmTheme';
 
 export const AnalyticsPage: React.FC = () => {
-  const { properties, agents, showToast } = useApp();
+  const { properties, agents, navigate, showToast } = useApp();
   const [period, setPeriod] = useState<'30d' | '90d' | 'ytd'>('30d');
   const funnelBarsRef = useBarSweep<HTMLDivElement>(period);
 
   const localityRevenue = useMemo(() => {
     const mult = period === '30d' ? 1 : period === '90d' ? 2.6 : 4.2;
     return [
-      { locality: 'Powai', value: Number((14.2 * mult).toFixed(1)), share: '37%' },
-      { locality: 'Vashi', value: Number((10.6 * mult).toFixed(1)), share: '28%' },
-      { locality: 'Seawoods', value: Number((6.8 * mult).toFixed(1)), share: '18%' },
-      { locality: 'Nerul', value: Number((4.1 * mult).toFixed(1)), share: '11%' },
-      { locality: 'Kharghar', value: Number((2.7 * mult).toFixed(1)), share: '6%' },
+      { locality: 'Powai', value: Number((14.2 * mult).toFixed(1)), share: 37 },
+      { locality: 'Vashi', value: Number((10.6 * mult).toFixed(1)), share: 28 },
+      { locality: 'Seawoods', value: Number((6.8 * mult).toFixed(1)), share: 18 },
+      { locality: 'Nerul', value: Number((4.1 * mult).toFixed(1)), share: 11 },
+      { locality: 'Kharghar', value: Number((2.7 * mult).toFixed(1)), share: 6 },
     ];
   }, [period]);
 
   const funnel = [
     {
-      stage: '1. Listing Page Views',
-      value: '14,820',
+      stage: 'Listing Page Views',
+      value: 14820,
       pct: 100,
+      rateLabel: 'Top of funnel',
       color: LUX_PALETTE.obsidian,
+      icon: Eye,
     },
     {
-      stage: '2. Website & WhatsApp Enquiries',
-      value: '428',
+      stage: 'Website & WhatsApp Enquiries',
+      value: 428,
       pct: 68,
+      rateLabel: '2.9% of views',
       color: LEAD_STAGE_TONE.Contacted.accent,
+      icon: Inbox,
     },
     {
-      stage: '3. Qualified Leads',
-      value: '214',
+      stage: 'Qualified Leads',
+      value: 214,
       pct: 48,
+      rateLabel: '50.0% qualified',
       color: LEAD_STAGE_TONE.Qualified.accent,
+      icon: Users,
     },
     {
-      stage: '4. Completed Site Visits',
-      value: '112',
+      stage: 'Completed Site Visits',
+      value: 112,
       pct: 32,
+      rateLabel: '52.3% toured',
       color: LEAD_STAGE_TONE['Site Visit'].accent,
+      icon: Footprints,
     },
     {
-      stage: '5. Closed Deals',
-      value: '40',
+      stage: 'Closed Deals',
+      value: 40,
       pct: 18,
+      rateLabel: '35.7% closed',
       color: LEAD_STAGE_TONE.Converted.accent,
+      icon: Trophy,
     },
   ];
 
@@ -78,10 +106,27 @@ export const AnalyticsPage: React.FC = () => {
   const handleExport = () => {
     exportToCsv(
       `aurelia-analytics-${period}.csv`,
-      ['Locality', 'Revenue (Cr)', 'Share'],
-      localityRevenue.map((r) => [r.locality, r.value, r.share])
+      ['Locality', 'Revenue (Cr)', 'Share (%)'],
+      localityRevenue.map((r) => [r.locality, r.value, `${r.share}%`])
     );
-    showToast('CSV report exported.');
+    showToast('Locality revenue CSV exported.');
+  };
+
+  const handleExportListings = () => {
+    exportToCsv(
+      `aurelia-top-listings-${period}.csv`,
+      ['Code', 'Title', 'Locality', 'Status', 'Views', 'Enquiries', 'Visits'],
+      topListings.map((p) => [
+        p.code,
+        p.title,
+        p.locality,
+        p.status,
+        p.views,
+        p.enquiriesCount,
+        p.visitsCount,
+      ])
+    );
+    showToast('Top listings CSV exported.');
   };
 
   return (
@@ -104,7 +149,7 @@ export const AnalyticsPage: React.FC = () => {
                   key={p.id}
                   type="button"
                   onClick={() => setPeriod(p.id)}
-                  className={`relative px-3 py-1.5 rounded-[3px] font-medium whitespace-nowrap transition-colors ${
+                  className={`relative px-3 py-1.5 rounded-[3px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                     active ? 'text-[#F7F5F0]' : 'text-[#57534E] hover:text-[#171717]'
                   }`}
                 >
@@ -123,116 +168,124 @@ export const AnalyticsPage: React.FC = () => {
           <button
             type="button"
             onClick={handleExport}
-            className="lux-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] text-xs font-medium whitespace-nowrap"
+            className="lux-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] text-xs font-medium whitespace-nowrap cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[16px]">download</span>
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
             Export CSV
           </button>
         </div>
       }
     >
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          {
-            label: 'Gross Transaction Volume',
-            value: period === '30d' ? '₹38.4 Cr' : period === '90d' ? '₹99.8 Cr' : '₹161.2 Cr',
-            sub: '+18.4% vs prior period',
-            accent: LUX_PALETTE.obsidian,
-            subColor: '#1A593D',
-          },
-          {
-            label: 'Estimated Brokerage',
-            value: period === '30d' ? '₹76.8 L' : period === '90d' ? '₹1.99 Cr' : '₹3.22 Cr',
-            sub: '2.0% avg blended yield',
-            accent: LUX_PALETTE.gold,
-            subColor: '#755928',
-          },
-          {
-            label: 'Lead-to-Deal Conversion',
-            value: '9.4%',
-            sub: '+1.2% vs prior period',
-            accent: '#216E4E',
-            subColor: '#1A593D',
-          },
-          {
-            label: 'Avg. Days to Close',
-            value: '38 Days',
-            sub: '5 days faster than target',
-            accent: '#2B6E9B',
-            subColor: '#1D547A',
-          },
-        ].map((k) => (
-          <div
-            key={k.label}
-            className="lux-card-interactive relative overflow-hidden p-5 rounded-[6px] bg-white border border-[#E8E3DA]"
-          >
-            <span
-              className="absolute top-0 inset-x-0 h-[2px]"
-              style={{ backgroundColor: k.accent }}
-              aria-hidden="true"
-            />
-            <p className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#77736D]">
-              {k.label}
-            </p>
-            <p className="font-display text-[28px] leading-tight font-medium text-[#171717] mt-1.5 tabular-nums">
-              {k.value}
-            </p>
-            <p className="text-[11px] font-medium mt-1" style={{ color: k.subColor }}>
-              {k.sub}
-            </p>
-          </div>
-        ))}
+        <CrmKpiCard
+          label="Gross Transaction Volume"
+          value={period === '30d' ? '₹38.4 Cr' : period === '90d' ? '₹99.8 Cr' : '₹161.2 Cr'}
+          subtitle="+18.4% vs prior period"
+          icon={IndianRupee}
+          accentColor={LUX_PALETTE.obsidian}
+          subtitleColor="#1A593D"
+        />
+        <CrmKpiCard
+          label="Estimated Brokerage"
+          value={period === '30d' ? '₹76.8 L' : period === '90d' ? '₹1.99 Cr' : '₹3.22 Cr'}
+          subtitle="2.0% avg blended yield"
+          icon={Handshake}
+          accentColor={LUX_PALETTE.gold}
+          subtitleColor="#755928"
+        />
+        <CrmKpiCard
+          label="Lead-to-Deal Conversion"
+          value="9.4%"
+          subtitle="+1.2% vs prior period"
+          icon={Percent}
+          accentColor="#216E4E"
+          subtitleColor="#1A593D"
+        />
+        <CrmKpiCard
+          label="Avg. Days to Close"
+          value="38 Days"
+          subtitle="5 days faster than target"
+          icon={Clock}
+          accentColor="#2B6E9B"
+          subtitleColor="#1D547A"
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-6 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="font-display text-lg font-medium text-[#171717]">
-                Buyer Conversion Funnel
-              </h2>
-              <p className="text-xs text-[#77736D]">
-                Stage-by-stage progression from listing views to closed mandates
-              </p>
+        {/* Funnel */}
+        <div className="lg:col-span-6 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-3">
+              <span className="w-9 h-9 rounded-[4px] bg-[#171717] text-[#D4BE98] flex items-center justify-center shrink-0">
+                <TrendingUp className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-display text-xl font-medium text-[#171717] leading-tight">
+                  Buyer Conversion Funnel
+                </h2>
+                <p className="text-xs text-[#77736D] mt-0.5">
+                  Stage-by-stage progression from views to closed mandates
+                </p>
+              </div>
             </div>
             <StatusTag tone={LEAD_STAGE_TONE.Converted} label="40 Closures" showDot />
           </div>
-          <div ref={funnelBarsRef} className="flex flex-col gap-3.5 pt-2">
-            {funnel.map((step) => (
-              <div key={step.stage} className="flex flex-col gap-1.5">
-                <div className="flex justify-between items-center text-xs gap-2">
-                  <span className="inline-flex items-center gap-2 font-medium text-[#222222]">
-                    <span
-                      className="w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: step.color }}
-                      aria-hidden="true"
+
+          <div ref={funnelBarsRef} className="flex flex-col gap-4">
+            {funnel.map((step, idx) => {
+              const Icon = step.icon;
+              return (
+                <div key={step.stage} className="flex flex-col gap-1.5">
+                  <div className="flex justify-between items-center text-xs gap-2">
+                    <span className="inline-flex items-center gap-2 font-medium text-[#171717] min-w-0">
+                      <span
+                        className="w-6 h-6 rounded-[4px] bg-[#FAF8F4] border border-[#EFECE6] flex items-center justify-center shrink-0"
+                        style={{ color: step.color }}
+                      >
+                        <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                      <span className="font-mono text-[10px] text-[#8E8880]">0{idx + 1}</span>
+                      <span className="truncate">{step.stage}</span>
+                    </span>
+                    <span className="flex items-baseline gap-2 shrink-0">
+                      <span className="text-[10px] font-mono text-[#77736D] hidden sm:inline">
+                        {step.rateLabel}
+                      </span>
+                      <span className="font-semibold text-[#171717] tabular-nums">
+                        {step.value.toLocaleString('en-IN')}
+                      </span>
+                    </span>
+                  </div>
+                  <div className="w-full h-2.5 rounded-[2px] bg-[#F2EFE8] overflow-hidden">
+                    <div
+                      data-cine-bar
+                      className="h-full rounded-[2px]"
+                      style={{ width: `${step.pct}%`, backgroundColor: step.color }}
                     />
-                    {step.stage}
-                  </span>
-                  <span className="font-semibold text-[#171717] tabular-nums">{step.value}</span>
+                  </div>
                 </div>
-                <div className="w-full h-2.5 rounded-[2px] bg-[#F2EFE8] overflow-hidden">
-                  <div
-                    data-cine-bar
-                    className="h-full rounded-[2px]"
-                    style={{ width: `${step.pct}%`, backgroundColor: step.color }}
-                  />
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
+        {/* Locality Revenue */}
         <div className="lg:col-span-6 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
-          <div>
-            <h2 className="font-display text-lg font-medium text-[#171717]">
-              Revenue by Locality (₹ Cr)
-            </h2>
-            <p className="text-xs text-[#77736D]">
-              Closed transaction value across core micro-markets
-            </p>
+          <div className="flex items-center gap-3">
+            <span className="w-9 h-9 rounded-[4px] bg-[#171717] text-[#D4BE98] flex items-center justify-center shrink-0">
+              <MapPin className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="font-display text-xl font-medium text-[#171717] leading-tight">
+                Revenue by Locality (₹ Cr)
+              </h2>
+              <p className="text-xs text-[#77736D] mt-0.5">
+                Closed transaction value across core micro-markets
+              </p>
+            </div>
           </div>
-          <div className="h-64 w-full">
+
+          <div className="h-56 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={localityRevenue} layout="vertical">
                 <CartesianGrid
@@ -256,11 +309,12 @@ export const AnalyticsPage: React.FC = () => {
                 />
                 <Tooltip
                   cursor={{ fill: '#F7F5F0' }}
+                  formatter={(val: unknown) => [`₹${String(val)} Cr`, 'Revenue']}
                   contentStyle={{
                     borderRadius: '4px',
                     border: '1px solid #E8E3DA',
                     backgroundColor: '#FFFFFF',
-                    boxShadow: '0 8px 24px -12px rgba(23,23,23,0.18)',
+                    boxShadow: '0 10px 28px -14px rgba(23,23,23,0.22)',
                     fontSize: '12px',
                     color: '#171717',
                   }}
@@ -284,36 +338,76 @@ export const AnalyticsPage: React.FC = () => {
               </BarChart>
             </ResponsiveContainer>
           </div>
+
+          <div className="pt-3 border-t border-[#EFECE6] grid grid-cols-5 gap-2 text-center">
+            {localityRevenue.map((loc) => (
+              <div key={loc.locality} className="min-w-0">
+                <p className="text-[10px] text-[#77736D] truncate">{loc.locality}</p>
+                <p className="font-mono text-xs font-semibold text-[#171717] tabular-nums mt-0.5">
+                  {loc.share}%
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-5 p-6 rounded-[6px] bg-white border border-[#E8E3DA]">
-          <h2 className="font-display text-lg font-medium text-[#171717] mb-4">
-            Agent Performance
-          </h2>
+        {/* Agent Performance */}
+        <div className="lg:col-span-5 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-[4px] bg-[#FAF8F4] border border-[#EFECE6] text-[#967641] flex items-center justify-center shrink-0">
+                <Award className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <h2 className="font-display text-xl font-medium text-[#171717]">
+                Advisor Leaderboard
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/admin/agents')}
+              className="text-xs font-medium text-[#755928] hover:text-[#171717] transition-colors cursor-pointer"
+            >
+              Manage team
+            </button>
+          </div>
+
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#E8E3DA] text-[#77736D] uppercase tracking-[0.05em] text-[10px]">
                 <tr>
-                  <th className="py-2 font-semibold">Advisor</th>
-                  <th className="py-2 font-semibold text-right">Deals</th>
-                  <th className="py-2 font-semibold text-right">Volume</th>
-                  <th className="py-2 font-semibold text-right">Avg. SLA</th>
+                  <th className="py-2.5 font-semibold">Advisor</th>
+                  <th className="py-2.5 font-semibold text-right">Deals</th>
+                  <th className="py-2.5 font-semibold text-right">Volume</th>
+                  <th className="py-2.5 font-semibold text-right">Avg. SLA</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EFECE6]">
-                {agents.slice(0, 4).map((a) => (
+                {agents.slice(0, 5).map((a) => (
                   <tr key={a.id} className="lux-row-interactive">
-                    <td className="py-2.5 font-medium text-[#171717]">{a.name}</td>
-                    <td className="py-2.5 text-right tabular-nums text-[#57534E]">
+                    <td className="py-3 pr-2">
+                      <div className="flex items-center gap-2.5">
+                        <span className="w-8 h-8 rounded-[4px] bg-[#171717] text-[#D4BE98] text-[10px] font-semibold flex items-center justify-center shrink-0">
+                          {getInitials(a.name)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-[#171717] truncate">{a.name}</p>
+                          <p className="text-[10px] text-[#77736D] truncate">{a.role}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="py-3 text-right tabular-nums text-[#57534E] font-medium">
                       {a.dealsCount}
                     </td>
-                    <td className="py-2.5 text-right font-semibold text-[#755928] tabular-nums">
+                    <td className="py-3 text-right font-semibold text-[#755928] tabular-nums whitespace-nowrap">
                       {a.volumeLabel}
                     </td>
-                    <td className="py-2.5 text-right tabular-nums text-[#57534E]">
-                      {a.avgSlaMinutes} min
+                    <td className="py-3 text-right tabular-nums text-[#57534E] whitespace-nowrap">
+                      <span className="inline-flex items-center gap-1 justify-end">
+                        <Clock className="w-3 h-3 text-[#969087]" aria-hidden="true" />
+                        {a.avgSlaMinutes}m
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -322,44 +416,95 @@ export const AnalyticsPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="lg:col-span-7 p-6 rounded-[6px] bg-white border border-[#E8E3DA]">
-          <h2 className="font-display text-lg font-medium text-[#171717] mb-4">
-            Top Performing Listings
-          </h2>
+        {/* Top Performing Listings */}
+        <div className="lg:col-span-7 p-6 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-col gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-display text-xl font-medium text-[#171717]">
+              Top Performing Listings
+            </h2>
+            <button
+              type="button"
+              onClick={handleExportListings}
+              className="lux-btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[11px] font-medium cursor-pointer"
+            >
+              <Download className="w-3 h-3" aria-hidden="true" />
+              Export Listings
+            </button>
+          </div>
+
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead className="border-b border-[#E8E3DA] text-[#77736D] uppercase tracking-[0.05em] text-[10px]">
                 <tr>
-                  <th className="py-2 pr-3 font-semibold">Property</th>
-                  <th className="py-2 pr-3 font-semibold">Status</th>
-                  <th className="py-2 px-2 font-semibold text-right">Views</th>
-                  <th className="py-2 px-2 font-semibold text-right">Enquiries</th>
-                  <th className="py-2 pl-2 font-semibold text-right">Visits</th>
+                  <th className="py-2.5 pr-3 font-semibold">Property</th>
+                  <th className="py-2.5 pr-3 font-semibold">Status</th>
+                  <th className="py-2.5 px-2 font-semibold text-right">
+                    <span className="inline-flex items-center gap-1 justify-end">
+                      <Eye className="w-3 h-3" aria-hidden="true" />
+                      Views
+                    </span>
+                  </th>
+                  <th className="py-2.5 px-2 font-semibold text-right">
+                    <span className="inline-flex items-center gap-1 justify-end">
+                      <Inbox className="w-3 h-3" aria-hidden="true" />
+                      Enq.
+                    </span>
+                  </th>
+                  <th className="py-2.5 px-2 font-semibold text-right">
+                    <span className="inline-flex items-center gap-1 justify-end">
+                      <CalendarCheck className="w-3 h-3" aria-hidden="true" />
+                      Visits
+                    </span>
+                  </th>
+                  <th className="py-2.5 pl-2 font-semibold text-right">Rate</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EFECE6]">
-                {topListings.map((p) => (
-                  <tr key={p.id} className="lux-row-interactive">
-                    <td className="py-2.5 pr-3">
-                      <p className="font-medium text-[#171717]">{p.title}</p>
-                      <p className="text-[#77736D] tabular-nums">
-                        {p.code} · {p.locality}
-                      </p>
-                    </td>
-                    <td className="py-2.5 pr-3">
-                      <StatusTag tone={LISTING_STATUS_TONE[p.status]} compact />
-                    </td>
-                    <td className="py-2.5 px-2 text-right tabular-nums text-[#222222]">
-                      {p.views.toLocaleString('en-IN')}
-                    </td>
-                    <td className="py-2.5 px-2 text-right tabular-nums text-[#222222]">
-                      {p.enquiriesCount}
-                    </td>
-                    <td className="py-2.5 pl-2 text-right tabular-nums text-[#222222]">
-                      {p.visitsCount}
-                    </td>
-                  </tr>
-                ))}
+                {topListings.map((p) => {
+                  const enqRate = p.views > 0 ? ((p.enquiriesCount / p.views) * 100).toFixed(1) : '0.0';
+                  return (
+                    <tr key={p.id} className="lux-row-interactive">
+                      <td className="py-2.5 pr-3">
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-10 h-8 rounded-[3px] overflow-hidden bg-[#EFECE6] border border-[#E8E3DA] shrink-0">
+                            <SafeImage
+                              src={p.imageUrl}
+                              alt={p.title}
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <button
+                              type="button"
+                              onClick={() => navigate(`/properties/${p.id}`)}
+                              className="font-semibold text-[#171717] hover:text-[#755928] transition-colors truncate block max-w-[200px] text-left cursor-pointer"
+                            >
+                              {p.title}
+                            </button>
+                            <p className="text-[11px] text-[#77736D] font-mono tabular-nums">
+                              {p.code} · {p.locality}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-2.5 pr-3">
+                        <StatusTag tone={LISTING_STATUS_TONE[p.status]} compact />
+                      </td>
+                      <td className="py-2.5 px-2 text-right tabular-nums text-[#222222]">
+                        {p.views.toLocaleString('en-IN')}
+                      </td>
+                      <td className="py-2.5 px-2 text-right tabular-nums text-[#222222] font-medium">
+                        {p.enquiriesCount}
+                      </td>
+                      <td className="py-2.5 px-2 text-right tabular-nums text-[#222222]">
+                        {p.visitsCount}
+                      </td>
+                      <td className="py-2.5 pl-2 text-right font-mono text-[11px] text-[#755928] tabular-nums">
+                        {enqRate}%
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

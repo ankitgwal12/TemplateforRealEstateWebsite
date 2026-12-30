@@ -3,11 +3,10 @@ import { gsap, useGSAP } from '../hooks/useScrollAnimation';
 import { LUXURY_IMAGES } from '../assets/luxuryImages';
 
 /**
- * Full-bleed scroll-scrubbed aperture film transition band bridging the light
- * portfolio sections (#F7F5F0) seamlessly into the dark 3D Architectural Studio (#0b0b0d).
+ * Full-bleed scroll-scrubbed aperture film interlude framing the transition
+ * between Featured Residences and Signature Addresses in Motion on #F7F5F0.
  *
  * Coordinated GSAP ScrollTrigger timeline:
- * - Outer band background color transforms smoothly #F7F5F0 -> #0b0b0d
  * - Frame expands via clip-path aperture inset(12% 7% 12% 7% round 20px) -> full-bleed
  * - Inner skyline image scrubs zoom (1.18 -> 1.02) + vertical parallax
  * - Typography enters staggered with blur-to-focus lift & subtle depth drift
@@ -42,12 +41,6 @@ export const ApertureInterlude: React.FC = () => {
         });
 
         scrubTl
-          .fromTo(
-            section,
-            { backgroundColor: '#F7F5F0' },
-            { backgroundColor: '#0b0b0d', ease: 'none', duration: 0.65 },
-            0.25
-          )
           .fromTo(
             frame,
             { clipPath: 'inset(12% 7% 12% 7% round 20px)', scale: 0.96 },
@@ -135,7 +128,7 @@ export const ApertureInterlude: React.FC = () => {
             className="w-full h-full object-cover opacity-78"
           />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-b from-[#101012]/48 via-[#101012]/32 to-[#0b0b0d]" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#101012]/48 via-[#101012]/36 to-[#101012]/62" />
 
         <div
           ref={textWrapRef}

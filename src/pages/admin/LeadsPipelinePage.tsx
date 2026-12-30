@@ -1,9 +1,38 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Building2,
+  Calendar,
+  CalendarPlus,
+  Clock,
+  Download,
+  Footprints,
+  Handshake,
+  History,
+  Inbox,
+  LayoutGrid,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  PhoneCall,
+  RotateCcw,
+  Save,
+  Search,
+  Table2,
+  Trophy,
+  User,
+  UserPlus,
+  X,
+  XCircle,
+} from 'lucide-react';
 import { AdminLayout } from '../../components/AdminLayout';
 import { StatusTag } from '../../components/StatusTag';
 import { useApp } from '../../context/AppContext';
-import { exportToCsv, formatWhatsAppUrl } from '../../lib/utils';
+import { exportToCsv, formatWhatsAppUrl, getInitials } from '../../lib/utils';
 import {
   ACTIVE_PIPELINE_STAGES,
   ALL_PIPELINE_STAGES,
@@ -21,12 +50,30 @@ import {
   ENQUIRY_STATUS_TONE,
   LEAD_STAGE_TONE,
   LISTING_STATUS_TONE,
+  LUX_PALETTE,
   getPurposeTone,
   getSourceTone,
   getToneBadgeStyle,
 } from '../../lib/crmTheme';
 import { LeadRecord, LeadStage } from '../../types';
 import { usePanelTransition } from '../../hooks/useAnimations';
+
+const STAGE_ICONS: Record<
+  LeadStage,
+  React.ComponentType<{
+    className?: string;
+    style?: React.CSSProperties;
+    'aria-hidden'?: boolean | 'true' | 'false';
+  }>
+> = {
+  New: Inbox,
+  Contacted: PhoneCall,
+  Qualified: BadgeCheck,
+  'Site Visit': Footprints,
+  Negotiation: Handshake,
+  Converted: Trophy,
+  Lost: XCircle,
+};
 
 export const LeadsPipelinePage: React.FC = () => {
   const {
@@ -44,9 +91,9 @@ export const LeadsPipelinePage: React.FC = () => {
 
   const [view, setView] = useState<'kanban' | 'table'>('kanban');
   const viewPanelRef = usePanelTransition<HTMLDivElement>(view, {
-    y: 10,
-    duration: 0.34,
-    blur: 1.5,
+    y: 8,
+    duration: 0.28,
+    blur: 1,
   });
   const [stageFilter, setStageFilter] = useState<'All' | LeadStage>('All');
   const [purposeFilter, setPurposeFilter] = useState('All');
@@ -114,6 +161,21 @@ export const LeadsPipelinePage: React.FC = () => {
       return true;
     });
   }, [leads, stageFilter, purposeFilter, sourceFilter, agentFilter, searchQuery]);
+
+  const hasActiveFilters =
+    stageFilter !== 'All' ||
+    purposeFilter !== 'All' ||
+    sourceFilter !== 'All' ||
+    agentFilter !== 'All' ||
+    searchQuery.trim().length > 0;
+
+  const resetFilters = () => {
+    setStageFilter('All');
+    setPurposeFilter('All');
+    setSourceFilter('All');
+    setAgentFilter('All');
+    setSearchQuery('');
+  };
 
   const visibleKanbanStages = useMemo(() => {
     if (stageFilter !== 'All') return [stageFilter];
@@ -253,20 +315,21 @@ export const LeadsPipelinePage: React.FC = () => {
       subtitle="Guided stage-by-stage progression from enquiry intake through site visit, negotiation, closure, and reopen cycles."
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex p-1 rounded-[4px] bg-[#EFECE6] border border-[#E8E3DA] text-xs">
+          <div className="inline-flex p-0.5 rounded-[4px] bg-[#EFECE6] border border-[#E8E3DA] text-xs shrink-0">
             {(
               [
-                { id: 'kanban', label: 'Kanban', icon: 'view_kanban' },
-                { id: 'table', label: 'Table', icon: 'table_rows' },
+                { id: 'kanban', label: 'Kanban', Icon: LayoutGrid },
+                { id: 'table', label: 'Table', Icon: Table2 },
               ] as const
-            ).map((opt) => {
-              const active = view === opt.id;
+            ).map(({ id, label, Icon }) => {
+              const active = view === id;
               return (
                 <button
-                  key={opt.id}
+                  key={id}
                   type="button"
-                  onClick={() => setView(opt.id)}
-                  className={`relative inline-flex items-center gap-1 px-3 py-1.5 rounded-[3px] font-medium whitespace-nowrap transition-colors ${
+                  onClick={() => setView(id)}
+                  aria-pressed={active}
+                  className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[3px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
                     active ? 'text-[#F7F5F0]' : 'text-[#57534E] hover:text-[#171717]'
                   }`}
                 >
@@ -277,10 +340,8 @@ export const LeadsPipelinePage: React.FC = () => {
                       className="absolute inset-0 rounded-[3px] bg-[#171717]"
                     />
                   )}
-                  <span className="material-symbols-outlined text-[15px] relative z-10">
-                    {opt.icon}
-                  </span>
-                  <span className="relative z-10">{opt.label}</span>
+                  <Icon className="w-3.5 h-3.5 relative z-10" aria-hidden="true" />
+                  <span className="relative z-10">{label}</span>
                 </button>
               );
             })}
@@ -288,16 +349,17 @@ export const LeadsPipelinePage: React.FC = () => {
           <button
             type="button"
             onClick={handleExport}
-            className="lux-btn-ghost px-3 py-2 rounded-[4px] text-xs font-medium whitespace-nowrap"
+            className="lux-btn-ghost inline-flex items-center gap-1.5 px-3 py-2 rounded-[4px] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
           >
+            <Download className="w-3.5 h-3.5" aria-hidden="true" />
             Export
           </button>
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="lux-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] text-xs font-medium whitespace-nowrap"
+            className="lux-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[4px] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <span className="material-symbols-outlined text-[16px]">person_add</span>
+            <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
             Add Lead
           </button>
         </div>
@@ -307,7 +369,7 @@ export const LeadsPipelinePage: React.FC = () => {
       <div className="bg-white border border-[#E8E3DA] rounded-[6px] p-4 sm:p-5 flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="font-display text-base font-medium text-[#171717]">
+            <h2 className="font-display text-lg font-medium text-[#171717]">
               Pipeline Cycle Stages
             </h2>
             <p className="text-xs text-[#77736D] mt-0.5 tabular-nums">
@@ -322,9 +384,10 @@ export const LeadsPipelinePage: React.FC = () => {
             <button
               type="button"
               onClick={() => setStageFilter('All')}
-              className="text-xs font-medium text-[#755928] hover:text-[#171717] transition-colors"
+              className="inline-flex items-center gap-1 text-xs font-medium text-[#755928] hover:text-[#171717] transition-colors cursor-pointer"
             >
-              Show all stages ×
+              Show all stages
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
         </div>
@@ -333,6 +396,7 @@ export const LeadsPipelinePage: React.FC = () => {
           {ALL_PIPELINE_STAGES.map((stage, idx) => {
             const meta = PIPELINE_STAGE_META[stage];
             const tone = LEAD_STAGE_TONE[stage];
+            const StageIcon = STAGE_ICONS[stage];
             const count = metrics.countsByStage[stage];
             const reach = metrics.stageReach.find((r) => r.stage === stage);
             const active = stageFilter === stage;
@@ -341,7 +405,7 @@ export const LeadsPipelinePage: React.FC = () => {
                 key={stage}
                 type="button"
                 onClick={() => setStageFilter(active ? 'All' : stage)}
-                className="lux-card-interactive relative overflow-hidden p-3 rounded-[4px] border text-left transition-all flex flex-col gap-1"
+                className="lux-card-interactive relative overflow-hidden p-3 rounded-[4px] border text-left transition-all flex flex-col gap-1.5 cursor-pointer"
                 style={{
                   backgroundColor: active ? tone.bg : '#FFFFFF',
                   borderColor: active ? tone.accent : tone.border,
@@ -361,10 +425,14 @@ export const LeadsPipelinePage: React.FC = () => {
                     {stage === 'Lost' ? 'Exit' : `0${idx + 1}`}
                   </span>
                   <span
-                    className="w-2 h-2 rounded-full shrink-0"
-                    style={{ backgroundColor: tone.accent }}
-                    aria-hidden="true"
-                  />
+                    className="w-6 h-6 rounded-[4px] flex items-center justify-center shrink-0 border border-[#EFECE6]"
+                    style={{
+                      backgroundColor: active ? '#FFFFFF' : '#FAF8F4',
+                      color: tone.accent,
+                    }}
+                  >
+                    <StageIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
                 </div>
                 <p
                   className="text-xs font-semibold truncate"
@@ -387,18 +455,36 @@ export const LeadsPipelinePage: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2.5">
-        <input
-          type="search"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-          placeholder="Search name, locality, phone..."
-          className="px-3 py-2 rounded-[4px] bg-white border border-[#E8E3DA] text-xs w-56 text-[#171717] placeholder:text-[#8E8880] focus:outline-none focus:border-[#B99A68] transition-colors"
-        />
+      <div className="p-3.5 rounded-[6px] bg-white border border-[#E8E3DA] flex flex-wrap items-center gap-2.5">
+        <div className="relative flex-1 min-w-[210px] max-w-sm">
+          <Search
+            className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            aria-hidden="true"
+          />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search name, locality, phone..."
+            aria-label="Search leads"
+            className="w-full pl-9 pr-8 py-2 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-xs text-[#171717] placeholder:text-[#8E8880] focus:outline-none focus:border-[#B99A68] focus:bg-white transition-colors"
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8E8880] hover:text-[#171717] cursor-pointer"
+            >
+              <X className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+        </div>
         <select
           value={purposeFilter}
           onChange={(e) => setPurposeFilter(e.target.value)}
-          className="px-3 py-2 rounded-[4px] bg-white border border-[#E8E3DA] text-xs text-[#171717] focus:outline-none focus:border-[#B99A68]"
+          aria-label="Filter leads by purpose"
+          className="px-3 py-2 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-xs text-[#171717] focus:outline-none focus:border-[#B99A68] cursor-pointer"
         >
           <option value="All">All Purposes</option>
           <option value="Buy">Buy</option>
@@ -409,7 +495,8 @@ export const LeadsPipelinePage: React.FC = () => {
         <select
           value={sourceFilter}
           onChange={(e) => setSourceFilter(e.target.value)}
-          className="px-3 py-2 rounded-[4px] bg-white border border-[#E8E3DA] text-xs text-[#171717] focus:outline-none focus:border-[#B99A68]"
+          aria-label="Filter leads by source"
+          className="px-3 py-2 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-xs text-[#171717] focus:outline-none focus:border-[#B99A68] cursor-pointer"
         >
           <option value="All">All Sources</option>
           <option value="WhatsApp">WhatsApp</option>
@@ -421,7 +508,8 @@ export const LeadsPipelinePage: React.FC = () => {
         <select
           value={agentFilter}
           onChange={(e) => setAgentFilter(e.target.value)}
-          className="px-3 py-2 rounded-[4px] bg-white border border-[#E8E3DA] text-xs text-[#171717] focus:outline-none focus:border-[#B99A68]"
+          aria-label="Filter leads by agent"
+          className="px-3 py-2 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-xs text-[#171717] focus:outline-none focus:border-[#B99A68] cursor-pointer"
         >
           <option value="All">All Agents</option>
           {agents.map((a) => (
@@ -430,6 +518,16 @@ export const LeadsPipelinePage: React.FC = () => {
             </option>
           ))}
         </select>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="inline-flex items-center gap-1 px-2.5 py-2 rounded-[4px] text-xs font-medium text-[#755928] hover:text-[#171717] hover:bg-[#EFECE6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <RotateCcw className="w-3 h-3" aria-hidden="true" />
+            Reset
+          </button>
+        )}
         {view === 'kanban' && stageFilter === 'All' && (
           <label className="ml-auto inline-flex items-center gap-2 text-xs text-[#57534E] cursor-pointer whitespace-nowrap">
             <input
@@ -452,12 +550,13 @@ export const LeadsPipelinePage: React.FC = () => {
                 gridTemplateColumns:
                   visibleKanbanStages.length === 1
                     ? 'minmax(280px, 420px)'
-                    : `repeat(${visibleKanbanStages.length}, minmax(232px, 1fr))`,
+                    : `repeat(${visibleKanbanStages.length}, minmax(242px, 1fr))`,
               }}
             >
               {visibleKanbanStages.map((stage) => {
                 const meta = PIPELINE_STAGE_META[stage];
                 const tone = LEAD_STAGE_TONE[stage];
+                const StageIcon = STAGE_ICONS[stage];
                 const items = filtered.filter((l) => l.stage === stage);
                 const nextStage = getNextLeadStage(stage);
                 const nextTone = nextStage ? LEAD_STAGE_TONE[nextStage] : null;
@@ -475,10 +574,10 @@ export const LeadsPipelinePage: React.FC = () => {
                     <div className="flex items-start justify-between px-0.5 pt-1 pb-2 border-b border-[#E8E3DA]">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <span
-                            className="w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: tone.accent }}
+                          <StageIcon
+                            className="w-3.5 h-3.5 shrink-0"
                             aria-hidden="true"
+                            style={{ color: tone.accent }}
                           />
                           <h3
                             className="text-xs font-semibold truncate"
@@ -507,30 +606,40 @@ export const LeadsPipelinePage: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleOpenLead(lead)}
-                          className="text-left flex flex-col gap-1.5"
+                          className="text-left flex flex-col gap-2 cursor-pointer"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-xs font-semibold text-[#171717] leading-snug">
-                              {lead.name}
-                            </p>
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className="w-6 h-6 rounded-[4px] text-[#F7F5F0] text-[10px] font-semibold flex items-center justify-center shrink-0 border border-[#DAC69E]/40"
+                                style={{ backgroundColor: LUX_PALETTE.obsidian }}
+                              >
+                                {getInitials(lead.name)}
+                              </span>
+                              <p className="text-xs font-semibold text-[#171717] leading-snug truncate">
+                                {lead.name}
+                              </p>
+                            </div>
                             {lead.highlightTag && (
-                              <span className="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-[3px] bg-[#F7F1E5] border border-[#DAC69E] text-[#755928] shrink-0 max-w-[92px] truncate">
+                              <span className="text-[9px] font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-[3px] bg-[#F7F1E5] border border-[#DAC69E] text-[#755928] shrink-0 max-w-[82px] truncate">
                                 {lead.highlightTag}
                               </span>
                             )}
                           </div>
                           <div className="flex flex-wrap items-center gap-1.5">
                             <StatusTag tone={getPurposeTone(lead.purpose)} compact />
-                            <span className="text-[11px] text-[#57534E]">
+                            <span className="inline-flex items-center gap-1 text-[11px] text-[#57534E]">
+                              <MapPin className="w-3 h-3 text-[#B99A68] shrink-0" aria-hidden="true" />
                               {lead.configuration} · {lead.locality}
                             </span>
                           </div>
-                          <p className="text-sm font-display font-medium text-[#171717] tabular-nums">
+                          <p className="text-base font-display font-medium text-[#171717] tabular-nums">
                             {lead.budget}
                           </p>
                           {lead.nextFollowUp && (
-                            <p className="text-[10px] text-[#77736D] truncate">
-                              Next: {lead.nextFollowUp}
+                            <p className="inline-flex items-center gap-1 text-[10px] text-[#77736D] truncate">
+                              <Clock className="w-3 h-3 text-[#8E8880] shrink-0" aria-hidden="true" />
+                              {lead.nextFollowUp}
                             </p>
                           )}
                         </button>
@@ -549,20 +658,22 @@ export const LeadsPipelinePage: React.FC = () => {
                                   void handleTransition(lead, nextStage);
                                 }
                               }}
-                              className="px-2 py-1 rounded-[3px] border font-semibold transition-all hover:brightness-95 whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-[3px] border font-semibold transition-all hover:brightness-95 whitespace-nowrap cursor-pointer"
                               style={getToneBadgeStyle(nextTone)}
                               title={`Move to ${nextStage}`}
                             >
-                              → {PIPELINE_STAGE_META[nextStage].shortLabel}
+                              {PIPELINE_STAGE_META[nextStage].shortLabel}
+                              <ArrowRight className="w-2.5 h-2.5" aria-hidden="true" />
                             </button>
                           )}
                           {stage === 'Lost' && (
                             <button
                               type="button"
                               onClick={() => void handleTransition(lead, 'Contacted')}
-                              className="px-2 py-1 rounded-[3px] border font-semibold transition-all hover:brightness-95 whitespace-nowrap"
+                              className="inline-flex items-center gap-1 px-2 py-1 rounded-[3px] border font-semibold transition-all hover:brightness-95 whitespace-nowrap cursor-pointer"
                               style={getToneBadgeStyle(LEAD_STAGE_TONE.Contacted)}
                             >
+                              <RotateCcw className="w-2.5 h-2.5" aria-hidden="true" />
                               Reopen
                             </button>
                           )}
@@ -581,7 +692,7 @@ export const LeadsPipelinePage: React.FC = () => {
           </div>
         ) : (
           <div className="bg-white border border-[#E8E3DA] rounded-[6px] overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[960px] text-left text-xs">
               <thead className="bg-[#F7F5F0] border-b border-[#E8E3DA] text-[#77736D] uppercase tracking-[0.05em] text-[10px]">
                 <tr>
                   <th className="py-3 pl-5 pr-4 font-semibold">Customer</th>
@@ -605,15 +716,30 @@ export const LeadsPipelinePage: React.FC = () => {
                       className="lux-row-interactive cursor-pointer"
                     >
                       <td className="py-3 pl-5 pr-4">
-                        <p className="font-semibold text-[#171717]">{lead.name}</p>
-                        <p className="text-[11px] text-[#77736D] tabular-nums">
-                          {lead.phone || lead.source}
-                        </p>
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className="w-8 h-8 rounded-[4px] text-[#F7F5F0] text-[10px] font-semibold flex items-center justify-center shrink-0 border border-[#DAC69E]/40"
+                            style={{ backgroundColor: LUX_PALETTE.obsidian }}
+                          >
+                            {getInitials(lead.name)}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-[#171717] truncate">{lead.name}</p>
+                            <p className="text-[11px] text-[#77736D] tabular-nums">
+                              {lead.phone || lead.source}
+                            </p>
+                          </div>
+                        </div>
                       </td>
                       <td className="py-3 pr-4">
                         <StatusTag tone={getPurposeTone(lead.purpose)} compact />
                       </td>
-                      <td className="py-3 pr-4 text-[#57534E]">{lead.locality}</td>
+                      <td className="py-3 pr-4 text-[#57534E]">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-[#B99A68]" aria-hidden="true" />
+                          {lead.locality}
+                        </span>
+                      </td>
                       <td className="py-3 pr-4 font-semibold text-[#171717] tabular-nums whitespace-nowrap">
                         {lead.budget}
                       </td>
@@ -632,6 +758,7 @@ export const LeadsPipelinePage: React.FC = () => {
                               syncPropertyStatus: true,
                             })
                           }
+                          aria-label={`Stage for ${lead.name}`}
                           className="rounded-[4px] border px-2 py-1 text-[11px] font-medium cursor-pointer focus:outline-none focus:ring-1 focus:ring-[#B99A68]"
                           style={getToneBadgeStyle(tone)}
                         >
@@ -648,8 +775,22 @@ export const LeadsPipelinePage: React.FC = () => {
                 })}
                 {filtered.length === 0 && (
                   <tr>
-                    <td colSpan={8} className="py-10 text-center text-[#77736D]">
-                      No leads match your filters.
+                    <td colSpan={8} className="py-12 text-center text-[#77736D]">
+                      <div className="flex flex-col items-center gap-2">
+                        <p className="text-sm font-medium text-[#171717]">
+                          No leads match your filters
+                        </p>
+                        {hasActiveFilters && (
+                          <button
+                            type="button"
+                            onClick={resetFilters}
+                            className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-[4px] border border-[#E8E3DA] bg-[#FAF8F4] text-xs font-medium text-[#171717] hover:border-[#B99A68] cursor-pointer"
+                          >
+                            <RotateCcw className="w-3 h-3" aria-hidden="true" />
+                            Reset Filters
+                          </button>
+                        )}
+                      </div>
                     </td>
                   </tr>
                 )}
@@ -701,25 +842,33 @@ export const LeadsPipelinePage: React.FC = () => {
                   aria-hidden="true"
                 />
                 <div className="flex items-start justify-between gap-3 pt-1">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-display text-2xl font-medium text-[#171717]">
-                        {activeLead.name}
-                      </h2>
-                      <StatusTag tone={tone} showDot />
+                  <div className="flex items-start gap-3">
+                    <span
+                      className="w-11 h-11 rounded-[4px] text-[#F7F5F0] text-sm font-semibold flex items-center justify-center shrink-0 border border-[#DAC69E]/40"
+                      style={{ backgroundColor: LUX_PALETTE.obsidian }}
+                    >
+                      {getInitials(activeLead.name)}
+                    </span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="font-display text-2xl leading-tight font-medium text-[#171717]">
+                          {activeLead.name}
+                        </h2>
+                        <StatusTag tone={tone} showDot />
+                      </div>
+                      <p className="text-xs text-[#77736D] tabular-nums mt-1">
+                        {activeLead.phone || 'No phone'} · {activeLead.purpose} ·{' '}
+                        <span className="font-semibold text-[#171717]">{activeLead.budget}</span>
+                      </p>
                     </div>
-                    <p className="text-xs text-[#77736D] tabular-nums mt-1">
-                      {activeLead.phone || 'No phone'} · {activeLead.purpose} ·{' '}
-                      <span className="font-semibold text-[#171717]">{activeLead.budget}</span>
-                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setActiveLeadId(null)}
-                    className="w-8 h-8 rounded-[4px] hover:bg-[#F2EFE8] flex items-center justify-center shrink-0 text-[#57534E] hover:text-[#171717] transition-colors"
+                    className="w-8 h-8 rounded-[4px] hover:bg-[#F2EFE8] flex items-center justify-center shrink-0 text-[#57534E] hover:text-[#171717] transition-colors cursor-pointer"
                     aria-label="Close lead details"
                   >
-                    <span className="material-symbols-outlined text-[20px]">close</span>
+                    <X className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -729,7 +878,7 @@ export const LeadsPipelinePage: React.FC = () => {
                     href={`tel:${(activeLead.phone || '').replace(/\s/g, '')}`}
                     className="lux-btn-ghost py-2 rounded-[4px] text-xs font-medium flex items-center justify-center gap-1.5"
                   >
-                    <span className="material-symbols-outlined text-[15px]">call</span>
+                    <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                     Call
                   </a>
                   <a
@@ -741,17 +890,15 @@ export const LeadsPipelinePage: React.FC = () => {
                     rel="noreferrer"
                     className="py-2 rounded-[4px] bg-[#216E4E] text-white text-xs font-medium flex items-center justify-center gap-1.5 hover:bg-[#1A593D] transition-colors"
                   >
-                    <span className="material-symbols-outlined text-[15px]">chat</span>
+                    <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
                     WhatsApp
                   </a>
                   <button
                     type="button"
                     onClick={() => setShowVisitModal(true)}
-                    className="lux-btn-ghost py-2 rounded-[4px] text-xs font-medium flex items-center justify-center gap-1.5"
+                    className="lux-btn-ghost py-2 rounded-[4px] text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-[15px] text-[#B06E08]">
-                      event
-                    </span>
+                    <CalendarPlus className="w-3.5 h-3.5 text-[#B06E08]" aria-hidden="true" />
                     Book Visit
                   </button>
                 </div>
@@ -768,7 +915,10 @@ export const LeadsPipelinePage: React.FC = () => {
                     <span className="font-semibold" style={{ color: tone.text }}>
                       Stage {activeLead.stage === 'Lost' ? '— Closed Lost' : `${meta.order} of 6`}
                     </span>
-                    <span className="text-[#57534E] font-mono">{meta.slaLabel}</span>
+                    <span className="inline-flex items-center gap-1 text-[#57534E] font-mono">
+                      <Clock className="w-3 h-3" aria-hidden="true" />
+                      {meta.slaLabel}
+                    </span>
                   </div>
                   <div className="grid grid-cols-6 gap-1.5">
                     {ACTIVE_PIPELINE_STAGES.map((s) => {
@@ -805,7 +955,11 @@ export const LeadsPipelinePage: React.FC = () => {
                       )}
                       {activeLinkedProperty && (
                         <span className="inline-flex items-center gap-1.5 text-[#57534E]">
-                          Listing <strong className="text-[#171717] font-mono">{activeLinkedProperty.code}</strong>:
+                          <Building2 className="w-3 h-3 text-[#755928]" aria-hidden="true" />
+                          <strong className="text-[#171717] font-mono">
+                            {activeLinkedProperty.code}
+                          </strong>
+                          :
                           <StatusTag
                             tone={LISTING_STATUS_TONE[activeLinkedProperty.status]}
                             compact
@@ -863,10 +1017,11 @@ export const LeadsPipelinePage: React.FC = () => {
                             void handleTransition(activeLead, nextStage);
                           }
                         }}
-                        className="flex-1 min-w-[160px] py-2 px-3 rounded-[4px] text-white text-xs font-semibold hover:brightness-95 transition-all disabled:opacity-60"
+                        className="flex-1 min-w-[160px] inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] text-white text-xs font-semibold hover:brightness-95 transition-all disabled:opacity-60 cursor-pointer"
                         style={{ backgroundColor: LEAD_STAGE_TONE[nextStage].accent }}
                       >
                         {transitioning ? 'Updating...' : meta.nextActionLabel}
+                        {!transitioning && <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />}
                       </button>
                     )}
                     {activeLead.stage === 'Qualified' && (
@@ -874,7 +1029,7 @@ export const LeadsPipelinePage: React.FC = () => {
                         type="button"
                         disabled={transitioning}
                         onClick={() => void handleTransition(activeLead, 'Negotiation')}
-                        className="py-2 px-3 rounded-[4px] border text-xs font-medium hover:brightness-95 transition-all"
+                        className="py-2 px-3 rounded-[4px] border text-xs font-medium hover:brightness-95 transition-all cursor-pointer"
                         style={getToneBadgeStyle(LEAD_STAGE_TONE.Negotiation)}
                       >
                         Skip to Negotiation
@@ -885,9 +1040,10 @@ export const LeadsPipelinePage: React.FC = () => {
                         type="button"
                         disabled={transitioning}
                         onClick={() => void handleTransition(activeLead, 'Negotiation')}
-                        className="py-2 px-3 rounded-[4px] border text-xs font-medium hover:brightness-95 transition-all"
+                        className="inline-flex items-center gap-1.5 py-2 px-3 rounded-[4px] border text-xs font-medium hover:brightness-95 transition-all cursor-pointer"
                         style={getToneBadgeStyle(LEAD_STAGE_TONE.Negotiation)}
                       >
+                        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                         Reopen to Negotiation
                       </button>
                     )}
@@ -897,16 +1053,17 @@ export const LeadsPipelinePage: React.FC = () => {
                           type="button"
                           disabled={transitioning}
                           onClick={() => void handleTransition(activeLead, 'Contacted')}
-                          className="flex-1 py-2 px-3 rounded-[4px] text-white text-xs font-semibold hover:brightness-95"
+                          className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-[4px] text-white text-xs font-semibold hover:brightness-95 cursor-pointer"
                           style={{ backgroundColor: LEAD_STAGE_TONE.Contacted.accent }}
                         >
+                          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                           Reopen to Contacted
                         </button>
                         <button
                           type="button"
                           disabled={transitioning}
                           onClick={() => void handleTransition(activeLead, 'New')}
-                          className="lux-btn-ghost py-2 px-3 rounded-[4px] text-xs font-medium"
+                          className="lux-btn-ghost py-2 px-3 rounded-[4px] text-xs font-medium cursor-pointer"
                         >
                           Reset to New
                         </button>
@@ -917,9 +1074,10 @@ export const LeadsPipelinePage: React.FC = () => {
                         type="button"
                         disabled={transitioning}
                         onClick={() => void handleTransition(activeLead, prevStage)}
-                        className="lux-btn-ghost py-2 px-3 rounded-[4px] text-xs font-medium"
+                        className="lux-btn-ghost inline-flex items-center gap-1 py-2 px-3 rounded-[4px] text-xs font-medium cursor-pointer"
                       >
-                        ← {prevStage}
+                        <ArrowLeft className="w-3 h-3" aria-hidden="true" />
+                        {prevStage}
                       </button>
                     )}
                     {canLose && (
@@ -927,9 +1085,10 @@ export const LeadsPipelinePage: React.FC = () => {
                         type="button"
                         disabled={transitioning}
                         onClick={() => void handleTransition(activeLead, 'Lost')}
-                        className="py-2 px-3 rounded-[4px] border text-xs font-medium hover:brightness-95 transition-all"
+                        className="inline-flex items-center gap-1 py-2 px-3 rounded-[4px] border text-xs font-medium hover:brightness-95 transition-all cursor-pointer"
                         style={getToneBadgeStyle(LEAD_STAGE_TONE.Lost)}
                       >
+                        <XCircle className="w-3.5 h-3.5" aria-hidden="true" />
                         Mark Lost
                       </button>
                     )}
@@ -949,7 +1108,8 @@ export const LeadsPipelinePage: React.FC = () => {
                 {/* Stage Activity Timeline */}
                 {activeStageHistory.length > 0 && (
                   <div className="border-t border-[#E8E3DA] pt-4 flex flex-col gap-2.5">
-                    <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#77736D]">
+                    <h3 className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#77736D]">
+                      <History className="w-3.5 h-3.5 text-[#B99A68]" aria-hidden="true" />
                       Pipeline Stage History
                     </h3>
                     <div className="flex flex-col gap-2">
@@ -993,64 +1153,97 @@ export const LeadsPipelinePage: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               className="max-w-md w-full bg-white border border-[#E8E3DA] rounded-[6px] p-6 flex flex-col gap-4 shadow-2xl"
             >
-              <div>
-                <h2 className="font-display text-xl font-medium text-[#171717]">
-                  Schedule Site Visit for {activeLead.name}
-                </h2>
-                <p className="text-xs text-[#77736D] mt-0.5">
-                  Books the tour, updates the enquiry to Visit Scheduled, and advances this lead to
-                  Site Visit.
-                </p>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-[#B06E08] flex items-center justify-center shrink-0">
+                    <CalendarPlus className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-xl font-medium text-[#171717]">
+                      Schedule Visit · {activeLead.name}
+                    </h2>
+                    <p className="text-[11px] text-[#77736D]">
+                      Updates enquiry &amp; advances lead to Site Visit.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowVisitModal(false)}
+                  aria-label="Close modal"
+                  className="w-8 h-8 rounded-[4px] hover:bg-[#F2EFE8] flex items-center justify-center text-[#57534E] hover:text-[#171717] cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
               </div>
-              <select
-                value={visitPropertyId}
-                onChange={(e) => setVisitPropertyId(e.target.value)}
-                className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-              >
-                {properties.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.code} · {p.title} ({p.locality})
-                  </option>
-                ))}
-              </select>
+              <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                Property
+                <select
+                  value={visitPropertyId}
+                  onChange={(e) => setVisitPropertyId(e.target.value)}
+                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                >
+                  {properties.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.code} · {p.title} ({p.locality})
+                    </option>
+                  ))}
+                </select>
+              </label>
               <div className="grid grid-cols-2 gap-3">
-                <input
-                  type="text"
-                  required
-                  value={visitDate}
-                  onChange={(e) => setVisitDate(e.target.value)}
-                  placeholder="Date (e.g. Tomorrow)"
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                />
-                <input
-                  type="text"
-                  required
-                  value={visitSlot}
-                  onChange={(e) => setVisitSlot(e.target.value)}
-                  placeholder="Time (e.g. 11:00 AM)"
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                />
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Date
+                  <div className="relative">
+                    <Calendar className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <input
+                      type="text"
+                      required
+                      value={visitDate}
+                      onChange={(e) => setVisitDate(e.target.value)}
+                      placeholder="Tomorrow"
+                      className="w-full pl-9 pr-3 py-2 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                    />
+                  </div>
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Time
+                  <div className="relative">
+                    <Clock className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <input
+                      type="text"
+                      required
+                      value={visitSlot}
+                      onChange={(e) => setVisitSlot(e.target.value)}
+                      placeholder="11:00 AM"
+                      className="w-full pl-9 pr-3 py-2 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                    />
+                  </div>
+                </label>
               </div>
-              <select
-                value={visitType}
-                onChange={(e) => setVisitType(e.target.value as typeof visitType)}
-                className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-              >
-                <option value="In-Person Tour">In-Person Tour</option>
-                <option value="Video Walkthrough">Video Walkthrough</option>
-              </select>
+              <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                Tour Format
+                <select
+                  value={visitType}
+                  onChange={(e) => setVisitType(e.target.value as typeof visitType)}
+                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                >
+                  <option value="In-Person Tour">In-Person Tour</option>
+                  <option value="Video Walkthrough">Video Walkthrough</option>
+                </select>
+              </label>
               <div className="flex justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setShowVisitModal(false)}
-                  className="lux-btn-ghost px-4 py-2 rounded-[4px] text-xs font-medium"
+                  className="lux-btn-ghost px-4 py-2 rounded-[4px] text-xs font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-[4px] bg-[#B06E08] text-white text-xs font-semibold hover:brightness-95 transition-all"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[#B06E08] text-white text-xs font-semibold hover:brightness-95 transition-all cursor-pointer"
                 >
+                  <CalendarPlus className="w-3.5 h-3.5" aria-hidden="true" />
                   Confirm &amp; Advance Lead
                 </button>
               </div>
@@ -1079,98 +1272,157 @@ export const LeadsPipelinePage: React.FC = () => {
               onClick={(e) => e.stopPropagation()}
               className="max-w-md w-full bg-white border border-[#E8E3DA] rounded-[6px] p-6 flex flex-col gap-4 shadow-2xl"
             >
-              <h2 className="font-display text-xl font-medium text-[#171717]">Add New Lead</h2>
-              <input
-                type="text"
-                required
-                placeholder="Customer Full Name"
-                value={newName}
-                onChange={(e) => setNewName(e.target.value)}
-                className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-              />
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <span className="w-9 h-9 rounded-[4px] bg-[#171717] text-[#DAC69E] flex items-center justify-center shrink-0">
+                    <UserPlus className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <h2 className="font-display text-xl font-medium text-[#171717]">
+                      Add New Lead
+                    </h2>
+                    <p className="text-[11px] text-[#77736D]">
+                      Starts in New stage with a 15-minute response SLA.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  aria-label="Close modal"
+                  className="w-8 h-8 rounded-[4px] hover:bg-[#F2EFE8] flex items-center justify-center text-[#57534E] hover:text-[#171717] cursor-pointer"
+                >
+                  <X className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+              <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                Customer Full Name
+                <div className="relative">
+                  <User className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                  <input
+                    type="text"
+                    required
+                    placeholder="Full name"
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                  />
+                </div>
+              </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <input
-                  type="tel"
-                  placeholder="Phone / WhatsApp"
-                  value={newPhone}
-                  onChange={(e) => setNewPhone(e.target.value)}
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                />
-                <input
-                  type="email"
-                  placeholder="Email (optional)"
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                />
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Phone / WhatsApp
+                  <div className="relative">
+                    <Phone className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <input
+                      type="tel"
+                      placeholder="+91 98200 00000"
+                      value={newPhone}
+                      onChange={(e) => setNewPhone(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                    />
+                  </div>
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Email (optional)
+                  <div className="relative">
+                    <Mail className="w-3.5 h-3.5 text-[#8E8880] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true" />
+                    <input
+                      type="email"
+                      placeholder="name@email.com"
+                      value={newEmail}
+                      onChange={(e) => setNewEmail(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                    />
+                  </div>
+                </label>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <select
-                  value={newPurpose}
-                  onChange={(e) => setNewPurpose(e.target.value as LeadRecord['purpose'])}
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                >
-                  <option value="Buy">Buy</option>
-                  <option value="Rent">Rent</option>
-                  <option value="PG">PG</option>
-                  <option value="Commercial">Commercial</option>
-                </select>
-                <input
-                  type="text"
-                  value={newConfig}
-                  onChange={(e) => setNewConfig(e.target.value)}
-                  placeholder="Config (e.g. 3 BHK)"
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                />
-                <input
-                  type="text"
-                  value={newLocality}
-                  onChange={(e) => setNewLocality(e.target.value)}
-                  placeholder="Locality"
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                />
-                <input
-                  type="text"
-                  value={newBudget}
-                  onChange={(e) => setNewBudget(e.target.value)}
-                  placeholder="Budget"
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                />
-                <select
-                  value={newSource}
-                  onChange={(e) => setNewSource(e.target.value)}
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                >
-                  <option value="WhatsApp">WhatsApp</option>
-                  <option value="Website">Website</option>
-                  <option value="Instagram">Instagram</option>
-                  <option value="Referral">Referral</option>
-                  <option value="Phone">Phone</option>
-                </select>
-                <select
-                  value={newAgent}
-                  onChange={(e) => setNewAgent(e.target.value)}
-                  className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
-                >
-                  {agents.map((a) => (
-                    <option key={a.id} value={a.name}>
-                      {a.name}
-                    </option>
-                  ))}
-                </select>
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Purpose
+                  <select
+                    value={newPurpose}
+                    onChange={(e) => setNewPurpose(e.target.value as LeadRecord['purpose'])}
+                    className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                  >
+                    <option value="Buy">Buy</option>
+                    <option value="Rent">Rent</option>
+                    <option value="PG">PG</option>
+                    <option value="Commercial">Commercial</option>
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Configuration
+                  <input
+                    type="text"
+                    value={newConfig}
+                    onChange={(e) => setNewConfig(e.target.value)}
+                    placeholder="3 BHK"
+                    className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Locality
+                  <input
+                    type="text"
+                    value={newLocality}
+                    onChange={(e) => setNewLocality(e.target.value)}
+                    placeholder="Vashi"
+                    className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Budget
+                  <input
+                    type="text"
+                    value={newBudget}
+                    onChange={(e) => setNewBudget(e.target.value)}
+                    placeholder="₹2.50 Cr"
+                    className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                  />
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Source
+                  <select
+                    value={newSource}
+                    onChange={(e) => setNewSource(e.target.value)}
+                    className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                  >
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="Website">Website</option>
+                    <option value="Instagram">Instagram</option>
+                    <option value="Referral">Referral</option>
+                    <option value="Phone">Phone</option>
+                  </select>
+                </label>
+                <label className="flex flex-col gap-1 text-[11px] font-medium text-[#57534E]">
+                  Assign Advisor
+                  <select
+                    value={newAgent}
+                    onChange={(e) => setNewAgent(e.target.value)}
+                    className="rounded-[4px] bg-[#FAF8F4] border border-[#E8E3DA] px-3 py-2 text-sm text-[#171717] focus:outline-none focus:border-[#B99A68]"
+                  >
+                    {agents.map((a) => (
+                      <option key={a.id} value={a.name}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="lux-btn-ghost px-4 py-2 rounded-[4px] text-xs font-medium"
+                  className="lux-btn-ghost px-4 py-2 rounded-[4px] text-xs font-medium cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="lux-btn-primary px-4 py-2 rounded-[4px] text-xs font-medium"
+                  className="lux-btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] text-xs font-medium cursor-pointer"
                 >
+                  <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
                   Create Lead
                 </button>
               </div>
@@ -1250,8 +1502,9 @@ const LeadEditableFields: React.FC<LeadEditableFieldsProps> = ({ lead, agents, o
         type="button"
         disabled={saving}
         onClick={() => void handleSave()}
-        className="lux-btn-primary self-end px-4 py-2 rounded-[4px] text-xs font-medium disabled:opacity-60"
+        className="lux-btn-primary self-end inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] text-xs font-medium disabled:opacity-60 cursor-pointer"
       >
+        <Save className="w-3.5 h-3.5" aria-hidden="true" />
         {saving ? 'Saving...' : 'Save Notes & Owner'}
       </button>
     </div>
