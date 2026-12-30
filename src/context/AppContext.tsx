@@ -210,6 +210,10 @@ interface AppContextValue {
   createTestimonial: (
     payload: Omit<TestimonialRecord, 'id' | 'createdBy' | 'createdAt' | 'updatedAt'>
   ) => Promise<void>;
+  updateTestimonial: (
+    id: string,
+    updates: Partial<Omit<TestimonialRecord, 'id' | 'createdBy' | 'createdAt' | 'updatedAt'>>
+  ) => Promise<void>;
   updateTestimonialStatus: (id: string, status: TestimonialStatus) => Promise<void>;
   deleteTestimonial: (id: string) => Promise<void>;
 
@@ -305,6 +309,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     applyBrandCssVariables(settings);
     if (settings.metaTitle) {
       document.title = settings.metaTitle;
+      const ogTitle = document.querySelector('meta[property="og:title"]');
+      if (ogTitle) ogTitle.setAttribute('content', settings.metaTitle);
+    }
+    if (settings.metaDescription) {
+      const desc = document.querySelector('meta[name="description"]');
+      if (desc) desc.setAttribute('content', settings.metaDescription);
+      const ogDesc = document.querySelector('meta[property="og:description"]');
+      if (ogDesc) ogDesc.setAttribute('content', settings.metaDescription);
     }
   }, [settings]);
 
@@ -384,7 +396,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setHasDatabaseSeeded(true);
       }
 
-      if (testRes.data && testRes.data.length > 0) {
+      const isDbSeeded = Boolean(
+        settingsRes.data || (propsRes.data && propsRes.data.length > 0)
+      );
+      if (!testRes.error && testRes.data && (testRes.data.length > 0 || isDbSeeded)) {
         setTestimonials(testRes.data.map((row) => mapTestimonialFromDb(row as DbRow)));
       }
     } catch (error) {
@@ -1372,6 +1387,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     [isAdmin, showToast]
   );
 
+  const updateTestimonial = useCallback<AppContextValue['updateTestimonial']>(
+    async (id, updates) => {
+      if (!isAdmin) return;
+      const current = testimonials.find((t) => t.id === id);
+      try {
+        await upsertAdminRow(
+          SUPABASE_TABLES.testimonials,
+          id,
+          mapTestimonialToDb(current || {}),
+          mapTestimonialToDb(updates),
+          true
+        );
+        setTestimonials((prev) =>
+          prev.map((t) => (t.id === id ? { ...t, ...updates } : t))
+        );
+        showToast('Testimonial updated.');
+      } catch (error) {
+        handleSupabaseError(error, 'update', `testimonials/${id}`);
+      }
+    },
+    [isAdmin, showToast, testimonials, upsertAdminRow]
+  );
+
   const updateTestimonialStatus = useCallback(
     async (id: string, status: TestimonialStatus) => {
       if (!isAdmin) return;
@@ -2004,6 +2042,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     revokeAdminAccess,
     acceptBrokerInvite,
     createTestimonial,
+    updateTestimonial,
     updateTestimonialStatus,
     deleteTestimonial,
     saveSettings,

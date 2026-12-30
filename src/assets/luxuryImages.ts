@@ -45,6 +45,13 @@ export const LUXURY_IMAGES = {
   villaCourtyardPlot,
 } as const;
 
+export const HERO_PRESET_URLS: Record<string, string> = {
+  'preset:twilight': luxuryHeroMansion,
+  'preset:seaview': aptLivingSeaView,
+  'preset:penthouse': penthouseSkyLounge,
+  'preset:panorama': luxuryPenthousePanorama,
+};
+
 /**
  * Curated local photography sets indexed by flat / property type.
  * Every type ships with at least 3 distinct high-resolution bundled images.

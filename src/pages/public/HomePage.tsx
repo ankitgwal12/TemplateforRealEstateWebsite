@@ -25,6 +25,7 @@ import { AnimatedCounter } from '../../components/AnimatedCounter';
 import { useApp } from '../../context/AppContext';
 import { LUXURY_IMAGES } from '../../assets/luxuryImages';
 import { formatWhatsAppUrl } from '../../lib/utils';
+import { resolveSectionsEnabled } from '../../lib/heroContent';
 import {
   useReveal,
   useStaggeredText,
@@ -362,8 +363,14 @@ export const HomePage: React.FC = () => {
     navigate(`/properties?${params.toString()}`);
   };
 
-  const activeTestimonial =
-    publishedTestimonials[testimonialIdx % Math.max(publishedTestimonials.length, 1)];
+  const sections = useMemo(
+    () => resolveSectionsEnabled(settings.sectionsEnabled),
+    [settings.sectionsEnabled]
+  );
+
+  const safeTestimonialIdx =
+    publishedTestimonials.length > 0 ? testimonialIdx % publishedTestimonials.length : 0;
+  const activeTestimonial = publishedTestimonials[safeTestimonialIdx];
 
   const whatsappLink = formatWhatsAppUrl(
     settings.whatsapp,
@@ -378,6 +385,11 @@ export const HomePage: React.FC = () => {
     <PublicLayout transparentHero>
       {/* SECTION 2: CINEMATIC FULL-SCREEN HERO */}
       <CinematicHero
+        heroHeadline={settings.heroHeadline}
+        heroSubtitle={settings.heroSubtitle}
+        heroCtaText={settings.heroCtaText}
+        heroBackgroundUrl={settings.heroBackgroundUrl}
+        showListProperty={sections.listProperty}
         onExplore={() => navigate('/properties')}
         onListProperty={() => navigate('/contact?mode=list')}
         onNavigate={navigate}
@@ -511,35 +523,37 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* SECTION 4: FEATURED PROPERTIES */}
-      <section ref={featuredRef} className="max-w-[1380px] mx-auto px-6 lg:px-10 py-24 lg:py-28 overflow-x-clip">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
-          <div ref={featuredHeadingRef} className="max-w-xl">
-            <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#B99A68] mb-3">
-              Curated Portfolio
-            </p>
-            <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#171717] leading-[1.1] tracking-[-0.02em] text-balance">
-              Featured Residences
-            </h2>
-            <div ref={featuredRuleRef} className="w-16 h-px bg-[#B99A68] mt-5" aria-hidden="true" />
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('/properties')}
-            className="self-start sm:self-auto inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#171717] border-b border-[#171717] pb-1.5 hover:text-[#B99A68] hover:border-[#B99A68] transition-colors"
-          >
-            View All Properties
-            <ArrowUpRight className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8">
-          {featuredProperties.map((property) => (
-            <div key={property.id} className="lux-card h-full">
-              <PropertyCard property={property} />
+      {sections.featured && (
+        <section ref={featuredRef} className="max-w-[1380px] mx-auto px-6 lg:px-10 py-24 lg:py-28 overflow-x-clip">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14">
+            <div ref={featuredHeadingRef} className="max-w-xl">
+              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#B99A68] mb-3">
+                Curated Portfolio
+              </p>
+              <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#171717] leading-[1.1] tracking-[-0.02em] text-balance">
+                Featured Residences
+              </h2>
+              <div ref={featuredRuleRef} className="w-16 h-px bg-[#B99A68] mt-5" aria-hidden="true" />
             </div>
-          ))}
-        </div>
-      </section>
+            <button
+              type="button"
+              onClick={() => navigate('/properties')}
+              className="self-start sm:self-auto inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#171717] border-b border-[#171717] pb-1.5 hover:text-[#B99A68] hover:border-[#B99A68] transition-colors"
+            >
+              View All Properties
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 lg:gap-8">
+            {featuredProperties.map((property) => (
+              <div key={property.id} className="lux-card h-full">
+                <PropertyCard property={property} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* SEAMLESS APERTURE FILM TRANSITION */}
       <ApertureInterlude />
@@ -554,85 +568,89 @@ export const HomePage: React.FC = () => {
       <ExpandableCraftSection />
 
       {/* SECTION 6: PROPERTY CATEGORIES */}
-      <section ref={categoriesRef} className="max-w-[1380px] mx-auto px-6 lg:px-10 py-24 lg:py-28 overflow-x-clip">
-        <div ref={catHeadingRef} className="max-w-xl mb-14">
-          <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#B99A68] mb-3">
-            By Typology
-          </p>
-          <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#171717] leading-[1.1] tracking-[-0.02em] text-balance">
-            Property Categories
-          </h2>
-          <div ref={catRuleRef} className="w-16 h-px bg-[#B99A68] mt-5" aria-hidden="true" />
-        </div>
-
-        <div className="cat-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {CATEGORIES.map((cat) => (
-            <div key={cat.label} className="cat-tile">
-              <div className="cat-mask-frame">
-                <TiltCard
-                  tone="dark"
-                  maxTilt={6.5}
-                  scaleOnHover={1.02}
-                  ariaLabel={`Browse ${cat.label}`}
-                  onClick={() => {
-                    const params = new URLSearchParams();
-                    if (cat.purpose) params.set('purpose', cat.purpose);
-                    if (cat.query) params.set('q', cat.query);
-                    navigate(`/properties?${params.toString()}`);
-                  }}
-                  className="relative aspect-[4/3] overflow-hidden group text-left bg-[#171717]"
-                >
-                  <div className="cat-mask-img w-full h-full">
-                    <SafeImage
-                      src={cat.image}
-                      alt={cat.label}
-                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 opacity-90"
-                      fallbackLabel={cat.label}
-                    />
-                  </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
-                  <TiltLayer
-                    depth={20}
-                    className="absolute bottom-5 left-6 right-6 flex items-end justify-between gap-3 pointer-events-none"
-                  >
-                    <div>
-                      <p className="font-display text-2xl font-medium text-white">{cat.label}</p>
-                      <p className="text-xs text-white/75 mt-0.5">{cat.count}</p>
-                    </div>
-                    <ArrowUpRight className="w-5 h-5 text-[#B99A68] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                  </TiltLayer>
-                </TiltCard>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* SECTION 7: EXPLORE LOCATIONS (Interactive Map) */}
-      <section ref={mapBgRef} className="bg-[#EFECE5] border-y border-[#E8E3DA] py-24 lg:py-28 overflow-x-clip">
-        <div ref={mapRef as React.RefObject<HTMLDivElement>} className="max-w-[1380px] mx-auto px-6 lg:px-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
-            <div ref={mapHeadingRef} className="max-w-xl">
-              <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#B99A68] mb-3">
-                Geographic Discovery
-              </p>
-              <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#171717] leading-[1.1] tracking-[-0.02em] text-balance">
-                Explore Prime Enclaves
-              </h2>
-            </div>
-            <p className="text-sm text-[#77736D] max-w-sm">
-              Select an enclave or click a price marker to preview curated mandates across the
-              Mumbai &amp; Navi Mumbai corridor.
+      {sections.categories && (
+        <section ref={categoriesRef} className="max-w-[1380px] mx-auto px-6 lg:px-10 py-24 lg:py-28 overflow-x-clip">
+          <div ref={catHeadingRef} className="max-w-xl mb-14">
+            <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#B99A68] mb-3">
+              By Typology
             </p>
+            <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#171717] leading-[1.1] tracking-[-0.02em] text-balance">
+              Property Categories
+            </h2>
+            <div ref={catRuleRef} className="w-16 h-px bg-[#B99A68] mt-5" aria-hidden="true" />
           </div>
 
-          <InteractiveMap
-            properties={mapProperties.length > 0 ? mapProperties : publishedProperties}
-            selectedLocality={mapLocality}
-            onSelectLocality={setMapLocality}
-          />
-        </div>
-      </section>
+          <div className="cat-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {CATEGORIES.map((cat) => (
+              <div key={cat.label} className="cat-tile">
+                <div className="cat-mask-frame">
+                  <TiltCard
+                    tone="dark"
+                    maxTilt={6.5}
+                    scaleOnHover={1.02}
+                    ariaLabel={`Browse ${cat.label}`}
+                    onClick={() => {
+                      const params = new URLSearchParams();
+                      if (cat.purpose) params.set('purpose', cat.purpose);
+                      if (cat.query) params.set('q', cat.query);
+                      navigate(`/properties?${params.toString()}`);
+                    }}
+                    className="relative aspect-[4/3] overflow-hidden group text-left bg-[#171717]"
+                  >
+                    <div className="cat-mask-img w-full h-full">
+                      <SafeImage
+                        src={cat.image}
+                        alt={cat.label}
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 opacity-90"
+                        fallbackLabel={cat.label}
+                      />
+                    </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent pointer-events-none" />
+                    <TiltLayer
+                      depth={20}
+                      className="absolute bottom-5 left-6 right-6 flex items-end justify-between gap-3 pointer-events-none"
+                    >
+                      <div>
+                        <p className="font-display text-2xl font-medium text-white">{cat.label}</p>
+                        <p className="text-xs text-white/75 mt-0.5">{cat.count}</p>
+                      </div>
+                      <ArrowUpRight className="w-5 h-5 text-[#B99A68] shrink-0 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </TiltLayer>
+                  </TiltCard>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* SECTION 7: EXPLORE LOCATIONS (Interactive Map) */}
+      {sections.localities && (
+        <section ref={mapBgRef} className="bg-[#EFECE5] border-y border-[#E8E3DA] py-24 lg:py-28 overflow-x-clip">
+          <div ref={mapRef as React.RefObject<HTMLDivElement>} className="max-w-[1380px] mx-auto px-6 lg:px-10">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-10">
+              <div ref={mapHeadingRef} className="max-w-xl">
+                <p className="text-xs font-medium tracking-[0.18em] uppercase text-[#B99A68] mb-3">
+                  Geographic Discovery
+                </p>
+                <h2 className="font-display text-3xl sm:text-5xl font-medium text-[#171717] leading-[1.1] tracking-[-0.02em] text-balance">
+                  Explore Prime Enclaves
+                </h2>
+              </div>
+              <p className="text-sm text-[#77736D] max-w-sm">
+                Select an enclave or click a price marker to preview curated mandates across the
+                Mumbai &amp; Navi Mumbai corridor.
+              </p>
+            </div>
+
+            <InteractiveMap
+              properties={mapProperties.length > 0 ? mapProperties : publishedProperties}
+              selectedLocality={mapLocality}
+              onSelectLocality={setMapLocality}
+            />
+          </div>
+        </section>
+      )}
 
       {/* SECTION 8: WHY CHOOSE US & STATISTICS */}
       <section ref={whyBgRef} className="bg-[#F7F5F0] overflow-x-clip">
@@ -711,7 +729,7 @@ export const HomePage: React.FC = () => {
       </section>
 
       {/* SECTION 9: TESTIMONIALS CAROUSEL */}
-      {activeTestimonial && (
+      {sections.testimonials && activeTestimonial && (
         <section
           ref={testimonialSectionRef}
           className="bg-white border-y border-[#E8E3DA] py-24 lg:py-28 overflow-hidden"
@@ -721,7 +739,7 @@ export const HomePage: React.FC = () => {
               ref={testimonialHeadingRef}
               className="text-xs font-medium tracking-[0.18em] uppercase text-[#B99A68]"
             >
-              Client Perspectives · Demonstration Testimonials
+              Client Perspectives
             </p>
 
             <div className="relative w-full min-h-[210px] sm:min-h-[190px] flex items-center justify-center">
@@ -782,7 +800,7 @@ export const HomePage: React.FC = () => {
                     <ChevronLeft className="w-4 h-4" />
                   </motion.button>
                   <span className="text-xs font-console-mono text-[#77736D] tabular-nums min-w-[54px]">
-                    {String(testimonialIdx + 1).padStart(2, '0')} /{' '}
+                    {String(safeTestimonialIdx + 1).padStart(2, '0')} /{' '}
                     {String(publishedTestimonials.length).padStart(2, '0')}
                   </span>
                   <motion.button
@@ -803,7 +821,7 @@ export const HomePage: React.FC = () => {
 
                 <div className="flex items-center gap-2" role="tablist" aria-label="Select testimonial">
                   {publishedTestimonials.map((t, idx) => {
-                    const active = idx === testimonialIdx;
+                    const active = idx === safeTestimonialIdx;
                     return (
                       <button
                         key={t.id}
@@ -812,7 +830,7 @@ export const HomePage: React.FC = () => {
                         aria-selected={active}
                         aria-label={`View testimonial ${idx + 1} by ${t.authorName}`}
                         onClick={() => {
-                          setTestimonialDir(idx >= testimonialIdx ? 1 : -1);
+                          setTestimonialDir(idx >= safeTestimonialIdx ? 1 : -1);
                           setTestimonialIdx(idx);
                         }}
                         className={`h-[2px] transition-all duration-300 cursor-pointer ${

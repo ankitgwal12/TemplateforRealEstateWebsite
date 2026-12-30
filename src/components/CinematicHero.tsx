@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { ArrowRight, ArrowUpRight, ChevronDown, MapPin } from 'lucide-react';
-import { LUXURY_IMAGES } from '../assets/luxuryImages';
+import { HERO_PRESET_URLS, LUXURY_IMAGES } from '../assets/luxuryImages';
+import { resolveHeroBackgroundUrl, splitHeroHeadlineLines } from '../lib/heroContent';
 import { GlassCard } from './GlassCard';
 import { TiltLayer } from './TiltCard';
 import {
@@ -72,6 +73,11 @@ const HERO_SLIDES: HeroSlide[] = [
 const AUTO_ROTATE_MS = 7600;
 
 interface CinematicHeroProps {
+  heroHeadline?: string;
+  heroSubtitle?: string;
+  heroCtaText?: string;
+  heroBackgroundUrl?: string;
+  showListProperty?: boolean;
   onExplore: () => void;
   onListProperty: () => void;
   onNavigate: (path: string) => void;
@@ -91,6 +97,11 @@ interface CinematicHeroProps {
  * - Motion inner nodes handle chapter crossfades & button micro-interactions
  */
 export const CinematicHero: React.FC<CinematicHeroProps> = ({
+  heroHeadline,
+  heroSubtitle,
+  heroCtaText,
+  heroBackgroundUrl,
+  showListProperty = true,
   onExplore,
   onListProperty,
   onNavigate,
@@ -116,18 +127,46 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
   const cardScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollCueRef = useRef<HTMLButtonElement | null>(null);
 
-  const activeSlide = HERO_SLIDES[activeIndex];
+  const resolvedBg = useMemo(
+    () => resolveHeroBackgroundUrl(heroBackgroundUrl, HERO_PRESET_URLS, LUXURY_IMAGES.heroMansion),
+    [heroBackgroundUrl]
+  );
+
+  const slides = useMemo<HeroSlide[]>(() => {
+    const customLines = heroHeadline?.trim()
+      ? splitHeroHeadlineLines(heroHeadline)
+      : HERO_SLIDES[0].lines;
+    const customSubtitle = heroSubtitle?.trim() || HERO_SLIDES[0].subtitle;
+    return [
+      {
+        ...HERO_SLIDES[0],
+        lines: customLines,
+        subtitle: customSubtitle,
+        image: resolvedBg,
+      },
+      ...HERO_SLIDES.slice(1),
+    ];
+  }, [heroHeadline, heroSubtitle, resolvedBg]);
+
+  const primaryCtaLabel = heroCtaText?.trim() || 'Explore Properties';
+  const activeSlide = slides[activeIndex % slides.length] || slides[0];
+  const slideContentKey = `${activeSlide.id}-${activeIndex === 0 ? `${heroHeadline || ''}-${heroSubtitle || ''}-${resolvedBg}` : ''}`;
+
+  // Ensure edits published from Website Content immediately display on the primary slide.
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [heroHeadline, heroSubtitle, heroCtaText, heroBackgroundUrl]);
 
   // Calm chapter auto-progression (pauses on hover, reduced motion, or tab hidden).
   useEffect(() => {
     if (reducedMotion || paused) return;
     const timer = window.setInterval(() => {
       if (document.visibilityState === 'visible') {
-        setActiveIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+        setActiveIndex((prev) => (prev + 1) % slides.length);
       }
     }, AUTO_ROTATE_MS);
     return () => window.clearInterval(timer);
-  }, [reducedMotion, paused, activeIndex]);
+  }, [reducedMotion, paused, activeIndex, slides.length]);
 
   useGSAP(
     () => {
@@ -333,7 +372,7 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
         >
           <AnimatePresence mode="sync" initial={false}>
             <motion.div
-              key={activeSlide.id}
+              key={`${activeSlide.id}-${activeSlide.image}`}
               initial={reducedMotion ? { opacity: 1 } : { opacity: 0, scale: 1.05 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 1.02 }}
@@ -415,7 +454,7 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
           <div ref={introHeadlineRef}>
             <AnimatePresence mode="wait" initial={false}>
               <motion.h1
-                key={`title-${activeSlide.id}`}
+                key={`title-${slideContentKey}`}
                 initial={reducedMotion ? false : { opacity: 0, y: 18, filter: 'blur(4px)' }}
                 animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                 exit={reducedMotion ? undefined : { opacity: 0, y: -14, filter: 'blur(3px)' }}
@@ -437,7 +476,7 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
           <div ref={introSubtitleRef} className="min-h-[3.3em] sm:min-h-[2.8em]">
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
-                key={`sub-${activeSlide.id}`}
+                key={`sub-${slideContentKey}`}
                 initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reducedMotion ? undefined : { opacity: 0, y: -10 }}
@@ -463,27 +502,29 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 ease-out group-hover:translate-x-full"
               />
-              <span className="relative z-10">Explore Properties</span>
+              <span className="relative z-10">{primaryCtaLabel}</span>
               <ArrowRight className="relative z-10 w-4 h-4 transition-transform duration-300 ease-out group-hover:translate-x-1" />
             </motion.button>
 
-            <motion.button
-              type="button"
-              onClick={onListProperty}
-              whileHover={reducedMotion ? undefined : { y: -2, scale: 1.015 }}
-              whileTap={reducedMotion ? undefined : { scale: 0.985, y: 0 }}
-              transition={{ type: 'spring', stiffness: 420, damping: 28 }}
-              className="group relative overflow-hidden inline-flex items-center gap-2.5 px-7 py-3.5 border border-white/40 text-white text-xs font-medium tracking-[0.07em] uppercase rounded-[4px] transition-colors duration-300 hover:border-white cursor-pointer"
-            >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
-              />
-              <span className="relative z-10 transition-colors duration-300 group-hover:text-[#171717]">
-                List Your Property
-              </span>
-              <ArrowUpRight className="relative z-10 w-3.5 h-3.5 transition-all duration-300 group-hover:text-[#171717] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </motion.button>
+            {showListProperty && (
+              <motion.button
+                type="button"
+                onClick={onListProperty}
+                whileHover={reducedMotion ? undefined : { y: -2, scale: 1.015 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.985, y: 0 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                className="group relative overflow-hidden inline-flex items-center gap-2.5 px-7 py-3.5 border border-white/40 text-white text-xs font-medium tracking-[0.07em] uppercase rounded-[4px] transition-colors duration-300 hover:border-white cursor-pointer"
+              >
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 origin-bottom scale-y-0 bg-white transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-y-100"
+                />
+                <span className="relative z-10 transition-colors duration-300 group-hover:text-[#171717]">
+                  List Your Property
+                </span>
+                <ArrowUpRight className="relative z-10 w-3.5 h-3.5 transition-all duration-300 group-hover:text-[#171717] group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </motion.button>
+            )}
           </div>
 
           {/* Minimal Editorial Chapter Selector */}
@@ -493,7 +534,7 @@ export const CinematicHero: React.FC<CinematicHeroProps> = ({
             role="tablist"
             aria-label="Featured hero scenes"
           >
-            {HERO_SLIDES.map((slide, idx) => {
+            {slides.map((slide, idx) => {
               const isActive = idx === activeIndex;
               return (
                 <button
