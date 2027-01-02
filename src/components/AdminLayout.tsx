@@ -97,6 +97,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({
           count: isAdmin ? leads.length : undefined,
         },
         { label: 'Agents / Team', icon: 'badge', path: '/admin/agents' },
+        { label: 'Agreements', icon: 'description', path: '/admin/agreements' },
       ],
     },
     {

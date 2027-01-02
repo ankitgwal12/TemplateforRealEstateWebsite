@@ -67,6 +67,9 @@ const WebsiteContentPage = lazy(() =>
 const BrandSettingsPage = lazy(() =>
   import('./pages/admin/BrandSettingsPage').then((m) => ({ default: m.BrandSettingsPage }))
 );
+const AgreementsPage = lazy(() =>
+  import('./pages/admin/AgreementsPage').then((m) => ({ default: m.AgreementsPage }))
+);
 
 const RouteFallback: React.FC<{ dark?: boolean }> = ({ dark = false }) => (
   <div
@@ -158,6 +161,7 @@ const RouterView: React.FC = () => {
     if (path === '/admin/analytics') return <AnalyticsPage />;
     if (path === '/admin/content') return <WebsiteContentPage />;
     if (path === '/admin/settings') return <BrandSettingsPage />;
+    if (path === '/admin/agreements') return <AgreementsPage />;
 
     return <HomePage />;
   };
